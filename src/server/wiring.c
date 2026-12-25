@@ -1395,18 +1395,30 @@ static int server_create_control(struct kith_server *s)
 
 void server_wiring_destroy(struct kith_server *s)
 {
-    // The worker pool is destroyed first: kith_worker_destroy joins every
-    // worker thread after draining pending tasks, so no worker is running
-    // a Python-bound handler when the planes it dispatched into are torn
-    // down below. The planes borrowed the pool; the borrow ends here.
+    // Wire teardown runs while the worker pool is attached and live: closing
+    // a live connection destroys its gateway session, and a pool-dispatched
+    // destroyed-session notification submits to the pool during that
+    // teardown. The reactor, net, and gateway are still live to receive the
+    // close calls.
+    server_wire_destroy(&s->wire);
+    // Detach the borrowed pool before destroying it so no remaining plane
+    // destroy path can submit into freed pool state. Session teardown above
+    // is the last submit window and its notifications are already queued.
+    if (s->gateway != nullptr)
+    {
+        (void)kith_gateway_attach_worker_pool(s->gateway, nullptr);
+    }
+#ifdef KITH_CONTROL_PLANE_ENABLED
+    if (s->control != nullptr)
+    {
+        (void)kith_control_attach_worker_pool(s->control, nullptr);
+    }
+#endif
+    // Drain queued work and join the workers before any plane they dispatch
+    // into is torn down. Pending callbacks can reach the remaining live
+    // planes, so those planes are released below only after the join.
     kith_worker_destroy(s->workers);
     s->workers = nullptr;
-    // The wire driver is next: it closes every connection (deregistering fds
-    // from the reactor) and destroys the gateway sessions it created, while
-    // the reactor, net, and gateway are still live to receive those calls.
-    // Workers are already joined, so no in-flight dispatch references a
-    // session being destroyed here.
-    server_wire_destroy(&s->wire);
 #ifdef KITH_CONTROL_PLANE_ENABLED
     kith_control_destroy(s->control);
     s->control = nullptr;

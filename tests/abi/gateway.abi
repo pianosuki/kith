@@ -122,45 +122,45 @@
     </function-decl>
   </abi-instr>
   <abi-instr address-size='64' path='./src/gateway/cache/cache.c' comp-dir-path='.' language='LANG_C11'>
-    <class-decl name='kith_gateway_cache_stats' is-struct='yes' visibility='default' size-in-bits='128' filepath='./include/kith/gateway/gateway.h' line='423' column='1' hash='d3cb33a1b4f83bf4' id='type-id-9'>
+    <class-decl name='kith_gateway_cache_stats' is-struct='yes' visibility='default' size-in-bits='128' filepath='./include/kith/gateway/gateway.h' line='436' column='1' hash='d3cb33a1b4f83bf4' id='type-id-9'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='cell_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='426' column='1'/>
+        <var-decl name='cell_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='439' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='32'>
-        <var-decl name='subscribed_cell_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='428' column='1'/>
+        <var-decl name='subscribed_cell_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='441' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='last_refresh_ms' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='430' column='1'/>
+        <var-decl name='last_refresh_ms' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='443' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_cell_snapshot' is-struct='yes' visibility='default' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='397' column='1' hash='64db902d0b84e119' id='type-id-12'>
+    <class-decl name='kith_gateway_cell_snapshot' is-struct='yes' visibility='default' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='409' column='1' hash='64db902d0b84e119' id='type-id-12'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='key' type-id='type-id-1' visibility='default' filepath='./include/kith/gateway/gateway.h' line='400' column='1'/>
+        <var-decl name='key' type-id='type-id-1' visibility='default' filepath='./include/kith/gateway/gateway.h' line='412' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='160'>
-        <var-decl name='authority_epoch' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='402' column='1'/>
+        <var-decl name='authority_epoch' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='414' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='latest_publish_seq' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='404' column='1'/>
+        <var-decl name='latest_publish_seq' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='416' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='refreshed_at_ms' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='406' column='1'/>
+        <var-decl name='refreshed_at_ms' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='418' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='refcount' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='408' column='1'/>
+        <var-decl name='refcount' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='420' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='352'>
-        <var-decl name='actor_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='410' column='1'/>
+        <var-decl name='actor_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='422' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='product_level' type-id='type-id-13' visibility='default' filepath='./include/kith/gateway/gateway.h' line='412' column='1'/>
+        <var-decl name='product_level' type-id='type-id-13' visibility='default' filepath='./include/kith/gateway/gateway.h' line='424' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='416'>
-        <var-decl name='pad' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='414' column='1'/>
+        <var-decl name='pad' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='426' column='1'/>
       </data-member>
     </class-decl>
-    <typedef-decl name='kith_gateway_cache_stats_t' type-id='type-id-9' size-in-bits='128' filepath='./include/kith/gateway/gateway.h' line='433' column='1' id='type-id-14'/>
-    <typedef-decl name='kith_gateway_cell_snapshot_t' type-id='type-id-12' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='417' column='1' id='type-id-15'/>
+    <typedef-decl name='kith_gateway_cache_stats_t' type-id='type-id-9' size-in-bits='128' filepath='./include/kith/gateway/gateway.h' line='447' column='1' id='type-id-14'/>
+    <typedef-decl name='kith_gateway_cell_snapshot_t' type-id='type-id-12' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='430' column='1' id='type-id-15'/>
     <pointer-type-def type-id='type-id-14' size-in-bits='64' hash='9db59451687ed186' id='type-id-16'/>
     <pointer-type-def type-id='type-id-15' size-in-bits='64' hash='3afa2c67722b9819' id='type-id-17'/>
     <function-decl name='kith_gateway_subscribe' mangled-name='kith_gateway_subscribe' filepath='././src/gateway/cache/cache.c' line='525' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_subscribe@@KITH_GATEWAY_1' hash='0c6c16737743d812'>
@@ -208,7 +208,7 @@
       <parameter type-id='type-id-23' name='out_stats' filepath='././src/gateway/delivery/delivery.c' line='189' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <typedef-decl name='kith_net_conn_t' type-id='type-id-21' filepath='./include/kith/net/net.h' line='108' column='1' id='type-id-19'/>
+    <typedef-decl name='kith_net_conn_t' type-id='type-id-21' filepath='./include/kith/net/net.h' line='113' column='1' id='type-id-19'/>
   </abi-instr>
   <abi-instr address-size='64' path='./src/gateway/gateway.c' comp-dir-path='.' language='LANG_C11'>
     <type-decl name='__ARRAY_SIZE_TYPE__' size-in-bits='64' hash='4ee7381753f6ca11' id='type-id-24'/>
@@ -217,19 +217,19 @@
     <array-type-def dimensions='1' type-id='type-id-26' size-in-bits='320' hash='e7f9696e246a3049' id='type-id-27'>
       <subrange length='40' lower-bound='0' upper-bound='39' type-id='type-id-24' size-in-bits='64' is-anonymous='yes' hash='6281bd35fbce8744' id='type-id-28'/>
     </array-type-def>
-    <enum-decl name='kith_fabric_product_level' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/fabric/fabric.h' line='80' column='1' hash='9fda89e88d1558e0' id='type-id-29'>
+    <enum-decl name='kith_fabric_product_level' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/fabric/fabric.h' line='85' column='1' hash='9fda89e88d1558e0' id='type-id-29'>
       <underlying-type type-id='type-id-30'/>
       <enumerator name='KITH_FABRIC_LEVEL_FULL' value='0'/>
       <enumerator name='KITH_FABRIC_LEVEL_REDUCED' value='1'/>
       <enumerator name='KITH_FABRIC_LEVEL_CROWD' value='2'/>
     </enum-decl>
-    <enum-decl name='kith_gateway_session_type' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='176' column='1' hash='d02a04f695e3876c' id='type-id-31'>
+    <enum-decl name='kith_gateway_session_type' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='181' column='1' hash='d02a04f695e3876c' id='type-id-31'>
       <underlying-type type-id='type-id-30'/>
       <enumerator name='KITH_GATEWAY_SESSION_SUBSCRIBER' value='0'/>
       <enumerator name='KITH_GATEWAY_SESSION_APP' value='1'/>
       <enumerator name='KITH_GATEWAY_SESSION_SERVICE' value='2'/>
     </enum-decl>
-    <enum-decl name='kith_gateway_view_class' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='195' column='1' hash='1e386cb72e9fecdd' id='type-id-32'>
+    <enum-decl name='kith_gateway_view_class' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='201' column='1' hash='1e386cb72e9fecdd' id='type-id-32'>
       <underlying-type type-id='type-id-30'/>
       <enumerator name='KITH_GATEWAY_VIEW_CLASS_SELF' value='0'/>
       <enumerator name='KITH_GATEWAY_VIEW_CLASS_ACTOR' value='1'/>
@@ -278,846 +278,849 @@
         <var-decl name='__list' type-id='type-id-45' visibility='default' filepath='/usr/include/bits/struct_mutex.h' line='36' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_broadcast_queue' is-struct='yes' visibility='default' size-in-bits='20992' filepath='./src/gateway/gateway_internal.h' line='753' column='1' hash='570a5390bf2eef38' id='type-id-46'>
+    <class-decl name='gateway_broadcast_queue' is-struct='yes' visibility='default' size-in-bits='20992' filepath='./src/gateway/gateway_internal.h' line='801' column='1' hash='570a5390bf2eef38' id='type-id-46'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='755' column='1'/>
+        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='803' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='slots' type-id='type-id-34' visibility='default' filepath='./src/gateway/gateway_internal.h' line='758' column='1'/>
+        <var-decl name='slots' type-id='type-id-34' visibility='default' filepath='./src/gateway/gateway_internal.h' line='806' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='20800'>
-        <var-decl name='head' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='759' column='1'/>
+        <var-decl name='head' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='807' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='20864'>
-        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='760' column='1'/>
+        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='808' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='20928'>
-        <var-decl name='frozen' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='764' column='1'/>
+        <var-decl name='frozen' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='812' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_broadcast_request' is-struct='yes' visibility='default' size-in-bits='320' filepath='./src/gateway/gateway_internal.h' line='736' column='1' hash='503a782ba239568e' id='type-id-33'>
+    <class-decl name='gateway_broadcast_request' is-struct='yes' visibility='default' size-in-bits='320' filepath='./src/gateway/gateway_internal.h' line='784' column='1' hash='503a782ba239568e' id='type-id-33'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='cell' type-id='type-id-1' visibility='default' filepath='./src/gateway/gateway_internal.h' line='739' column='1'/>
+        <var-decl name='cell' type-id='type-id-1' visibility='default' filepath='./src/gateway/gateway_internal.h' line='787' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='160'>
-        <var-decl name='type_id' type-id='type-id-5' visibility='default' filepath='./src/gateway/gateway_internal.h' line='741' column='1'/>
+        <var-decl name='type_id' type-id='type-id-5' visibility='default' filepath='./src/gateway/gateway_internal.h' line='789' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='payload_len' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='743' column='1'/>
+        <var-decl name='payload_len' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='791' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='payload' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='746' column='1'/>
+        <var-decl name='payload' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='794' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_cache' is-struct='yes' visibility='default' size-in-bits='9728' filepath='./src/gateway/gateway_internal.h' line='277' column='1' hash='af86fe9b9b8d2db3' id='type-id-48'>
+    <class-decl name='gateway_cache' is-struct='yes' visibility='default' size-in-bits='9728' filepath='./src/gateway/gateway_internal.h' line='323' column='1' hash='af86fe9b9b8d2db3' id='type-id-48'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='282' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='328' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='512'>
-        <var-decl name='stripes' type-id='type-id-37' visibility='default' filepath='./src/gateway/gateway_internal.h' line='284' column='1'/>
+        <var-decl name='stripes' type-id='type-id-37' visibility='default' filepath='./src/gateway/gateway_internal.h' line='330' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='8704'>
-        <var-decl name='sub' type-id='type-id-50' visibility='default' filepath='./src/gateway/gateway_internal.h' line='288' column='1'/>
+        <var-decl name='sub' type-id='type-id-50' visibility='default' filepath='./src/gateway/gateway_internal.h' line='334' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='8768'>
-        <var-decl name='last_refresh_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='292' column='1'/>
+        <var-decl name='last_refresh_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='338' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_cache_node' is-struct='yes' visibility='default' size-in-bits='1088' filepath='./src/gateway/gateway_internal.h' line='168' column='1' hash='a166d93ccea1eaaf' id='type-id-51'>
+    <class-decl name='gateway_cache_node' is-struct='yes' visibility='default' size-in-bits='1088' filepath='./src/gateway/gateway_internal.h' line='214' column='1' hash='a166d93ccea1eaaf' id='type-id-51'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='key' type-id='type-id-1' visibility='default' filepath='./src/gateway/gateway_internal.h' line='171' column='1'/>
+        <var-decl name='key' type-id='type-id-1' visibility='default' filepath='./src/gateway/gateway_internal.h' line='217' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='160'>
-        <var-decl name='refcount' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='173' column='1'/>
+        <var-decl name='refcount' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='219' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='authority_epoch' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='175' column='1'/>
+        <var-decl name='authority_epoch' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='221' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='latest_publish_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='177' column='1'/>
+        <var-decl name='latest_publish_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='223' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='refreshed_at_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='179' column='1'/>
+        <var-decl name='refreshed_at_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='225' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='content_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='188' column='1'/>
+        <var-decl name='content_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='234' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='actor_count' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='190' column='1'/>
+        <var-decl name='actor_count' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='236' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='480'>
-        <var-decl name='product_level' type-id='type-id-13' visibility='default' filepath='./src/gateway/gateway_internal.h' line='192' column='1'/>
+        <var-decl name='product_level' type-id='type-id-13' visibility='default' filepath='./src/gateway/gateway_internal.h' line='238' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='512'>
-        <var-decl name='used' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='194' column='1'/>
+        <var-decl name='used' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='240' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='520'>
-        <var-decl name='deleted' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='196' column='1'/>
+        <var-decl name='deleted' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='242' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='576'>
-        <var-decl name='artifacts' type-id='type-id-52' visibility='default' filepath='./src/gateway/gateway_internal.h' line='200' column='1'/>
+        <var-decl name='artifacts' type-id='type-id-52' visibility='default' filepath='./src/gateway/gateway_internal.h' line='246' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='640'>
-        <var-decl name='artifact_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='202' column='1'/>
+        <var-decl name='artifact_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='248' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='704'>
-        <var-decl name='artifact_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='204' column='1'/>
+        <var-decl name='artifact_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='250' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='768'>
-        <var-decl name='staging' type-id='type-id-52' visibility='default' filepath='./src/gateway/gateway_internal.h' line='209' column='1'/>
+        <var-decl name='staging' type-id='type-id-52' visibility='default' filepath='./src/gateway/gateway_internal.h' line='255' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='832'>
-        <var-decl name='staging_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='211' column='1'/>
+        <var-decl name='staging_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='257' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='896'>
-        <var-decl name='sum_x' type-id='type-id-53' visibility='default' filepath='./src/gateway/gateway_internal.h' line='216' column='1'/>
+        <var-decl name='sum_x' type-id='type-id-53' visibility='default' filepath='./src/gateway/gateway_internal.h' line='262' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='960'>
-        <var-decl name='sum_y' type-id='type-id-53' visibility='default' filepath='./src/gateway/gateway_internal.h' line='218' column='1'/>
+        <var-decl name='sum_y' type-id='type-id-53' visibility='default' filepath='./src/gateway/gateway_internal.h' line='264' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1024'>
-        <var-decl name='sum_z' type-id='type-id-53' visibility='default' filepath='./src/gateway/gateway_internal.h' line='220' column='1'/>
+        <var-decl name='sum_z' type-id='type-id-53' visibility='default' filepath='./src/gateway/gateway_internal.h' line='266' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_cache_stripe' is-struct='yes' visibility='default' size-in-bits='512' filepath='./src/gateway/gateway_internal.h' line='253' column='1' hash='d9775f75fdb1b010' id='type-id-36'>
+    <class-decl name='gateway_cache_stripe' is-struct='yes' visibility='default' size-in-bits='512' filepath='./src/gateway/gateway_internal.h' line='299' column='1' hash='d9775f75fdb1b010' id='type-id-36'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='260' column='1'/>
+        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='306' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='nodes' type-id='type-id-54' visibility='default' filepath='./src/gateway/gateway_internal.h' line='262' column='1'/>
+        <var-decl name='nodes' type-id='type-id-54' visibility='default' filepath='./src/gateway/gateway_internal.h' line='308' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='buckets' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='264' column='1'/>
+        <var-decl name='buckets' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='310' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='266' column='1'/>
+        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='312' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_compose_scratch' is-struct='yes' visibility='default' size-in-bits='576' filepath='./src/gateway/gateway_internal.h' line='368' column='1' hash='ac80ddaa89657377' id='type-id-55'>
+    <class-decl name='gateway_compose_scratch' is-struct='yes' visibility='default' size-in-bits='576' filepath='./src/gateway/gateway_internal.h' line='414' column='1' hash='ac80ddaa89657377' id='type-id-55'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='372' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='418' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='window' type-id='type-id-56' visibility='default' filepath='./src/gateway/gateway_internal.h' line='376' column='1'/>
+        <var-decl name='window' type-id='type-id-56' visibility='default' filepath='./src/gateway/gateway_internal.h' line='422' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='window_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='378' column='1'/>
+        <var-decl name='window_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='424' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='heap' type-id='type-id-57' visibility='default' filepath='./src/gateway/gateway_internal.h' line='381' column='1'/>
+        <var-decl name='heap' type-id='type-id-57' visibility='default' filepath='./src/gateway/gateway_internal.h' line='427' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='heap_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='383' column='1'/>
+        <var-decl name='heap_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='429' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='prior_set' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='388' column='1'/>
+        <var-decl name='prior_set' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='434' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='prior_set_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='390' column='1'/>
+        <var-decl name='prior_set_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='436' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='prior_snapshot' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='394' column='1'/>
+        <var-decl name='prior_snapshot' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='440' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='512'>
-        <var-decl name='prior_snap_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='396' column='1'/>
+        <var-decl name='prior_snap_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='442' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_delivery_entry' is-struct='yes' visibility='default' size-in-bits='832' filepath='./src/gateway/gateway_internal.h' line='313' column='1' hash='9e92b97c7215314a' id='type-id-59'>
+    <class-decl name='gateway_delivery_entry' is-struct='yes' visibility='default' size-in-bits='832' filepath='./src/gateway/gateway_internal.h' line='359' column='1' hash='9e92b97c7215314a' id='type-id-59'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='name' type-id='type-id-60' visibility='default' filepath='./src/gateway/gateway_internal.h' line='316' column='1'/>
+        <var-decl name='name' type-id='type-id-60' visibility='default' filepath='./src/gateway/gateway_internal.h' line='362' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='vtable' type-id='type-id-61' visibility='default' filepath='./src/gateway/gateway_internal.h' line='318' column='1'/>
+        <var-decl name='vtable' type-id='type-id-61' visibility='default' filepath='./src/gateway/gateway_internal.h' line='364' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_delivery_executor' is-struct='yes' visibility='default' size-in-bits='1024' filepath='./src/gateway/gateway_internal.h' line='469' column='1' hash='08aa240ee9fcd0dd' id='type-id-62'>
+    <class-decl name='gateway_delivery_executor' is-struct='yes' visibility='default' size-in-bits='1024' filepath='./src/gateway/gateway_internal.h' line='515' column='1' hash='08aa240ee9fcd0dd' id='type-id-62'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='474' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='520' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='workers' type-id='type-id-63' visibility='default' filepath='./src/gateway/gateway_internal.h' line='477' column='1'/>
+        <var-decl name='workers' type-id='type-id-63' visibility='default' filepath='./src/gateway/gateway_internal.h' line='523' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='640'>
-        <var-decl name='scratch_lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='499' column='1'/>
+        <var-decl name='scratch_lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='545' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='960'>
-        <var-decl name='claimed_scratches' type-id='type-id-64' visibility='default' filepath='./src/gateway/gateway_internal.h' line='501' column='1'/>
+        <var-decl name='claimed_scratches' type-id='type-id-64' visibility='default' filepath='./src/gateway/gateway_internal.h' line='547' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_delivery_job' is-struct='yes' visibility='default' size-in-bits='192' filepath='./src/gateway/gateway_internal.h' line='438' column='1' hash='c6ff0f183775396a' id='type-id-65'>
+    <class-decl name='gateway_delivery_job' is-struct='yes' visibility='default' size-in-bits='192' filepath='./src/gateway/gateway_internal.h' line='484' column='1' hash='c6ff0f183775396a' id='type-id-65'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='gateway' type-id='type-id-4' visibility='default' filepath='./src/gateway/gateway_internal.h' line='441' column='1'/>
+        <var-decl name='gateway' type-id='type-id-4' visibility='default' filepath='./src/gateway/gateway_internal.h' line='487' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='session' type-id='type-id-66' visibility='default' filepath='./src/gateway/gateway_internal.h' line='444' column='1'/>
+        <var-decl name='session' type-id='type-id-66' visibility='default' filepath='./src/gateway/gateway_internal.h' line='490' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='now_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='446' column='1'/>
+        <var-decl name='now_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='492' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_delivery_registry' is-struct='yes' visibility='default' size-in-bits='256' filepath='./src/gateway/gateway_internal.h' line='325' column='1' hash='64be616ef67308b8' id='type-id-67'>
+    <class-decl name='gateway_delivery_registry' is-struct='yes' visibility='default' size-in-bits='256' filepath='./src/gateway/gateway_internal.h' line='371' column='1' hash='64be616ef67308b8' id='type-id-67'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='329' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='375' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='entries' type-id='type-id-68' visibility='default' filepath='./src/gateway/gateway_internal.h' line='331' column='1'/>
+        <var-decl name='entries' type-id='type-id-68' visibility='default' filepath='./src/gateway/gateway_internal.h' line='377' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='333' column='1'/>
+        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='379' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='335' column='1'/>
+        <var-decl name='cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='381' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_delivery_scratch' is-struct='yes' visibility='default' size-in-bits='192' filepath='./src/gateway/gateway_internal.h' line='410' column='1' hash='0801f02b663e40d2' id='type-id-69'>
+    <class-decl name='gateway_delivery_scratch' is-struct='yes' visibility='default' size-in-bits='192' filepath='./src/gateway/gateway_internal.h' line='456' column='1' hash='0801f02b663e40d2' id='type-id-69'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='415' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='461' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='batch' type-id='type-id-70' visibility='default' filepath='./src/gateway/gateway_internal.h' line='418' column='1'/>
+        <var-decl name='batch' type-id='type-id-70' visibility='default' filepath='./src/gateway/gateway_internal.h' line='464' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='batch_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='420' column='1'/>
+        <var-decl name='batch_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='466' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_destroyed_slot' is-struct='yes' visibility='default' size-in-bits='512' filepath='./src/gateway/gateway_internal.h' line='148' column='1' hash='31c9dae83f28647b' id='type-id-71'>
+    <class-decl name='gateway_destroyed_slot' is-struct='yes' visibility='default' size-in-bits='512' filepath='./src/gateway/gateway_internal.h' line='194' column='1' hash='31c9dae83f28647b' id='type-id-71'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='fn' type-id='type-id-72' visibility='default' filepath='./src/gateway/gateway_internal.h' line='151' column='1'/>
+        <var-decl name='fn' type-id='type-id-72' visibility='default' filepath='./src/gateway/gateway_internal.h' line='197' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='user_data' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='153' column='1'/>
+        <var-decl name='user_data' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='199' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='flags' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='155' column='1'/>
+        <var-decl name='flags' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='201' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='157' column='1'/>
+        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='203' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_handler_slot' is-struct='yes' visibility='default' size-in-bits='192' filepath='./src/gateway/gateway_internal.h' line='112' column='1' hash='d43f8c93c48ee3f0' id='type-id-73'>
+    <class-decl name='gateway_handler_slot' is-struct='yes' visibility='default' size-in-bits='192' filepath='./src/gateway/gateway_internal.h' line='158' column='1' hash='d43f8c93c48ee3f0' id='type-id-73'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='fn' type-id='type-id-74' visibility='default' filepath='./src/gateway/gateway_internal.h' line='115' column='1'/>
+        <var-decl name='fn' type-id='type-id-74' visibility='default' filepath='./src/gateway/gateway_internal.h' line='161' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='user_data' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='117' column='1'/>
+        <var-decl name='user_data' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='163' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='flags' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='122' column='1'/>
+        <var-decl name='flags' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='168' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_handler_table' is-struct='yes' visibility='default' size-in-bits='512' filepath='./src/gateway/gateway_internal.h' line='126' column='1' hash='fccc18ab63d0dd66' id='type-id-75'>
+    <class-decl name='gateway_handler_table' is-struct='yes' visibility='default' size-in-bits='512' filepath='./src/gateway/gateway_internal.h' line='172' column='1' hash='fccc18ab63d0dd66' id='type-id-75'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='130' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='176' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='slots' type-id='type-id-76' visibility='default' filepath='./src/gateway/gateway_internal.h' line='131' column='1'/>
+        <var-decl name='slots' type-id='type-id-76' visibility='default' filepath='./src/gateway/gateway_internal.h' line='177' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='capacity' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='132' column='1'/>
+        <var-decl name='capacity' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='178' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='133' column='1'/>
+        <var-decl name='lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='179' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_scratch_node' is-struct='yes' visibility='default' size-in-bits='256' filepath='./src/gateway/gateway_internal.h' line='452' column='1' hash='6af2ea3d692a3f2d' id='type-id-77'>
+    <class-decl name='gateway_scratch_node' is-struct='yes' visibility='default' size-in-bits='256' filepath='./src/gateway/gateway_internal.h' line='498' column='1' hash='6af2ea3d692a3f2d' id='type-id-77'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='next' type-id='type-id-64' visibility='default' filepath='./src/gateway/gateway_internal.h' line='455' column='1'/>
+        <var-decl name='next' type-id='type-id-64' visibility='default' filepath='./src/gateway/gateway_internal.h' line='501' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='scratch' type-id='type-id-69' visibility='default' filepath='./src/gateway/gateway_internal.h' line='457' column='1'/>
+        <var-decl name='scratch' type-id='type-id-69' visibility='default' filepath='./src/gateway/gateway_internal.h' line='503' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_session_table' is-struct='yes' visibility='default' size-in-bits='384' filepath='./src/gateway/gateway_internal.h' line='715' column='1' hash='fb98b7e9bb5e4f98' id='type-id-78'>
+    <class-decl name='gateway_session_table' is-struct='yes' visibility='default' size-in-bits='384' filepath='./src/gateway/gateway_internal.h' line='763' column='1' hash='fb98b7e9bb5e4f98' id='type-id-78'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='719' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='767' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='slots' type-id='type-id-79' visibility='default' filepath='./src/gateway/gateway_internal.h' line='720' column='1'/>
+        <var-decl name='slots' type-id='type-id-79' visibility='default' filepath='./src/gateway/gateway_internal.h' line='768' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='buckets' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='721' column='1'/>
+        <var-decl name='buckets' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='769' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='722' column='1'/>
+        <var-decl name='count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='770' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='max_sessions' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='723' column='1'/>
+        <var-decl name='max_sessions' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='771' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='next_session_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='725' column='1'/>
+        <var-decl name='next_session_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='773' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_view_event' is-struct='yes' visibility='default' size-in-bits='128' filepath='./src/gateway/gateway_internal.h' line='514' column='1' hash='d6c36014b995a1af' id='type-id-80'>
+    <class-decl name='gateway_view_event' is-struct='yes' visibility='default' size-in-bits='128' filepath='./src/gateway/gateway_internal.h' line='560' column='1' hash='d6c36014b995a1af' id='type-id-80'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='517' column='1'/>
+        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='563' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='kind' type-id='type-id-44' visibility='default' filepath='./src/gateway/gateway_internal.h' line='519' column='1'/>
+        <var-decl name='kind' type-id='type-id-44' visibility='default' filepath='./src/gateway/gateway_internal.h' line='565' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='gateway_view_state' is-struct='yes' visibility='default' size-in-bits='1536' filepath='./src/gateway/gateway_internal.h' line='524' column='1' hash='41aef34f208e1dc1' id='type-id-81'>
+    <class-decl name='gateway_view_state' is-struct='yes' visibility='default' size-in-bits='1536' filepath='./src/gateway/gateway_internal.h' line='570' column='1' hash='41aef34f208e1dc1' id='type-id-81'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='528' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='574' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='subjects' type-id='type-id-82' visibility='default' filepath='./src/gateway/gateway_internal.h' line='530' column='1'/>
+        <var-decl name='subjects' type-id='type-id-82' visibility='default' filepath='./src/gateway/gateway_internal.h' line='576' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='subject_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='532' column='1'/>
+        <var-decl name='subject_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='578' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='subject_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='534' column='1'/>
+        <var-decl name='subject_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='580' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='meta' type-id='type-id-83' visibility='default' filepath='./src/gateway/gateway_internal.h' line='536' column='1'/>
+        <var-decl name='meta' type-id='type-id-83' visibility='default' filepath='./src/gateway/gateway_internal.h' line='582' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='576'>
-        <var-decl name='last_refresh_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='538' column='1'/>
+        <var-decl name='last_refresh_ms' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='584' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='640'>
-        <var-decl name='has_view' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='540' column='1'/>
+        <var-decl name='has_view' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='586' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='704'>
-        <var-decl name='prior_ids' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='542' column='1'/>
+        <var-decl name='prior_ids' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='588' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='768'>
-        <var-decl name='prior_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='544' column='1'/>
+        <var-decl name='prior_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='590' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='832'>
-        <var-decl name='prior_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='546' column='1'/>
+        <var-decl name='prior_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='592' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='896'>
-        <var-decl name='cached_window_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='554' column='1'/>
+        <var-decl name='cached_window_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='600' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='960'>
-        <var-decl name='cached_actor_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='558' column='1'/>
+        <var-decl name='cached_actor_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='604' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1024'>
-        <var-decl name='cached_budget' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='562' column='1'/>
+        <var-decl name='cached_budget' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='608' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1088'>
-        <var-decl name='cached_node_seqs' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='567' column='1'/>
+        <var-decl name='cached_node_seqs' type-id='type-id-58' visibility='default' filepath='./src/gateway/gateway_internal.h' line='613' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1152'>
-        <var-decl name='cached_node_seq_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='569' column='1'/>
+        <var-decl name='cached_node_seq_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='615' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1216'>
-        <var-decl name='crowd_latch' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='575' column='1'/>
+        <var-decl name='crowd_latch' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='621' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1280'>
-        <var-decl name='delta_events' type-id='type-id-84' visibility='default' filepath='./src/gateway/gateway_internal.h' line='582' column='1'/>
+        <var-decl name='delta_events' type-id='type-id-84' visibility='default' filepath='./src/gateway/gateway_internal.h' line='628' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1344'>
-        <var-decl name='delta_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='584' column='1'/>
+        <var-decl name='delta_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='630' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1408'>
-        <var-decl name='delta_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='586' column='1'/>
+        <var-decl name='delta_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='632' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1472'>
-        <var-decl name='delta_consumed' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='589' column='1'/>
+        <var-decl name='delta_consumed' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='635' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_allocator' is-struct='yes' visibility='default' size-in-bits='896' filepath='./include/kith/types.h' line='99' column='1' hash='9ba503ed4df460cc' id='type-id-85'>
+    <class-decl name='kith_allocator' is-struct='yes' visibility='default' size-in-bits='896' filepath='./include/kith/types.h' line='105' column='1' hash='9ba503ed4df460cc' id='type-id-85'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='size' type-id='type-id-10' visibility='default' filepath='./include/kith/types.h' line='102' column='1'/>
+        <var-decl name='size' type-id='type-id-10' visibility='default' filepath='./include/kith/types.h' line='108' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='32'>
-        <var-decl name='abi_version' type-id='type-id-10' visibility='default' filepath='./include/kith/types.h' line='105' column='1'/>
+        <var-decl name='abi_version' type-id='type-id-10' visibility='default' filepath='./include/kith/types.h' line='111' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='user_data' type-id='type-id-6' visibility='default' filepath='./include/kith/types.h' line='108' column='1'/>
+        <var-decl name='user_data' type-id='type-id-6' visibility='default' filepath='./include/kith/types.h' line='114' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='alloc' type-id='type-id-86' visibility='default' filepath='./include/kith/types.h' line='111' column='1'/>
+        <var-decl name='alloc' type-id='type-id-86' visibility='default' filepath='./include/kith/types.h' line='117' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='alloc_zero' type-id='type-id-87' visibility='default' filepath='./include/kith/types.h' line='114' column='1'/>
+        <var-decl name='alloc_zero' type-id='type-id-87' visibility='default' filepath='./include/kith/types.h' line='120' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='realloc' type-id='type-id-88' visibility='default' filepath='./include/kith/types.h' line='117' column='1'/>
+        <var-decl name='realloc' type-id='type-id-88' visibility='default' filepath='./include/kith/types.h' line='123' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='free' type-id='type-id-89' visibility='default' filepath='./include/kith/types.h' line='120' column='1'/>
+        <var-decl name='free' type-id='type-id-89' visibility='default' filepath='./include/kith/types.h' line='126' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='reserved' type-id='type-id-90' visibility='default' filepath='./include/kith/types.h' line='122' column='1'/>
+        <var-decl name='reserved' type-id='type-id-90' visibility='default' filepath='./include/kith/types.h' line='129' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_fabric_artifact' is-struct='yes' visibility='default' size-in-bits='576' filepath='./include/kith/fabric/fabric.h' line='185' column='1' hash='8fbf5c1ab0a2f208' id='type-id-91'>
+    <class-decl name='kith_fabric_artifact' is-struct='yes' visibility='default' size-in-bits='576' filepath='./include/kith/fabric/fabric.h' line='197' column='1' hash='8fbf5c1ab0a2f208' id='type-id-91'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/fabric/fabric.h' line='188' column='1'/>
+        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/fabric/fabric.h' line='200' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='pos_x' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='190' column='1'/>
+        <var-decl name='pos_x' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='202' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='pos_y' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='192' column='1'/>
+        <var-decl name='pos_y' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='204' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='pos_z' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='194' column='1'/>
+        <var-decl name='pos_z' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='206' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='vel_x' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='196' column='1'/>
+        <var-decl name='vel_x' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='208' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='vel_y' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='198' column='1'/>
+        <var-decl name='vel_y' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='210' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='vel_z' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='200' column='1'/>
+        <var-decl name='vel_z' type-id='type-id-53' visibility='default' filepath='./include/kith/fabric/fabric.h' line='212' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='input_tick' type-id='type-id-10' visibility='default' filepath='./include/kith/fabric/fabric.h' line='202' column='1'/>
+        <var-decl name='input_tick' type-id='type-id-10' visibility='default' filepath='./include/kith/fabric/fabric.h' line='214' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='480'>
-        <var-decl name='update_seq' type-id='type-id-10' visibility='default' filepath='./include/kith/fabric/fabric.h' line='206' column='1'/>
+        <var-decl name='update_seq' type-id='type-id-10' visibility='default' filepath='./include/kith/fabric/fabric.h' line='218' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='512'>
-        <var-decl name='product_level' type-id='type-id-13' visibility='default' filepath='./include/kith/fabric/fabric.h' line='208' column='1'/>
+        <var-decl name='product_level' type-id='type-id-13' visibility='default' filepath='./include/kith/fabric/fabric.h' line='220' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_fabric_cell_key' is-struct='yes' visibility='default' size-in-bits='160' filepath='./include/kith/fabric/fabric.h' line='138' column='1' hash='67de511002882714' id='type-id-92'>
+    <class-decl name='kith_fabric_cell_key' is-struct='yes' visibility='default' size-in-bits='160' filepath='./include/kith/fabric/fabric.h' line='148' column='1' hash='67de511002882714' id='type-id-92'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='zone' type-id='type-id-10' visibility='default' filepath='./include/kith/fabric/fabric.h' line='141' column='1'/>
+        <var-decl name='zone' type-id='type-id-10' visibility='default' filepath='./include/kith/fabric/fabric.h' line='151' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='32'>
-        <var-decl name='cell_x' type-id='type-id-93' visibility='default' filepath='./include/kith/fabric/fabric.h' line='143' column='1'/>
+        <var-decl name='cell_x' type-id='type-id-93' visibility='default' filepath='./include/kith/fabric/fabric.h' line='153' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='cell_y' type-id='type-id-93' visibility='default' filepath='./include/kith/fabric/fabric.h' line='145' column='1'/>
+        <var-decl name='cell_y' type-id='type-id-93' visibility='default' filepath='./include/kith/fabric/fabric.h' line='155' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='96'>
-        <var-decl name='cell_z' type-id='type-id-93' visibility='default' filepath='./include/kith/fabric/fabric.h' line='147' column='1'/>
+        <var-decl name='cell_z' type-id='type-id-93' visibility='default' filepath='./include/kith/fabric/fabric.h' line='157' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='lod' type-id='type-id-94' visibility='default' filepath='./include/kith/fabric/fabric.h' line='149' column='1'/>
+        <var-decl name='lod' type-id='type-id-94' visibility='default' filepath='./include/kith/fabric/fabric.h' line='159' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='136'>
-        <var-decl name='pad' type-id='type-id-95' visibility='default' filepath='./include/kith/fabric/fabric.h' line='151' column='1'/>
+        <var-decl name='pad' type-id='type-id-95' visibility='default' filepath='./include/kith/fabric/fabric.h' line='161' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway' is-struct='yes' visibility='default' size-in-bits='36864' filepath='./src/gateway/gateway_internal.h' line='771' column='1' hash='3938cb6fa5795a0d' id='type-id-96'>
+    <class-decl name='kith_gateway' is-struct='yes' visibility='default' size-in-bits='36864' filepath='./src/gateway/gateway_internal.h' line='819' column='1' hash='3938cb6fa5795a0d' id='type-id-96'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='776' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='824' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='net' type-id='type-id-97' visibility='default' filepath='./src/gateway/gateway_internal.h' line='778' column='1'/>
+        <var-decl name='net' type-id='type-id-97' visibility='default' filepath='./src/gateway/gateway_internal.h' line='826' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='fabric' type-id='type-id-98' visibility='default' filepath='./src/gateway/gateway_internal.h' line='780' column='1'/>
+        <var-decl name='fabric' type-id='type-id-98' visibility='default' filepath='./src/gateway/gateway_internal.h' line='828' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='proto' type-id='type-id-99' visibility='default' filepath='./src/gateway/gateway_internal.h' line='782' column='1'/>
+        <var-decl name='proto' type-id='type-id-99' visibility='default' filepath='./src/gateway/gateway_internal.h' line='830' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='workers' type-id='type-id-63' visibility='default' filepath='./src/gateway/gateway_internal.h' line='786' column='1'/>
+        <var-decl name='workers' type-id='type-id-63' visibility='default' filepath='./src/gateway/gateway_internal.h' line='834' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2304'>
-        <var-decl name='sessions' type-id='type-id-78' visibility='default' filepath='./src/gateway/gateway_internal.h' line='992' column='1'/>
+        <var-decl name='sessions' type-id='type-id-78' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1040' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2688'>
-        <var-decl name='broadcasts' type-id='type-id-46' visibility='default' filepath='./src/gateway/gateway_internal.h' line='995' column='1'/>
+        <var-decl name='broadcasts' type-id='type-id-46' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1043' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='24064'>
-        <var-decl name='cache' type-id='type-id-48' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1006' column='1'/>
+        <var-decl name='cache' type-id='type-id-48' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1054' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='33792'>
-        <var-decl name='handlers' type-id='type-id-75' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1008' column='1'/>
+        <var-decl name='handlers' type-id='type-id-75' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1056' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='34304'>
-        <var-decl name='destroyed' type-id='type-id-71' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1013' column='1'/>
+        <var-decl name='destroyed' type-id='type-id-71' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1061' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='34816'>
-        <var-decl name='compose' type-id='type-id-55' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1015' column='1'/>
+        <var-decl name='compose' type-id='type-id-55' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1063' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35392'>
-        <var-decl name='delivery' type-id='type-id-69' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1017' column='1'/>
+        <var-decl name='delivery' type-id='type-id-69' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1065' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35584'>
-        <var-decl name='delivery_executor' type-id='type-id-100' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1020' column='1'/>
+        <var-decl name='delivery_executor' type-id='type-id-100' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1068' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35648'>
-        <var-decl name='max_sessions' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1022' column='1'/>
+        <var-decl name='max_sessions' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1070' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35680'>
-        <var-decl name='view_max_subjects' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1024' column='1'/>
+        <var-decl name='view_max_subjects' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1072' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35712'>
-        <var-decl name='view_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1026' column='1'/>
+        <var-decl name='view_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1074' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35744'>
-        <var-decl name='compose_budget_us' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1030' column='1'/>
+        <var-decl name='compose_budget_us' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1078' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35776'>
-        <var-decl name='delivery_wait_budget_us' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1034' column='1'/>
+        <var-decl name='delivery_wait_budget_us' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1082' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35808'>
-        <var-decl name='cache_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1036' column='1'/>
+        <var-decl name='cache_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1084' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35840'>
-        <var-decl name='crowd_exit_margin' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1040' column='1'/>
+        <var-decl name='crowd_exit_margin' type-id='type-id-10' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1088' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35872'>
-        <var-decl name='self_echo_enabled' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1044' column='1'/>
+        <var-decl name='self_echo_enabled' type-id='type-id-25' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1092' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35904'>
-        <var-decl name='sched_cursor' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1050' column='1'/>
+        <var-decl name='sched_cursor' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1098' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35968'>
-        <var-decl name='replication_type_id' type-id='type-id-5' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1052' column='1'/>
+        <var-decl name='replication_type_id' type-id='type-id-5' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1100' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='35984'>
-        <var-decl name='replication_batch_type_id' type-id='type-id-5' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1056' column='1'/>
+        <var-decl name='replication_batch_type_id' type-id='type-id-5' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1104' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='36032'>
-        <var-decl name='deliveries' type-id='type-id-67' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1058' column='1'/>
+        <var-decl name='deliveries' type-id='type-id-67' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1106' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='36288'>
-        <var-decl name='delivery_strategy_name' type-id='type-id-60' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1061' column='1'/>
+        <var-decl name='delivery_strategy_name' type-id='type-id-60' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1109' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='36352'>
-        <var-decl name='delivery_config' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1064' column='1'/>
+        <var-decl name='delivery_config' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1112' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='36416'>
-        <var-decl name='delivery_config_size' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1066' column='1'/>
+        <var-decl name='delivery_config_size' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='1114' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_compose_stats' is-struct='yes' visibility='default' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='489' column='1' hash='f4c85de01e852a5c' id='type-id-101'>
+    <class-decl name='kith_gateway_compose_stats' is-struct='yes' visibility='default' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='504' column='1' hash='f4c85de01e852a5c' id='type-id-101'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='window_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='493' column='1'/>
+        <var-decl name='window_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='508' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='prior_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='495' column='1'/>
+        <var-decl name='prior_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='510' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='lock_wait_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='498' column='1'/>
+        <var-decl name='lock_wait_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='513' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='scan_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='501' column='1'/>
+        <var-decl name='scan_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='516' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='sort_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='503' column='1'/>
+        <var-decl name='sort_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='518' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='select_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='506' column='1'/>
+        <var-decl name='select_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='521' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_delivery_executor_stats' is-struct='yes' visibility='default' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='526' column='1' hash='4285c8ead5a79af7' id='type-id-102'>
+    <class-decl name='kith_gateway_delivery_executor_stats' is-struct='yes' visibility='default' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='542' column='1' hash='4285c8ead5a79af7' id='type-id-102'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='jobs_submitted_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='529' column='1'/>
+        <var-decl name='jobs_submitted_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='545' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='inflight_skips_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='532' column='1'/>
+        <var-decl name='inflight_skips_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='548' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='ebusy_skips_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='536' column='1'/>
+        <var-decl name='ebusy_skips_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='552' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='wait_budget_exhausted_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='539' column='1'/>
+        <var-decl name='wait_budget_exhausted_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='555' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='compose_wait_timeouts_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='542' column='1'/>
+        <var-decl name='compose_wait_timeouts_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='558' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='inflight_current' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='544' column='1'/>
+        <var-decl name='inflight_current' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='560' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='inflight_high_watermark' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='546' column='1'/>
+        <var-decl name='inflight_high_watermark' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='562' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_delivery_stats' is-struct='yes' visibility='default' size-in-bits='192' filepath='./include/kith/gateway/gateway.h' line='635' column='1' hash='9d9d1a3ee6a0ea6e' id='type-id-103'>
+    <class-decl name='kith_gateway_delivery_stats' is-struct='yes' visibility='default' size-in-bits='192' filepath='./include/kith/gateway/gateway.h' line='654' column='1' hash='9d9d1a3ee6a0ea6e' id='type-id-103'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='enqueued' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='638' column='1'/>
+        <var-decl name='enqueued' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='657' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='32'>
-        <var-decl name='dropped' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='640' column='1'/>
+        <var-decl name='dropped' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='659' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='events_enqueued' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='644' column='1'/>
+        <var-decl name='events_enqueued' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='663' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='96'>
-        <var-decl name='suppressed' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='647' column='1'/>
+        <var-decl name='suppressed' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='666' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='pad' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='649' column='1'/>
+        <var-decl name='pad' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='668' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_delivery_totals' is-struct='yes' visibility='default' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='670' column='1' hash='6fe2556343877bbf' id='type-id-104'>
+    <class-decl name='kith_gateway_delivery_totals' is-struct='yes' visibility='default' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='690' column='1' hash='6fe2556343877bbf' id='type-id-104'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='enqueued' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='673' column='1'/>
+        <var-decl name='enqueued' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='693' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='dropped' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='675' column='1'/>
+        <var-decl name='dropped' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='695' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='events_enqueued' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='678' column='1'/>
+        <var-decl name='events_enqueued' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='698' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='suppressed' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='680' column='1'/>
+        <var-decl name='suppressed' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='700' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_delivery_vtable' is-struct='yes' visibility='default' size-in-bits='768' filepath='./include/kith/gateway/gateway.h' line='739' column='1' hash='f4bd8af9b19033fd' id='type-id-105'>
+    <class-decl name='kith_gateway_delivery_vtable' is-struct='yes' visibility='default' size-in-bits='768' filepath='./include/kith/gateway/gateway.h' line='761' column='1' hash='f4bd8af9b19033fd' id='type-id-105'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='size' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='741' column='1'/>
+        <var-decl name='size' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='764' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='32'>
-        <var-decl name='abi_version' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='742' column='1'/>
+        <var-decl name='abi_version' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='766' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='session_init' type-id='type-id-106' visibility='default' filepath='./include/kith/gateway/gateway.h' line='760' column='1'/>
+        <var-decl name='session_init' type-id='type-id-106' visibility='default' filepath='./include/kith/gateway/gateway.h' line='784' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='session_fini' type-id='type-id-107' visibility='default' filepath='./include/kith/gateway/gateway.h' line='769' column='1'/>
+        <var-decl name='session_fini' type-id='type-id-107' visibility='default' filepath='./include/kith/gateway/gateway.h' line='793' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='deliver' type-id='type-id-108' visibility='default' filepath='./include/kith/gateway/gateway.h' line='782' column='1'/>
+        <var-decl name='deliver' type-id='type-id-108' visibility='default' filepath='./include/kith/gateway/gateway.h' line='806' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='reserved' type-id='type-id-90' visibility='default' filepath='./include/kith/gateway/gateway.h' line='790' column='1'/>
+        <var-decl name='reserved' type-id='type-id-90' visibility='default' filepath='./include/kith/gateway/gateway.h' line='815' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_params' is-struct='yes' visibility='default' size-in-bits='1152' filepath='./include/kith/gateway/gateway.h' line='239' column='1' hash='ee860b35eb07664f' id='type-id-109'>
+    <class-decl name='kith_gateway_params' is-struct='yes' visibility='default' size-in-bits='1152' filepath='./include/kith/gateway/gateway.h' line='246' column='1' hash='ee860b35eb07664f' id='type-id-109'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='size' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='241' column='1'/>
+        <var-decl name='size' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='249' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='32'>
-        <var-decl name='abi_version' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='242' column='1'/>
+        <var-decl name='abi_version' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='251' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='max_sessions' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='245' column='1'/>
+        <var-decl name='max_sessions' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='254' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='96'>
-        <var-decl name='cache_bucket_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='247' column='1'/>
+        <var-decl name='cache_bucket_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='256' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='view_bucket_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='249' column='1'/>
+        <var-decl name='view_bucket_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='258' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='160'>
-        <var-decl name='view_max_subjects' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='251' column='1'/>
+        <var-decl name='view_max_subjects' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='260' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='view_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='253' column='1'/>
+        <var-decl name='view_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='262' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='224'>
-        <var-decl name='cache_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='255' column='1'/>
+        <var-decl name='cache_refresh_interval_ms' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='264' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='handler_table_size' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='257' column='1'/>
+        <var-decl name='handler_table_size' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='266' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='288'>
-        <var-decl name='replication_type_id' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='266' column='1'/>
+        <var-decl name='replication_type_id' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='275' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='304'>
-        <var-decl name='replication_batch_type_id' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='278' column='1'/>
+        <var-decl name='replication_batch_type_id' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='287' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='compose_budget_us' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='297' column='1'/>
+        <var-decl name='compose_budget_us' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='306' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='delivery_strategy' type-id='type-id-110' visibility='default' filepath='./include/kith/gateway/gateway.h' line='308' column='1'/>
+        <var-decl name='delivery_strategy' type-id='type-id-110' visibility='default' filepath='./include/kith/gateway/gateway.h' line='317' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='delivery_config' type-id='type-id-6' visibility='default' filepath='./include/kith/gateway/gateway.h' line='317' column='1'/>
+        <var-decl name='delivery_config' type-id='type-id-6' visibility='default' filepath='./include/kith/gateway/gateway.h' line='326' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='512'>
-        <var-decl name='crowd_exit_margin' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='327' column='1'/>
+        <var-decl name='crowd_exit_margin' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='336' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='544'>
-        <var-decl name='delivery_worker_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='339' column='1'/>
+        <var-decl name='delivery_worker_count' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='348' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='576'>
-        <var-decl name='delivery_wait_budget_us' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='354' column='1'/>
+        <var-decl name='delivery_wait_budget_us' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='363' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='608'>
-        <var-decl name='self_echo_disabled' type-id='type-id-25' visibility='default' filepath='./include/kith/gateway/gateway.h' line='364' column='1'/>
+        <var-decl name='self_echo_disabled' type-id='type-id-25' visibility='default' filepath='./include/kith/gateway/gateway.h' line='373' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='640'>
-        <var-decl name='reserved' type-id='type-id-90' visibility='default' filepath='./include/kith/gateway/gateway.h' line='366' column='1'/>
+        <var-decl name='reserved' type-id='type-id-90' visibility='default' filepath='./include/kith/gateway/gateway.h' line='376' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_phase_stats' is-struct='yes' visibility='default' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='443' column='1' hash='1b40442d45c61330' id='type-id-111'>
+    <class-decl name='kith_gateway_phase_stats' is-struct='yes' visibility='default' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='457' column='1' hash='1b40442d45c61330' id='type-id-111'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='refresh_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='446' column='1'/>
+        <var-decl name='refresh_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='460' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='compose_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='449' column='1'/>
+        <var-decl name='compose_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='463' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='deliver_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='452' column='1'/>
+        <var-decl name='deliver_ns_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='466' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='dispatch_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='455' column='1'/>
+        <var-decl name='dispatch_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='469' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='self_echo_stamps_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='459' column='1'/>
+        <var-decl name='self_echo_stamps_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='473' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='self_echo_fallbacks_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='464' column='1'/>
+        <var-decl name='self_echo_fallbacks_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='478' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_session' is-struct='yes' visibility='default' size-in-bits='4096' filepath='./src/gateway/gateway_internal.h' line='600' column='1' hash='653261f34a44da6d' id='type-id-112'>
+    <class-decl name='kith_gateway_session' is-struct='yes' visibility='default' size-in-bits='4608' filepath='./src/gateway/gateway_internal.h' line='646' column='1' hash='0f871f7f1eaf6b3d' id='type-id-112'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='607' column='1'/>
+        <var-decl name='allocator' type-id='type-id-49' visibility='default' filepath='./src/gateway/gateway_internal.h' line='653' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='gateway' type-id='type-id-4' visibility='default' filepath='./src/gateway/gateway_internal.h' line='609' column='1'/>
+        <var-decl name='gateway' type-id='type-id-4' visibility='default' filepath='./src/gateway/gateway_internal.h' line='655' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='conn' type-id='type-id-113' visibility='default' filepath='./src/gateway/gateway_internal.h' line='611' column='1'/>
+        <var-decl name='conn' type-id='type-id-113' visibility='default' filepath='./src/gateway/gateway_internal.h' line='657' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='session_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='613' column='1'/>
+        <var-decl name='session_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='659' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='principal_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='615' column='1'/>
+        <var-decl name='principal_id' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='661' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='type' type-id='type-id-114' visibility='default' filepath='./src/gateway/gateway_internal.h' line='624' column='1'/>
+        <var-decl name='type' type-id='type-id-114' visibility='default' filepath='./src/gateway/gateway_internal.h' line='670' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='view' type-id='type-id-81' visibility='default' filepath='./src/gateway/gateway_internal.h' line='637' column='1'/>
+        <var-decl name='view' type-id='type-id-81' visibility='default' filepath='./src/gateway/gateway_internal.h' line='683' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='1984'>
-        <var-decl name='window' type-id='type-id-56' visibility='default' filepath='./src/gateway/gateway_internal.h' line='642' column='1'/>
+        <var-decl name='window' type-id='type-id-56' visibility='default' filepath='./src/gateway/gateway_internal.h' line='688' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2048'>
-        <var-decl name='window_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='644' column='1'/>
+        <var-decl name='window_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='690' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2112'>
-        <var-decl name='window_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='646' column='1'/>
+        <var-decl name='window_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='692' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2176'>
-        <var-decl name='window_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='658' column='1'/>
+        <var-decl name='window_seq' type-id='type-id-11' visibility='default' filepath='./src/gateway/gateway_internal.h' line='704' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2240'>
-        <var-decl name='window_lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='662' column='1'/>
+        <var-decl name='window_lock' type-id='type-id-47' visibility='default' filepath='./src/gateway/gateway_internal.h' line='708' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2560'>
-        <var-decl name='pending' type-id='type-id-56' visibility='default' filepath='./src/gateway/gateway_internal.h' line='670' column='1'/>
+        <var-decl name='pending' type-id='type-id-56' visibility='default' filepath='./src/gateway/gateway_internal.h' line='716' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2624'>
-        <var-decl name='pending_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='672' column='1'/>
+        <var-decl name='pending_count' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='718' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2688'>
-        <var-decl name='pending_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='674' column='1'/>
+        <var-decl name='pending_cap' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='720' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2752'>
-        <var-decl name='pending_head' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='678' column='1'/>
+        <var-decl name='pending_head' type-id='type-id-7' visibility='default' filepath='./src/gateway/gateway_internal.h' line='724' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='2816'>
-        <var-decl name='delivery_strategy' type-id='type-id-115' visibility='default' filepath='./src/gateway/gateway_internal.h' line='682' column='1'/>
+        <var-decl name='delivery_vtable' type-id='type-id-61' visibility='default' filepath='./src/gateway/gateway_internal.h' line='726' column='1'/>
       </data-member>
-      <data-member access='public' layout-offset-in-bits='2880'>
-        <var-decl name='delivery_state' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='687' column='1'/>
+      <data-member access='public' layout-offset-in-bits='3584'>
+        <var-decl name='delivery_strategy' type-id='type-id-115' visibility='default' filepath='./src/gateway/gateway_internal.h' line='730' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='3648'>
-        <var-decl name='delivery_job' type-id='type-id-65' visibility='default' filepath='./src/gateway/gateway_internal.h' line='711' column='1'/>
+        <var-decl name='delivery_state' type-id='type-id-6' visibility='default' filepath='./src/gateway/gateway_internal.h' line='735' column='1'/>
+      </data-member>
+      <data-member access='public' layout-offset-in-bits='4160'>
+        <var-decl name='delivery_job' type-id='type-id-65' visibility='default' filepath='./src/gateway/gateway_internal.h' line='759' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_session_info' is-struct='yes' visibility='default' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='375' column='1' hash='77f955b57ef085e5' id='type-id-116'>
+    <class-decl name='kith_gateway_session_info' is-struct='yes' visibility='default' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='386' column='1' hash='77f955b57ef085e5' id='type-id-116'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='session_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='378' column='1'/>
+        <var-decl name='session_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='389' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='principal_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='380' column='1'/>
+        <var-decl name='principal_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='391' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='382' column='1'/>
+        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='393' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='type' type-id='type-id-114' visibility='default' filepath='./include/kith/gateway/gateway.h' line='384' column='1'/>
+        <var-decl name='type' type-id='type-id-114' visibility='default' filepath='./include/kith/gateway/gateway.h' line='395' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='224'>
-        <var-decl name='pad' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='386' column='1'/>
+        <var-decl name='pad' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='397' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_view_snapshot' is-struct='yes' visibility='default' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='602' column='1' hash='d1574bb23dadb271' id='type-id-117'>
+    <class-decl name='kith_gateway_view_snapshot' is-struct='yes' visibility='default' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='620' column='1' hash='d1574bb23dadb271' id='type-id-117'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='subscriber_actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='605' column='1'/>
+        <var-decl name='subscriber_actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='623' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='built_at_ms' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='610' column='1'/>
+        <var-decl name='built_at_ms' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='628' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='candidate_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='612' column='1'/>
+        <var-decl name='candidate_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='630' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='144'>
-        <var-decl name='selected_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='614' column='1'/>
+        <var-decl name='selected_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='632' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='160'>
-        <var-decl name='tier_selected_count' type-id='type-id-118' visibility='default' filepath='./include/kith/gateway/gateway.h' line='616' column='1'/>
+        <var-decl name='tier_selected_count' type-id='type-id-118' visibility='default' filepath='./include/kith/gateway/gateway.h' line='634' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='208'>
-        <var-decl name='class_selected_count' type-id='type-id-118' visibility='default' filepath='./include/kith/gateway/gateway.h' line='618' column='1'/>
+        <var-decl name='class_selected_count' type-id='type-id-118' visibility='default' filepath='./include/kith/gateway/gateway.h' line='636' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='sticky_selected_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='620' column='1'/>
+        <var-decl name='sticky_selected_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='638' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='272'>
-        <var-decl name='demoted_selected_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='624' column='1'/>
+        <var-decl name='demoted_selected_count' type-id='type-id-5' visibility='default' filepath='./include/kith/gateway/gateway.h' line='642' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='288'>
-        <var-decl name='pad' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='626' column='1'/>
+        <var-decl name='pad' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='644' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_view_subject' is-struct='yes' visibility='default' size-in-bits='640' filepath='./include/kith/gateway/gateway.h' line='557' column='1' hash='7cfc64ad823ef6d5' id='type-id-119'>
+    <class-decl name='kith_gateway_view_subject' is-struct='yes' visibility='default' size-in-bits='640' filepath='./include/kith/gateway/gateway.h' line='574' column='1' hash='7cfc64ad823ef6d5' id='type-id-119'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='560' column='1'/>
+        <var-decl name='actor_id' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='577' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='pos_x' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='562' column='1'/>
+        <var-decl name='pos_x' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='579' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='pos_y' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='564' column='1'/>
+        <var-decl name='pos_y' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='581' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='pos_z' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='566' column='1'/>
+        <var-decl name='pos_z' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='583' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='vel_x' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='568' column='1'/>
+        <var-decl name='vel_x' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='585' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='320'>
-        <var-decl name='vel_y' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='570' column='1'/>
+        <var-decl name='vel_y' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='587' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='384'>
-        <var-decl name='vel_z' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='572' column='1'/>
+        <var-decl name='vel_z' type-id='type-id-53' visibility='default' filepath='./include/kith/gateway/gateway.h' line='589' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='448'>
-        <var-decl name='input_tick' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='574' column='1'/>
+        <var-decl name='input_tick' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='591' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='480'>
-        <var-decl name='update_seq' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='579' column='1'/>
+        <var-decl name='update_seq' type-id='type-id-10' visibility='default' filepath='./include/kith/gateway/gateway.h' line='596' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='512'>
-        <var-decl name='level' type-id='type-id-13' visibility='default' filepath='./include/kith/gateway/gateway.h' line='581' column='1'/>
+        <var-decl name='level' type-id='type-id-13' visibility='default' filepath='./include/kith/gateway/gateway.h' line='598' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='544'>
-        <var-decl name='subject_class' type-id='type-id-120' visibility='default' filepath='./include/kith/gateway/gateway.h' line='583' column='1'/>
+        <var-decl name='subject_class' type-id='type-id-120' visibility='default' filepath='./include/kith/gateway/gateway.h' line='600' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='576'>
-        <var-decl name='sticky' type-id='type-id-25' visibility='default' filepath='./include/kith/gateway/gateway.h' line='585' column='1'/>
+        <var-decl name='sticky' type-id='type-id-25' visibility='default' filepath='./include/kith/gateway/gateway.h' line='602' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='584'>
-        <var-decl name='demoted' type-id='type-id-25' visibility='default' filepath='./include/kith/gateway/gateway.h' line='588' column='1'/>
+        <var-decl name='demoted' type-id='type-id-25' visibility='default' filepath='./include/kith/gateway/gateway.h' line='605' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='592'>
-        <var-decl name='pad' type-id='type-id-121' visibility='default' filepath='./include/kith/gateway/gateway.h' line='590' column='1'/>
+        <var-decl name='pad' type-id='type-id-121' visibility='default' filepath='./include/kith/gateway/gateway.h' line='607' column='1'/>
       </data-member>
     </class-decl>
-    <class-decl name='kith_gateway_view_totals' is-struct='yes' visibility='default' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='701' column='1' hash='5caa89c3dc23740d' id='type-id-122'>
+    <class-decl name='kith_gateway_view_totals' is-struct='yes' visibility='default' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='722' column='1' hash='5caa89c3dc23740d' id='type-id-122'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='visits' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='704' column='1'/>
+        <var-decl name='visits' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='725' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='candidate_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='706' column='1'/>
+        <var-decl name='candidate_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='727' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='selected_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='708' column='1'/>
+        <var-decl name='selected_total' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='729' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='candidate_high_watermark' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='710' column='1'/>
+        <var-decl name='candidate_high_watermark' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='731' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='256'>
-        <var-decl name='selected_high_watermark' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='712' column='1'/>
+        <var-decl name='selected_high_watermark' type-id='type-id-11' visibility='default' filepath='./include/kith/gateway/gateway.h' line='733' column='1'/>
       </data-member>
     </class-decl>
     <typedef-decl name='__int32_t' type-id='type-id-8' size-in-bits='32' filepath='/usr/include/bits/types.h' line='41' column='1' hash='09d17c08f594edc7' id='type-id-123'/>
@@ -1129,33 +1132,33 @@
     <typedef-decl name='__uint8_t' type-id='type-id-130' size-in-bits='8' filepath='/usr/include/bits/types.h' line='38' column='1' hash='6ebac62b3366db68' id='type-id-131'/>
     <typedef-decl name='int32_t' type-id='type-id-123' size-in-bits='32' filepath='/usr/include/bits/stdint-intn.h' line='26' column='1' hash='09d17c08f594edc7' id='type-id-93'/>
     <typedef-decl name='int64_t' type-id='type-id-124' size-in-bits='64' filepath='/usr/include/bits/stdint-intn.h' line='27' column='1' hash='b119fe0931d2ee10' id='type-id-53'/>
-    <typedef-decl name='kith_alloc_fn' type-id='type-id-132' size-in-bits='64' filepath='./include/kith/types.h' line='65' column='1' hash='fd7a63c0c6c822c4' id='type-id-86'/>
-    <typedef-decl name='kith_alloc_zero_fn' type-id='type-id-133' size-in-bits='64' filepath='./include/kith/types.h' line='68' column='1' hash='fd7a63c0c6c822c4' id='type-id-87'/>
-    <typedef-decl name='kith_allocator_t' type-id='type-id-85' size-in-bits='896' filepath='./include/kith/types.h' line='125' column='1' id='type-id-134'/>
-    <typedef-decl name='kith_fabric_artifact_t' type-id='type-id-91' size-in-bits='576' filepath='./include/kith/fabric/fabric.h' line='211' column='1' id='type-id-135'/>
-    <typedef-decl name='kith_fabric_cell_key_t' type-id='type-id-92' size-in-bits='160' filepath='./include/kith/fabric/fabric.h' line='154' column='1' id='type-id-1'/>
-    <typedef-decl name='kith_fabric_product_level_t' type-id='type-id-29' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/fabric/fabric.h' line='90' column='1' hash='9fda89e88d1558e0' id='type-id-13'/>
-    <typedef-decl name='kith_free_fn' type-id='type-id-136' size-in-bits='64' filepath='./include/kith/types.h' line='74' column='1' hash='fd7a63c0c6c822c4' id='type-id-89'/>
-    <typedef-decl name='kith_gateway_compose_stats_t' type-id='type-id-101' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='509' column='1' id='type-id-137'/>
-    <typedef-decl name='kith_gateway_delivery_executor_stats_t' type-id='type-id-102' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='549' column='1' id='type-id-138'/>
-    <typedef-decl name='kith_gateway_delivery_stats_t' type-id='type-id-103' size-in-bits='192' filepath='./include/kith/gateway/gateway.h' line='652' column='1' id='type-id-139'/>
-    <typedef-decl name='kith_gateway_delivery_totals_t' type-id='type-id-104' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='683' column='1' id='type-id-140'/>
-    <typedef-decl name='kith_gateway_delivery_vtable_t' type-id='type-id-105' size-in-bits='768' filepath='./include/kith/gateway/gateway.h' line='793' column='1' id='type-id-61'/>
-    <typedef-decl name='kith_gateway_msg_handler_fn' type-id='type-id-141' size-in-bits='64' filepath='./include/kith/gateway/gateway.h' line='903' column='1' hash='fd7a63c0c6c822c4' id='type-id-74'/>
-    <typedef-decl name='kith_gateway_params_t' type-id='type-id-109' size-in-bits='1152' filepath='./include/kith/gateway/gateway.h' line='369' column='1' id='type-id-142'/>
-    <typedef-decl name='kith_gateway_phase_stats_t' type-id='type-id-111' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='467' column='1' id='type-id-143'/>
-    <typedef-decl name='kith_gateway_session_destroyed_fn' type-id='type-id-144' size-in-bits='64' filepath='./include/kith/gateway/gateway.h' line='1482' column='1' hash='fd7a63c0c6c822c4' id='type-id-72'/>
-    <typedef-decl name='kith_gateway_session_info_t' type-id='type-id-116' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='389' column='1' id='type-id-145'/>
-    <typedef-decl name='kith_gateway_session_t' type-id='type-id-112' size-in-bits='4096' filepath='./include/kith/gateway/gateway.h' line='228' column='1' id='type-id-146'/>
-    <typedef-decl name='kith_gateway_session_type_t' type-id='type-id-31' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='186' column='1' hash='d02a04f695e3876c' id='type-id-114'/>
-    <typedef-decl name='kith_gateway_t' type-id='type-id-96' size-in-bits='36864' filepath='./include/kith/gateway/gateway.h' line='217' column='1' id='type-id-147'/>
-    <typedef-decl name='kith_gateway_view_class_t' type-id='type-id-32' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='205' column='1' hash='1e386cb72e9fecdd' id='type-id-120'/>
-    <typedef-decl name='kith_gateway_view_snapshot_t' type-id='type-id-117' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='629' column='1' id='type-id-83'/>
-    <typedef-decl name='kith_gateway_view_subject_t' type-id='type-id-119' size-in-bits='640' filepath='./include/kith/gateway/gateway.h' line='593' column='1' id='type-id-148'/>
-    <typedef-decl name='kith_gateway_view_totals_t' type-id='type-id-122' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='715' column='1' id='type-id-149'/>
-    <typedef-decl name='kith_realloc_fn' type-id='type-id-150' size-in-bits='64' filepath='./include/kith/types.h' line='71' column='1' hash='fd7a63c0c6c822c4' id='type-id-88'/>
+    <typedef-decl name='kith_alloc_fn' type-id='type-id-132' size-in-bits='64' filepath='./include/kith/types.h' line='71' column='1' hash='fd7a63c0c6c822c4' id='type-id-86'/>
+    <typedef-decl name='kith_alloc_zero_fn' type-id='type-id-133' size-in-bits='64' filepath='./include/kith/types.h' line='74' column='1' hash='fd7a63c0c6c822c4' id='type-id-87'/>
+    <typedef-decl name='kith_allocator_t' type-id='type-id-85' size-in-bits='896' filepath='./include/kith/types.h' line='133' column='1' id='type-id-134'/>
+    <typedef-decl name='kith_fabric_artifact_t' type-id='type-id-91' size-in-bits='576' filepath='./include/kith/fabric/fabric.h' line='224' column='1' id='type-id-135'/>
+    <typedef-decl name='kith_fabric_cell_key_t' type-id='type-id-92' size-in-bits='160' filepath='./include/kith/fabric/fabric.h' line='165' column='1' id='type-id-1'/>
+    <typedef-decl name='kith_fabric_product_level_t' type-id='type-id-29' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/fabric/fabric.h' line='96' column='1' hash='9fda89e88d1558e0' id='type-id-13'/>
+    <typedef-decl name='kith_free_fn' type-id='type-id-136' size-in-bits='64' filepath='./include/kith/types.h' line='80' column='1' hash='fd7a63c0c6c822c4' id='type-id-89'/>
+    <typedef-decl name='kith_gateway_compose_stats_t' type-id='type-id-101' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='525' column='1' id='type-id-137'/>
+    <typedef-decl name='kith_gateway_delivery_executor_stats_t' type-id='type-id-102' size-in-bits='448' filepath='./include/kith/gateway/gateway.h' line='566' column='1' id='type-id-138'/>
+    <typedef-decl name='kith_gateway_delivery_stats_t' type-id='type-id-103' size-in-bits='192' filepath='./include/kith/gateway/gateway.h' line='672' column='1' id='type-id-139'/>
+    <typedef-decl name='kith_gateway_delivery_totals_t' type-id='type-id-104' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='704' column='1' id='type-id-140'/>
+    <typedef-decl name='kith_gateway_delivery_vtable_t' type-id='type-id-105' size-in-bits='768' filepath='./include/kith/gateway/gateway.h' line='819' column='1' id='type-id-61'/>
+    <typedef-decl name='kith_gateway_msg_handler_fn' type-id='type-id-141' size-in-bits='64' filepath='./include/kith/gateway/gateway.h' line='933' column='1' hash='fd7a63c0c6c822c4' id='type-id-74'/>
+    <typedef-decl name='kith_gateway_params_t' type-id='type-id-109' size-in-bits='1152' filepath='./include/kith/gateway/gateway.h' line='380' column='1' id='type-id-142'/>
+    <typedef-decl name='kith_gateway_phase_stats_t' type-id='type-id-111' size-in-bits='384' filepath='./include/kith/gateway/gateway.h' line='482' column='1' id='type-id-143'/>
+    <typedef-decl name='kith_gateway_session_destroyed_fn' type-id='type-id-144' size-in-bits='64' filepath='./include/kith/gateway/gateway.h' line='1514' column='1' hash='fd7a63c0c6c822c4' id='type-id-72'/>
+    <typedef-decl name='kith_gateway_session_info_t' type-id='type-id-116' size-in-bits='256' filepath='./include/kith/gateway/gateway.h' line='401' column='1' id='type-id-145'/>
+    <typedef-decl name='kith_gateway_session_t' type-id='type-id-112' size-in-bits='4608' filepath='./include/kith/gateway/gateway.h' line='235' column='1' id='type-id-146'/>
+    <typedef-decl name='kith_gateway_session_type_t' type-id='type-id-31' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='192' column='1' hash='d02a04f695e3876c' id='type-id-114'/>
+    <typedef-decl name='kith_gateway_t' type-id='type-id-96' size-in-bits='36864' filepath='./include/kith/gateway/gateway.h' line='224' column='1' id='type-id-147'/>
+    <typedef-decl name='kith_gateway_view_class_t' type-id='type-id-32' size-in-bits='32' alignment-in-bits='32' filepath='./include/kith/gateway/gateway.h' line='212' column='1' hash='1e386cb72e9fecdd' id='type-id-120'/>
+    <typedef-decl name='kith_gateway_view_snapshot_t' type-id='type-id-117' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='648' column='1' id='type-id-83'/>
+    <typedef-decl name='kith_gateway_view_subject_t' type-id='type-id-119' size-in-bits='640' filepath='./include/kith/gateway/gateway.h' line='611' column='1' id='type-id-148'/>
+    <typedef-decl name='kith_gateway_view_totals_t' type-id='type-id-122' size-in-bits='320' filepath='./include/kith/gateway/gateway.h' line='737' column='1' id='type-id-149'/>
+    <typedef-decl name='kith_realloc_fn' type-id='type-id-150' size-in-bits='64' filepath='./include/kith/types.h' line='77' column='1' hash='fd7a63c0c6c822c4' id='type-id-88'/>
     <typedef-decl name='pthread_mutex_t' type-id='type-id-151' size-in-bits='320' filepath='/usr/include/bits/pthreadtypes.h' line='72' column='1' id='type-id-47'/>
-    <typedef-decl name='size_t' type-id='type-id-128' size-in-bits='64' filepath='/usr/lib/clang/22/include/__stddef_size_t.h' line='18' column='1' hash='8fdc5eea2983a729' id='type-id-7'/>
+    <typedef-decl name='size_t' type-id='type-id-128' size-in-bits='64' filepath='/usr/lib/clang/23/include/__stddef_size_t.h' line='18' column='1' hash='8fdc5eea2983a729' id='type-id-7'/>
     <typedef-decl name='uint16_t' type-id='type-id-126' size-in-bits='16' filepath='/usr/include/bits/stdint-uintn.h' line='25' column='1' hash='d7723bb93a30b11d' id='type-id-5'/>
     <typedef-decl name='uint32_t' type-id='type-id-127' size-in-bits='32' filepath='/usr/include/bits/stdint-uintn.h' line='26' column='1' hash='e66b43f97c38e87a' id='type-id-10'/>
     <typedef-decl name='uint64_t' type-id='type-id-129' size-in-bits='64' filepath='/usr/include/bits/stdint-uintn.h' line='27' column='1' hash='8fdc5eea2983a729' id='type-id-11'/>
@@ -1200,8 +1203,8 @@
     <pointer-type-def type-id='type-id-158' size-in-bits='64' hash='7f27eb179595eab9' id='type-id-159'/>
     <qualified-type-def type-id='type-id-145' const='yes' hash='ed9d3eb1b8570581' id='type-id-160'/>
     <pointer-type-def type-id='type-id-160' size-in-bits='64' hash='88f3623dd1aa8875' id='type-id-161'/>
-    <qualified-type-def type-id='type-id-146' const='yes' hash='35f3b43dc70337ce' id='type-id-162'/>
-    <pointer-type-def type-id='type-id-162' size-in-bits='64' hash='b7cd7cbdea2e05d8' id='type-id-163'/>
+    <qualified-type-def type-id='type-id-146' const='yes' hash='451815e17c0ef7d0' id='type-id-162'/>
+    <pointer-type-def type-id='type-id-162' size-in-bits='64' hash='453f3cab73365bcd' id='type-id-163'/>
     <qualified-type-def type-id='type-id-147' const='yes' hash='04b37c2650503756' id='type-id-164'/>
     <pointer-type-def type-id='type-id-164' size-in-bits='64' hash='5c11365442b63f91' id='type-id-18'/>
     <qualified-type-def type-id='type-id-148' const='yes' hash='b045b74c2c51ea5e' id='type-id-165'/>
@@ -1354,7 +1357,7 @@
       <parameter type-id='type-id-172' name='out_totals' filepath='././src/gateway/gateway.c' line='908' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_delivery_totals' mangled-name='kith_gateway_session_delivery_totals' filepath='././src/gateway/gateway.c' line='926' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_delivery_totals@@KITH_GATEWAY_1' hash='8f4a50bbabbcb2a1'>
+    <function-decl name='kith_gateway_session_delivery_totals' mangled-name='kith_gateway_session_delivery_totals' filepath='././src/gateway/gateway.c' line='926' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_delivery_totals@@KITH_GATEWAY_1' hash='757752942f325d41'>
       <parameter type-id='type-id-163' name='session' filepath='././src/gateway/gateway.c' line='926' column='1'/>
       <parameter type-id='type-id-172' name='out_totals' filepath='././src/gateway/gateway.c' line='927' column='1'/>
       <return type-id='type-id-8'/>
@@ -1364,15 +1367,15 @@
       <parameter type-id='type-id-175' name='out_totals' filepath='././src/gateway/gateway.c' line='945' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <typedef-decl name='kith_fabric_t' type-id='type-id-191' filepath='./include/kith/fabric/fabric.h' line='100' column='1' id='type-id-185'/>
-    <typedef-decl name='kith_fabric_subscription_t' type-id='type-id-192' filepath='./include/kith/fabric/fabric.h' line='110' column='1' id='type-id-184'/>
-    <typedef-decl name='kith_net_t' type-id='type-id-193' filepath='./include/kith/net/net.h' line='98' column='1' id='type-id-187'/>
-    <typedef-decl name='kith_net_conn_t' type-id='type-id-194' filepath='./include/kith/net/net.h' line='108' column='1' id='type-id-186'/>
-    <typedef-decl name='kith_proto_t' type-id='type-id-195' filepath='./include/kith/proto/proto.h' line='111' column='1' id='type-id-188'/>
-    <typedef-decl name='kith_worker_t' type-id='type-id-196' filepath='./include/kith/worker/worker.h' line='92' column='1' id='type-id-189'/>
+    <typedef-decl name='kith_fabric_t' type-id='type-id-191' filepath='./include/kith/fabric/fabric.h' line='106' column='1' id='type-id-185'/>
+    <typedef-decl name='kith_fabric_subscription_t' type-id='type-id-192' filepath='./include/kith/fabric/fabric.h' line='116' column='1' id='type-id-184'/>
+    <typedef-decl name='kith_net_t' type-id='type-id-193' filepath='./include/kith/net/net.h' line='103' column='1' id='type-id-187'/>
+    <typedef-decl name='kith_net_conn_t' type-id='type-id-194' filepath='./include/kith/net/net.h' line='113' column='1' id='type-id-186'/>
+    <typedef-decl name='kith_proto_t' type-id='type-id-195' filepath='./include/kith/proto/proto.h' line='117' column='1' id='type-id-188'/>
+    <typedef-decl name='kith_worker_t' type-id='type-id-196' filepath='./include/kith/worker/worker.h' line='98' column='1' id='type-id-189'/>
     <type-decl name='void' id='type-id-197'/>
     <pointer-type-def type-id='type-id-197' id='type-id-6'/>
-    <function-type size-in-bits='64' hash='1cee97ed30629cf0' id='type-id-168'>
+    <function-type size-in-bits='64' hash='160524745c37e2d1' id='type-id-168'>
       <parameter type-id='type-id-163'/>
       <parameter type-id='type-id-6'/>
       <parameter type-id='type-id-183'/>
@@ -1429,27 +1432,27 @@
     </function-type>
   </abi-instr>
   <abi-instr address-size='64' path='./src/gateway/handler.c' comp-dir-path='.' language='LANG_C11'>
-    <class-decl name='kith_proto_frame' is-struct='yes' visibility='default' size-in-bits='256' filepath='./include/kith/proto/proto.h' line='145' column='1' hash='bb337662c9578eca' id='type-id-198'>
+    <class-decl name='kith_proto_frame' is-struct='yes' visibility='default' size-in-bits='256' filepath='./include/kith/proto/proto.h' line='155' column='1' hash='bb337662c9578eca' id='type-id-198'>
       <data-member access='public' layout-offset-in-bits='0'>
-        <var-decl name='type_id' type-id='type-id-5' visibility='default' filepath='./include/kith/proto/proto.h' line='148' column='1'/>
+        <var-decl name='type_id' type-id='type-id-5' visibility='default' filepath='./include/kith/proto/proto.h' line='158' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='16'>
-        <var-decl name='flags' type-id='type-id-94' visibility='default' filepath='./include/kith/proto/proto.h' line='150' column='1'/>
+        <var-decl name='flags' type-id='type-id-94' visibility='default' filepath='./include/kith/proto/proto.h' line='160' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='24'>
-        <var-decl name='has_correlation' type-id='type-id-25' visibility='default' filepath='./include/kith/proto/proto.h' line='152' column='1'/>
+        <var-decl name='has_correlation' type-id='type-id-25' visibility='default' filepath='./include/kith/proto/proto.h' line='162' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='64'>
-        <var-decl name='correlation_id' type-id='type-id-11' visibility='default' filepath='./include/kith/proto/proto.h' line='154' column='1'/>
+        <var-decl name='correlation_id' type-id='type-id-11' visibility='default' filepath='./include/kith/proto/proto.h' line='164' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='128'>
-        <var-decl name='payload' type-id='type-id-6' visibility='default' filepath='./include/kith/proto/proto.h' line='156' column='1'/>
+        <var-decl name='payload' type-id='type-id-6' visibility='default' filepath='./include/kith/proto/proto.h' line='166' column='1'/>
       </data-member>
       <data-member access='public' layout-offset-in-bits='192'>
-        <var-decl name='payload_len' type-id='type-id-10' visibility='default' filepath='./include/kith/proto/proto.h' line='158' column='1'/>
+        <var-decl name='payload_len' type-id='type-id-10' visibility='default' filepath='./include/kith/proto/proto.h' line='168' column='1'/>
       </data-member>
     </class-decl>
-    <typedef-decl name='kith_proto_frame_t' type-id='type-id-198' size-in-bits='256' filepath='./include/kith/proto/proto.h' line='161' column='1' id='type-id-199'/>
+    <typedef-decl name='kith_proto_frame_t' type-id='type-id-198' size-in-bits='256' filepath='./include/kith/proto/proto.h' line='172' column='1' id='type-id-199'/>
     <qualified-type-def type-id='type-id-199' const='yes' hash='1337b887667616c1' id='type-id-200'/>
     <pointer-type-def type-id='type-id-200' size-in-bits='64' hash='a2ed33ecce5ff5e8' id='type-id-201'/>
     <pointer-type-def type-id='type-id-202' size-in-bits='64' id='type-id-203'/>
@@ -1514,8 +1517,8 @@
       <parameter type-id='type-id-58' name='out_skips' filepath='././src/gateway/gateway.c' line='792' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <typedef-decl name='kith_net_conn_t' type-id='type-id-206' filepath='./include/kith/net/net.h' line='108' column='1' id='type-id-202'/>
-    <typedef-decl name='kith_worker_t' type-id='type-id-207' filepath='./include/kith/worker/worker.h' line='92' column='1' id='type-id-204'/>
+    <typedef-decl name='kith_net_conn_t' type-id='type-id-206' filepath='./include/kith/net/net.h' line='113' column='1' id='type-id-202'/>
+    <typedef-decl name='kith_worker_t' type-id='type-id-207' filepath='./include/kith/worker/worker.h' line='98' column='1' id='type-id-204'/>
   </abi-instr>
   <abi-instr address-size='64' path='./src/gateway/session/session.c' comp-dir-path='.' language='LANG_C11'>
     <pointer-type-def type-id='type-id-145' size-in-bits='64' hash='e4c60234900f97ae' id='type-id-208'/>
@@ -1523,79 +1526,79 @@
     <pointer-type-def type-id='type-id-7' size-in-bits='64' hash='54c1e9f81ec7a1db' id='type-id-210'/>
     <pointer-type-def type-id='type-id-211' size-in-bits='64' id='type-id-212'/>
     <class-decl name='kith_net_conn' is-struct='yes' visibility='default' is-declaration-only='yes' id='type-id-213'/>
-    <function-decl name='kith_gateway_session_create' mangled-name='kith_gateway_session_create' filepath='././src/gateway/session/session.c' line='300' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_create@@KITH_GATEWAY_1' hash='cd0957de2df1c1d4'>
-      <parameter type-id='type-id-4' name='gateway' filepath='././src/gateway/session/session.c' line='300' column='1'/>
-      <parameter type-id='type-id-212' name='conn' filepath='././src/gateway/session/session.c' line='301' column='1'/>
-      <parameter type-id='type-id-114' name='type' filepath='././src/gateway/session/session.c' line='302' column='1'/>
-      <parameter type-id='type-id-11' name='principal_id' filepath='././src/gateway/session/session.c' line='303' column='1'/>
-      <parameter type-id='type-id-49' name='alloc' filepath='././src/gateway/session/session.c' line='304' column='1'/>
-      <parameter type-id='type-id-209' name='out_session' filepath='././src/gateway/session/session.c' line='305' column='1'/>
+    <function-decl name='kith_gateway_session_create' mangled-name='kith_gateway_session_create' filepath='././src/gateway/session/session.c' line='302' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_create@@KITH_GATEWAY_1' hash='cd0957de2df1c1d4'>
+      <parameter type-id='type-id-4' name='gateway' filepath='././src/gateway/session/session.c' line='302' column='1'/>
+      <parameter type-id='type-id-212' name='conn' filepath='././src/gateway/session/session.c' line='303' column='1'/>
+      <parameter type-id='type-id-114' name='type' filepath='././src/gateway/session/session.c' line='304' column='1'/>
+      <parameter type-id='type-id-11' name='principal_id' filepath='././src/gateway/session/session.c' line='305' column='1'/>
+      <parameter type-id='type-id-49' name='alloc' filepath='././src/gateway/session/session.c' line='306' column='1'/>
+      <parameter type-id='type-id-209' name='out_session' filepath='././src/gateway/session/session.c' line='307' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_destroy' mangled-name='kith_gateway_session_destroy' filepath='././src/gateway/session/session.c' line='476' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_destroy@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='476' column='1'/>
+    <function-decl name='kith_gateway_session_destroy' mangled-name='kith_gateway_session_destroy' filepath='././src/gateway/session/session.c' line='479' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_destroy@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='479' column='1'/>
       <return type-id='type-id-197'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_acquire' mangled-name='kith_gateway_session_acquire' filepath='././src/gateway/session/session.c' line='532' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_acquire@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='476' column='1'/>
+    <function-decl name='kith_gateway_session_acquire' mangled-name='kith_gateway_session_acquire' filepath='././src/gateway/session/session.c' line='535' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_acquire@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='479' column='1'/>
       <return type-id='type-id-197'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_release' mangled-name='kith_gateway_session_release' filepath='././src/gateway/session/session.c' line='537' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_release@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='476' column='1'/>
+    <function-decl name='kith_gateway_session_release' mangled-name='kith_gateway_session_release' filepath='././src/gateway/session/session.c' line='540' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_release@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='479' column='1'/>
       <return type-id='type-id-197'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_info' mangled-name='kith_gateway_session_info' filepath='././src/gateway/session/session.c' line='542' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_info@@KITH_GATEWAY_1' hash='2c15c01a6ce6ffd7'>
-      <parameter type-id='type-id-163' name='session' filepath='././src/gateway/session/session.c' line='542' column='1'/>
-      <parameter type-id='type-id-208' name='out_info' filepath='././src/gateway/session/session.c' line='543' column='1'/>
+    <function-decl name='kith_gateway_session_info' mangled-name='kith_gateway_session_info' filepath='././src/gateway/session/session.c' line='545' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_info@@KITH_GATEWAY_1' hash='e9860fdb8a5d9519'>
+      <parameter type-id='type-id-163' name='session' filepath='././src/gateway/session/session.c' line='545' column='1'/>
+      <parameter type-id='type-id-208' name='out_info' filepath='././src/gateway/session/session.c' line='546' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_conn' mangled-name='kith_gateway_session_conn' filepath='././src/gateway/session/session.c' line='557' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_conn@@KITH_GATEWAY_1' hash='590b46a4e4cf6b42'>
-      <parameter type-id='type-id-163' name='session' filepath='././src/gateway/session/session.c' line='557' column='1'/>
+    <function-decl name='kith_gateway_session_conn' mangled-name='kith_gateway_session_conn' filepath='././src/gateway/session/session.c' line='560' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_conn@@KITH_GATEWAY_1' hash='4a3f42a4f8cf5827'>
+      <parameter type-id='type-id-163' name='session' filepath='././src/gateway/session/session.c' line='560' column='1'/>
       <return type-id='type-id-212'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_bind_actor' mangled-name='kith_gateway_session_bind_actor' filepath='././src/gateway/session/session.c' line='566' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_bind_actor@@KITH_GATEWAY_1' hash='6b666ee7e5c10017'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='566' column='1'/>
-      <parameter type-id='type-id-11' name='actor_id' filepath='././src/gateway/session/session.c' line='567' column='1'/>
+    <function-decl name='kith_gateway_session_bind_actor' mangled-name='kith_gateway_session_bind_actor' filepath='././src/gateway/session/session.c' line='569' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_bind_actor@@KITH_GATEWAY_1' hash='6b666ee7e5c10017'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='569' column='1'/>
+      <parameter type-id='type-id-11' name='actor_id' filepath='././src/gateway/session/session.c' line='570' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_window_add' mangled-name='kith_gateway_session_window_add' filepath='././src/gateway/session/session.c' line='749' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_add@@KITH_GATEWAY_1' hash='74c0b4fc8e3806a9'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='749' column='1'/>
-      <parameter type-id='type-id-3' name='key' filepath='././src/gateway/session/session.c' line='750' column='1'/>
+    <function-decl name='kith_gateway_session_window_add' mangled-name='kith_gateway_session_window_add' filepath='././src/gateway/session/session.c' line='752' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_add@@KITH_GATEWAY_1' hash='74c0b4fc8e3806a9'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='752' column='1'/>
+      <parameter type-id='type-id-3' name='key' filepath='././src/gateway/session/session.c' line='753' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_window_remove' mangled-name='kith_gateway_session_window_remove' filepath='././src/gateway/session/session.c' line='794' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_remove@@KITH_GATEWAY_1' hash='74c0b4fc8e3806a9'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='749' column='1'/>
-      <parameter type-id='type-id-3' name='key' filepath='././src/gateway/session/session.c' line='750' column='1'/>
+    <function-decl name='kith_gateway_session_window_remove' mangled-name='kith_gateway_session_window_remove' filepath='././src/gateway/session/session.c' line='797' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_remove@@KITH_GATEWAY_1' hash='74c0b4fc8e3806a9'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='752' column='1'/>
+      <parameter type-id='type-id-3' name='key' filepath='././src/gateway/session/session.c' line='753' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_window_clear' mangled-name='kith_gateway_session_window_clear' filepath='././src/gateway/session/session.c' line='834' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_clear@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='476' column='1'/>
+    <function-decl name='kith_gateway_session_window_clear' mangled-name='kith_gateway_session_window_clear' filepath='././src/gateway/session/session.c' line='837' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_clear@@KITH_GATEWAY_1' hash='8c3cfb44a43cebcf'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='479' column='1'/>
       <return type-id='type-id-197'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_populate' mangled-name='kith_gateway_session_populate' filepath='././src/gateway/session/session.c' line='867' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_populate@@KITH_GATEWAY_1' hash='5dd3250c714b4a53'>
-      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='867' column='1'/>
-      <parameter type-id='type-id-11' name='actor_id' filepath='././src/gateway/session/session.c' line='868' column='1'/>
-      <parameter type-id='type-id-3' name='keys' filepath='././src/gateway/session/session.c' line='869' column='1'/>
-      <parameter type-id='type-id-7' name='count' filepath='././src/gateway/session/session.c' line='870' column='1'/>
+    <function-decl name='kith_gateway_session_populate' mangled-name='kith_gateway_session_populate' filepath='././src/gateway/session/session.c' line='870' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_populate@@KITH_GATEWAY_1' hash='5dd3250c714b4a53'>
+      <parameter type-id='type-id-22' name='session' filepath='././src/gateway/session/session.c' line='870' column='1'/>
+      <parameter type-id='type-id-11' name='actor_id' filepath='././src/gateway/session/session.c' line='871' column='1'/>
+      <parameter type-id='type-id-3' name='keys' filepath='././src/gateway/session/session.c' line='872' column='1'/>
+      <parameter type-id='type-id-7' name='count' filepath='././src/gateway/session/session.c' line='873' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_window_count' mangled-name='kith_gateway_session_window_count' filepath='././src/gateway/session/session.c' line='920' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_count@@KITH_GATEWAY_1' hash='0eb8fac8df7c6e92'>
-      <parameter type-id='type-id-163' name='session' filepath='././src/gateway/session/session.c' line='920' column='1'/>
-      <parameter type-id='type-id-210' name='out_count' filepath='././src/gateway/session/session.c' line='921' column='1'/>
+    <function-decl name='kith_gateway_session_window_count' mangled-name='kith_gateway_session_window_count' filepath='././src/gateway/session/session.c' line='923' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_window_count@@KITH_GATEWAY_1' hash='e1cb6b11d49d8e33'>
+      <parameter type-id='type-id-163' name='session' filepath='././src/gateway/session/session.c' line='923' column='1'/>
+      <parameter type-id='type-id-210' name='out_count' filepath='././src/gateway/session/session.c' line='924' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_count' mangled-name='kith_gateway_session_count' filepath='././src/gateway/session/session.c' line='1026' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_count@@KITH_GATEWAY_1' hash='3b8b4afdd0502858'>
-      <parameter type-id='type-id-18' name='gateway' filepath='././src/gateway/session/session.c' line='1026' column='1'/>
+    <function-decl name='kith_gateway_session_count' mangled-name='kith_gateway_session_count' filepath='././src/gateway/session/session.c' line='1029' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_count@@KITH_GATEWAY_1' hash='3b8b4afdd0502858'>
+      <parameter type-id='type-id-18' name='gateway' filepath='././src/gateway/session/session.c' line='1029' column='1'/>
       <return type-id='type-id-11'/>
     </function-decl>
-    <function-decl name='kith_gateway_session_snapshot' mangled-name='kith_gateway_session_snapshot' filepath='././src/gateway/session/session.c' line='1035' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_snapshot@@KITH_GATEWAY_1' hash='12c42957c371857a'>
-      <parameter type-id='type-id-18' name='gateway' filepath='././src/gateway/session/session.c' line='1035' column='1'/>
-      <parameter type-id='type-id-208' name='out' filepath='././src/gateway/session/session.c' line='1036' column='1'/>
-      <parameter type-id='type-id-7' name='max' filepath='././src/gateway/session/session.c' line='1037' column='1'/>
-      <parameter type-id='type-id-210' name='out_count' filepath='././src/gateway/session/session.c' line='1038' column='1'/>
+    <function-decl name='kith_gateway_session_snapshot' mangled-name='kith_gateway_session_snapshot' filepath='././src/gateway/session/session.c' line='1038' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_session_snapshot@@KITH_GATEWAY_1' hash='12c42957c371857a'>
+      <parameter type-id='type-id-18' name='gateway' filepath='././src/gateway/session/session.c' line='1038' column='1'/>
+      <parameter type-id='type-id-208' name='out' filepath='././src/gateway/session/session.c' line='1039' column='1'/>
+      <parameter type-id='type-id-7' name='max' filepath='././src/gateway/session/session.c' line='1040' column='1'/>
+      <parameter type-id='type-id-210' name='out_count' filepath='././src/gateway/session/session.c' line='1041' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <typedef-decl name='kith_net_conn_t' type-id='type-id-213' filepath='./include/kith/net/net.h' line='108' column='1' id='type-id-211'/>
+    <typedef-decl name='kith_net_conn_t' type-id='type-id-213' filepath='./include/kith/net/net.h' line='113' column='1' id='type-id-211'/>
   </abi-instr>
   <abi-instr address-size='64' path='./src/gateway/view/view.c' comp-dir-path='.' language='LANG_C11'>
     <qualified-type-def type-id='type-id-135' const='yes' hash='8ade78be2de141b3' id='type-id-214'/>
@@ -1617,7 +1620,7 @@
       <parameter type-id='type-id-11' name='now_ms' filepath='././src/gateway/view/view.c' line='1202' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <function-decl name='kith_gateway_view_snapshot' mangled-name='kith_gateway_view_snapshot' filepath='././src/gateway/view/view.c' line='1224' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_view_snapshot@@KITH_GATEWAY_1' hash='1f0f0d16e33af98b'>
+    <function-decl name='kith_gateway_view_snapshot' mangled-name='kith_gateway_view_snapshot' filepath='././src/gateway/view/view.c' line='1224' column='1' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='kith_gateway_view_snapshot@@KITH_GATEWAY_1' hash='64483758e712cb90'>
       <parameter type-id='type-id-18' name='gateway' filepath='././src/gateway/view/view.c' line='1224' column='1'/>
       <parameter type-id='type-id-163' name='session' filepath='././src/gateway/view/view.c' line='1225' column='1'/>
       <parameter type-id='type-id-215' name='out_view' filepath='././src/gateway/view/view.c' line='1226' column='1'/>
@@ -1626,10 +1629,10 @@
       <parameter type-id='type-id-210' name='out_count' filepath='././src/gateway/view/view.c' line='1229' column='1'/>
       <return type-id='type-id-8'/>
     </function-decl>
-    <typedef-decl name='kith_fabric_t' type-id='type-id-226' filepath='./include/kith/fabric/fabric.h' line='100' column='1' id='type-id-216'/>
-    <typedef-decl name='kith_net_t' type-id='type-id-227' filepath='./include/kith/net/net.h' line='98' column='1' id='type-id-220'/>
-    <typedef-decl name='kith_net_conn_t' type-id='type-id-228' filepath='./include/kith/net/net.h' line='108' column='1' id='type-id-218'/>
-    <typedef-decl name='kith_proto_t' type-id='type-id-229' filepath='./include/kith/proto/proto.h' line='111' column='1' id='type-id-222'/>
-    <typedef-decl name='kith_worker_t' type-id='type-id-230' filepath='./include/kith/worker/worker.h' line='92' column='1' id='type-id-224'/>
+    <typedef-decl name='kith_fabric_t' type-id='type-id-226' filepath='./include/kith/fabric/fabric.h' line='106' column='1' id='type-id-216'/>
+    <typedef-decl name='kith_net_t' type-id='type-id-227' filepath='./include/kith/net/net.h' line='103' column='1' id='type-id-220'/>
+    <typedef-decl name='kith_net_conn_t' type-id='type-id-228' filepath='./include/kith/net/net.h' line='113' column='1' id='type-id-218'/>
+    <typedef-decl name='kith_proto_t' type-id='type-id-229' filepath='./include/kith/proto/proto.h' line='117' column='1' id='type-id-222'/>
+    <typedef-decl name='kith_worker_t' type-id='type-id-230' filepath='./include/kith/worker/worker.h' line='98' column='1' id='type-id-224'/>
   </abi-instr>
 </abi-corpus>

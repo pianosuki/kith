@@ -486,7 +486,8 @@ KITH_API uint16_t kith_control_listen_port(const kith_control_t *ctrl);
  * pointers and never enter Python, so the pool hop would only add latency.
  *
  * Pass NULL to detach (Python-bound routes answer 503 while detached). The
- * pool is borrowed for the control handle's lifetime; the caller owns it.
+ * pool is borrowed until detached or the control handle is destroyed; the
+ * caller owns it.
  *
  * @param ctrl Control handle. Must be non-NULL.
  * @param pool Worker pool handle, or NULL to detach.
@@ -494,10 +495,11 @@ KITH_API uint16_t kith_control_listen_port(const kith_control_t *ctrl);
  *             - -KITH_EINVAL if @p ctrl is NULL.
  * @thread_safety unsafe — call from the composition root before the reactor
  *                starts (the dispatch path reads @p pool without a lock).
- * @ownership caller — @p pool is borrowed for the control handle's
- *           lifetime; the caller destroys it before
- *           @c kith_control_destroy: @c kith_worker_destroy joins the
- *           pool's threads, so no in-flight dispatch aliases the
+ * @ownership caller — @p pool is borrowed until detached or
+ *           @c kith_control_destroy. A caller that destroys the pool before
+ *           the control handle detaches it first and destroys the pool
+ *           before @c kith_control_destroy: @c kith_worker_destroy joins
+ *           the pool's threads, so no in-flight dispatch aliases the
  *           connection buffers the control destroy frees.
  */
 [[nodiscard]] KITH_API int kith_control_attach_worker_pool(kith_control_t *ctrl,

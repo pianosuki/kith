@@ -1471,7 +1471,7 @@ typedef enum kith_gateway_handler_flag kith_gateway_handler_flag_t;
  * reactor for the same reason a long C handler would stall it.
  *
  * Pass NULL to detach (handlers revert to inline dispatch). The pool is
- * borrowed for the gateway handle's lifetime; the caller owns it.
+ * borrowed until detached or the gateway is destroyed; the caller owns it.
  *
  * @param gateway Gateway handle. Must be non-NULL.
  * @param pool    Worker pool handle, or NULL to detach.
@@ -1479,8 +1479,9 @@ typedef enum kith_gateway_handler_flag kith_gateway_handler_flag_t;
  *                - -KITH_EINVAL if @p gateway is NULL.
  * @thread_safety unsafe — call from the composition root before the reactor
  *                starts (the dispatch path reads @p pool without a lock).
- * @ownership caller — @p pool is borrowed for the call only; the caller
- *           destroys it after @c kith_gateway_destroy.
+ * @ownership caller — @p pool is borrowed until detached or
+ *           @c kith_gateway_destroy. A caller that destroys the pool before
+ *           the gateway detaches it first.
  */
 [[nodiscard]] KITH_API int kith_gateway_attach_worker_pool(kith_gateway_t *gateway,
                                                            kith_worker_t *pool);

@@ -786,16 +786,15 @@ class Server(_ServerControlRoutes, _ServerPublication):
         wait (it cannot join its own thread) and proceeds to destroy, which
         trips the C runtime assertion.
 
-        The server handle is destroyed first so the worker pool is joined
-        (``kith_server_destroy`` drains it before releasing any plane) before
-        facade-owned model instances are released: a model instance is
-        independent of the sim handle after creation, but an in-flight worker
-        dispatch may be inside a Python handler that steps or publishes on a
-        model, so freeing the model before the workers drain is a
-        use-after-free. Releasing the server first guarantees no handler is
-        running when the models are destroyed. A configuration source built
-        from a path follows; a :class:`Config` passed in is not closed here
-        (the caller owns it).
+        The server handle is destroyed first so the worker pool is drained
+        and joined before facade-owned model instances are released: a model
+        instance is independent of the sim handle after creation, but an
+        in-flight worker dispatch may be inside a Python handler that steps
+        or publishes on a model, so freeing the model before the workers
+        drain is a use-after-free. Releasing the server first guarantees no
+        handler is running when the models are destroyed. A configuration
+        source built from a path follows; a :class:`Config` passed in is not
+        closed here (the caller owns it).
 
         Raises:
             KithStateError: When called from this server's own handler callback.
@@ -845,17 +844,19 @@ class Server(_ServerControlRoutes, _ServerPublication):
                         "server run loop did not exit within the drain window",
                     )
             # Destroy the server handle before releasing facade-owned model
-            # instances. kith_server_destroy joins the worker pool first (the
-            # reactor run loop has already exited above, so no new dispatches
-            # are submitted, but in-flight handler tasks may still be
-            # running), so returning from it guarantees no worker is inside a
-            # Python handler that steps a model or publishes a cell product.
-            # Releasing the models before that join raced an in-flight
-            # dispatch reading the model the facade was tearing down. A model
-            # instance is independent of the sim handle after creation
-            # (kith_sim_model_destroy touches only the model pointer and its
-            # vtable copy, not the sim), so it is safe to free the server —
-            # and with it the sim — first.
+            # instances. kith_server_destroy tears down the wire while the
+            # worker pool is live so session-destroyed notifications enter
+            # the pool, then drains and joins the workers before releasing
+            # the planes they can reach (the reactor run loop has already
+            # exited above, so no new dispatches are submitted, but in-flight
+            # handler tasks may still be running). Returning from it
+            # guarantees no worker is inside a Python handler that steps a
+            # model or publishes a cell product. Models are released after
+            # that join because an in-flight dispatch reads the model it
+            # steps. A model instance is independent of the sim handle after
+            # creation (kith_sim_model_destroy touches only the model pointer
+            # and its vtable copy, not the sim), so freeing the server — and
+            # with it the sim — first is safe.
             self._bridge.server().kith_server_destroy(self._handle)
             # Release facade-owned model instances now that every worker has
             # drained. The views were handed out as borrowed (close is a no-op

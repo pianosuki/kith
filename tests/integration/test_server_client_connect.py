@@ -538,6 +538,55 @@ class TestServerClientConnect:
         finally:
             server.close()
 
+    def test_live_session_destroyed_callback_runs_during_server_close(self) -> None:
+        # A session still open when the server closes is destroyed by wire
+        # teardown on the closing thread. Its pool-dispatched destroyed
+        # callback must enter the live worker pool and run before close
+        # returns, not after the pool has been destroyed.
+        server = Server(listen_port=0, topology="embedded", handler_table_size=2048)
+        destroyed = threading.Event()
+        seen: list[SessionInfo] = []
+
+        def on_destroyed(info: SessionInfo) -> None:
+            seen.append(info)
+            destroyed.set()
+
+        server.on_session_destroyed(on_destroyed)
+        run_thread = threading.Thread(target=server.run, daemon=True)
+        sock: socket.socket | None = None
+        try:
+            run_thread.start()
+
+            deadline = time.monotonic() + 5.0
+            while _status(server) is not ServerStatus.RUNNING and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert _status(server) is ServerStatus.RUNNING
+
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(5.0)
+            sock.connect(("127.0.0.1", server.listen_port))
+            deadline = time.monotonic() + 5.0
+            while server.session_count != 1 and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert server.session_count == 1
+
+            server.shutdown()
+            run_thread.join(timeout=5.0)
+            assert not run_thread.is_alive()
+            assert _status(server) is ServerStatus.STOPPED
+
+            # Keep the client socket open across close: wire teardown
+            # destroys a live session and must deliver its notification
+            # through the worker pool before close returns.
+            server.close()
+            assert destroyed.is_set()
+            assert len(seen) == 1
+        finally:
+            if sock is not None:
+                sock.close()
+            server.close()
+            run_thread.join(timeout=5.0)
+
     def test_discrete_send_oversize_raises_protocol_error_in_handler(self) -> None:
         server = Server(listen_port=0, topology="embedded", handler_table_size=2048)
         server.register_proto_type("ping", 1100)
