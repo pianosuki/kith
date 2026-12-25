@@ -56,8 +56,19 @@ class _StubSessionInfo:
     session_id: int = 0
 
 
+class _StubPin:
+    """No-op session pin for the handler's post-dispatch lifetime surface."""
+
+    def close(self) -> None:
+        return
+
+
 class _StubSession:
     """Session stub satisfying the handler's session protocol."""
+
+    @property
+    def handle(self) -> object:
+        return 0
 
     def populate(self, actor_id: int, cells: Sequence[CellKey]) -> None:
         del actor_id, cells
@@ -67,6 +78,9 @@ class _StubSession:
 
     def info(self) -> _StubSessionInfo:
         return _StubSessionInfo()
+
+    def pin(self) -> _StubPin:
+        return _StubPin()
 
     def window_clear(self) -> None:
         return

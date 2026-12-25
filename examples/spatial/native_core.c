@@ -759,12 +759,14 @@ int spatial_native_actor_insert(spatial_native_t *native, const kith_sim_actor_t
     return rc;
 }
 
-int spatial_native_actor_teleport(spatial_native_t *native,
-                                  uint64_t actor_id,
-                                  int64_t pos_x,
-                                  int64_t pos_y,
-                                  int64_t pos_z,
-                                  kith_sim_actor_t *out_actor)
+static int spatial_native_teleport_impl(spatial_native_t *native,
+                                        uint64_t actor_id,
+                                        int64_t pos_x,
+                                        int64_t pos_y,
+                                        int64_t pos_z,
+                                        kith_gateway_session_t *const *sessions,
+                                        size_t session_count,
+                                        kith_sim_actor_t *out_actor)
 {
     if (native == nullptr || actor_id == 0u || actor_id > (uint64_t)native->max_actors)
     {
@@ -779,6 +781,7 @@ int spatial_native_actor_teleport(spatial_native_t *native,
         pthread_mutex_unlock(&stripe->mutex);
         return -1;
     }
+    const struct spatial_cell before_cell = spatial_cell_of(native, &current);
     kith_sim_actor_t updated = {0};
     updated.id = current.id;
     updated.pos_x = pos_x;
@@ -792,12 +795,47 @@ int spatial_native_actor_teleport(spatial_native_t *native,
     // Store before publish, matching the Python teleport transaction.
     native->actors[idx] = updated;
     int rc = spatial_publish_and_mark(native, idx, &updated);
+    const struct spatial_cell after_cell = spatial_cell_of(native, &updated);
+    if (rc == 0 && sessions != nullptr && !spatial_cell_equal(&before_cell, &after_cell))
+    {
+        for (size_t i = 0u; i < session_count && rc == 0; ++i)
+        {
+            if (sessions[i] != nullptr)
+            {
+                rc = spatial_diff_window(native, sessions[i], &before_cell, &after_cell);
+            }
+        }
+    }
     if (rc == 0 && out_actor != nullptr)
     {
         *out_actor = updated;
     }
     pthread_mutex_unlock(&stripe->mutex);
     return rc;
+}
+
+int spatial_native_actor_teleport(spatial_native_t *native,
+                                  uint64_t actor_id,
+                                  int64_t pos_x,
+                                  int64_t pos_y,
+                                  int64_t pos_z,
+                                  kith_sim_actor_t *out_actor)
+{
+    return spatial_native_teleport_impl(
+        native, actor_id, pos_x, pos_y, pos_z, nullptr, 0u, out_actor);
+}
+
+int spatial_native_actor_teleport_windows(spatial_native_t *native,
+                                          uint64_t actor_id,
+                                          int64_t pos_x,
+                                          int64_t pos_y,
+                                          int64_t pos_z,
+                                          kith_gateway_session_t *const *sessions,
+                                          size_t session_count,
+                                          kith_sim_actor_t *out_actor)
+{
+    return spatial_native_teleport_impl(
+        native, actor_id, pos_x, pos_y, pos_z, sessions, session_count, out_actor);
 }
 
 int spatial_native_actor_get(spatial_native_t *native,
@@ -863,11 +901,13 @@ int spatial_native_actor_snapshot(spatial_native_t *native,
     return 0;
 }
 
-int spatial_native_apply(spatial_native_t *native,
-                         uint64_t actor_id,
-                         const kith_sim_input_t *input,
-                         uint32_t dt_ms,
-                         kith_sim_actor_t *out_actor)
+static int spatial_native_apply_impl(spatial_native_t *native,
+                                     uint64_t actor_id,
+                                     const kith_sim_input_t *input,
+                                     uint32_t dt_ms,
+                                     kith_gateway_session_t *const *sessions,
+                                     size_t session_count,
+                                     kith_sim_actor_t *out_actor)
 {
     if (native == nullptr || input == nullptr || actor_id == 0u ||
         actor_id > (uint64_t)native->max_actors)
@@ -878,12 +918,28 @@ int spatial_native_apply(spatial_native_t *native,
     struct spatial_stripe *stripe = &native->stripes[idx % SPATIAL_STRIPE_COUNT];
     kith_sim_actor_t stepped = {0};
     pthread_mutex_lock(&stripe->mutex);
-    if (native->actors[idx].id == 0u)
+    const kith_sim_actor_t before = native->actors[idx];
+    if (before.id == 0u)
     {
         pthread_mutex_unlock(&stripe->mutex);
         return -1;
     }
     int rc = spatial_apply_core(native, idx, input, dt_ms, &stepped);
+    if (rc == 0 && sessions != nullptr)
+    {
+        const struct spatial_cell before_cell = spatial_cell_of(native, &before);
+        const struct spatial_cell after_cell = spatial_cell_of(native, &stepped);
+        if (!spatial_cell_equal(&before_cell, &after_cell))
+        {
+            for (size_t i = 0u; i < session_count && rc == 0; ++i)
+            {
+                if (sessions[i] != nullptr)
+                {
+                    rc = spatial_diff_window(native, sessions[i], &before_cell, &after_cell);
+                }
+            }
+        }
+    }
     pthread_mutex_unlock(&stripe->mutex);
     if (rc == 0)
     {
@@ -901,6 +957,27 @@ int spatial_native_apply(spatial_native_t *native,
         spatial_record_append(native, &rec);
     }
     return rc;
+}
+
+int spatial_native_apply(spatial_native_t *native,
+                         uint64_t actor_id,
+                         const kith_sim_input_t *input,
+                         uint32_t dt_ms,
+                         kith_sim_actor_t *out_actor)
+{
+    return spatial_native_apply_impl(native, actor_id, input, dt_ms, nullptr, 0u, out_actor);
+}
+
+int spatial_native_apply_windows(spatial_native_t *native,
+                                 uint64_t actor_id,
+                                 const kith_sim_input_t *input,
+                                 uint32_t dt_ms,
+                                 kith_gateway_session_t *const *sessions,
+                                 size_t session_count,
+                                 kith_sim_actor_t *out_actor)
+{
+    return spatial_native_apply_impl(
+        native, actor_id, input, dt_ms, sessions, session_count, out_actor);
 }
 
 int spatial_native_mark_actor_cell_dirty(spatial_native_t *native, uint64_t actor_id)

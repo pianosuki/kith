@@ -110,6 +110,16 @@ async def _wait_for_actor_state(
     return [], cursor
 
 
+async def _wait_ready(client: AgenticHeadlessClient, timeout_s: float = 8.0) -> None:
+    """Wait for the client bootstrap FSM to reach READY."""
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        if client.query_status().bootstrap_state == 2:
+            return
+        await asyncio.sleep(0.05)
+    raise AssertionError("client bootstrap did not reach READY")
+
+
 async def _wait_for_view(
     ahc: AgenticHeadlessClient,
     *,
@@ -292,6 +302,89 @@ class TestWireReplication:
             # free-threaded Python (no GIL serializing the two threads)
             # unmaps the reactor's io_uring ring while kith_reactor_run is
             # still draining its completion queue.
+            facade.shutdown()
+            run_thread.join(timeout=5.0)
+            assert _status(server) is ServerStatus.STOPPED
+            server.stop()
+
+    def test_control_move_relocates_subscriber_window_native(self) -> None:
+        server = EmbeddedServer(native_apply=True)
+        facade, gateway_port, control_port = server.start()
+        run_thread = threading.Thread(target=facade.run, daemon=True)
+        run_thread.start()
+        try:
+            deadline = time.monotonic() + 5.0
+            while _status(server) is not ServerStatus.RUNNING and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert _status(server) is ServerStatus.RUNNING
+
+            base = f"http://127.0.0.1:{control_port}"
+
+            async def scenario() -> None:
+                alpha = AgenticHeadlessClient(
+                    instance_id="alpha",
+                    host="127.0.0.1",
+                    port=gateway_port,
+                    message_types=dict(messages.TYPES),
+                    bootstrap_steps=[_login_bootstrap_step(principal_id=100)],
+                    event_history_size=512,
+                )
+                beta = AgenticHeadlessClient(
+                    instance_id="beta",
+                    host="127.0.0.1",
+                    port=gateway_port,
+                    message_types=dict(messages.TYPES),
+                    bootstrap_steps=[_login_bootstrap_step(principal_id=101)],
+                    event_history_size=512,
+                )
+                await alpha.start()
+                try:
+                    await _wait_ready(alpha)
+                    await beta.start()
+                    try:
+                        await _wait_ready(beta)
+                        _, alpha_cursor = await _wait_for_view(
+                            alpha,
+                            cursor=0,
+                            expected=lambda ids: {1, 2} <= set(ids),
+                            timeout_s=5.0,
+                        )
+                        _, beta_cursor = await _wait_for_actor_state(beta, cursor=0, timeout_s=5.0)
+                        await _wait_for_view(
+                            beta,
+                            cursor=beta_cursor,
+                            expected=lambda ids: {1, 2} <= set(ids),
+                            timeout_s=5.0,
+                        )
+
+                        _post_json(f"{base}/move", {"actor_id": 2, "move_x": 32767})
+                        await _wait_for_view(
+                            alpha,
+                            cursor=alpha_cursor,
+                            expected=lambda ids: 2 not in ids and 1 in ids,
+                            timeout_s=5.0,
+                        )
+                        _, beta_cursor = await _wait_for_view(
+                            beta,
+                            cursor=beta_cursor,
+                            expected=lambda ids: 1 not in ids and 2 in ids,
+                            timeout_s=5.0,
+                        )
+
+                        _post_json(f"{base}/teleport", {"actor_id": 2, "pos_x": 0, "pos_y": 0})
+                        await _wait_for_view(
+                            beta,
+                            cursor=beta_cursor,
+                            expected=lambda ids: {1, 2} <= set(ids),
+                            timeout_s=5.0,
+                        )
+                    finally:
+                        await beta.stop()
+                finally:
+                    await alpha.stop()
+
+            asyncio.run(scenario())
+        finally:
             facade.shutdown()
             run_thread.join(timeout=5.0)
             assert _status(server) is ServerStatus.STOPPED

@@ -17,7 +17,16 @@ import pytest
 from _build_gate import _BUILD_DEBUG, needs_build
 from examples.spatial import handlers, messages
 
-from kith import Actor, ArtifactKey, CellKey, Server, ServerStatus, SimInput, SimModelConfig
+from kith import (
+    Actor,
+    ArtifactKey,
+    CellKey,
+    Server,
+    ServerStatus,
+    SessionInfo,
+    SimInput,
+    SimModelConfig,
+)
 from kith._bridge import reset
 
 
@@ -167,16 +176,37 @@ class _FakeSessionInfo:
 _SESSION_SEQ = iter(range(1, 1_000_000))
 
 
+class _FakePin:
+    def __init__(self, session: _FakeSession) -> None:
+        self._session = session
+        self.closed = False
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            self._session.pin_closed += 1
+
+
 class _FakeSession:
     def __init__(self) -> None:
         self.bound: int | None = None
         self.session_id = next(_SESSION_SEQ)
+        self.pin_calls = 0
+        self.pin_closed = 0
         # The current window as a set (the real facade's effective state) plus
         # ordered add/remove logs so a window-diff test can assert exactly
         # which cells enter and leave on a crossing.
         self.window: set[CellKey] = set()
         self.added: list[CellKey] = []
         self.removed: list[CellKey] = []
+
+    @property
+    def handle(self) -> object:
+        return self.session_id
+
+    def pin(self) -> _FakePin:
+        self.pin_calls += 1
+        return _FakePin(self)
 
     def populate(self, actor_id: int, cells: Sequence[CellKey]) -> None:
         self.bound = actor_id
@@ -265,6 +295,81 @@ class TestHandlerLogic:
         # A teleport mints nothing and regresses nothing: the published
         # counter equals the moved actor's.
         assert teleported.update_seq == moved.update_seq == 1
+
+    def test_teleport_across_cells_relocates_bound_window(self) -> None:
+        # A control-plane teleport moves the bound subscriber as well as its
+        # artifact: the session window crosses to the target neighborhood so
+        # the composer can locate the mover and the old cells leave.
+        server = _FakeServer()
+        model = _FakeModel()
+        h = handlers.SpatialHandlers(server=server, model=model, zone_id=1, cell_size=1000)
+        session = _FakeSession()
+        h.on_login(messages.LOGIN_TYPE, handlers.encode_login(100), session)
+        assert session.pin_calls == 1
+        session.added.clear()
+        session.removed.clear()
+        h.teleport_actor(1, 1_500, 0)
+        assert len(session.removed) == 9
+        assert len(session.added) == 9
+        assert all(k.cell_x == -1 for k in session.removed)
+        assert all(k.cell_x == 2 for k in session.added)
+        assert len(session.window) == 27
+        assert all(abs(k.cell_x - 1) <= 1 for k in session.window)
+
+    def test_control_apply_movement_crossing_relocates_bound_window(self) -> None:
+        # The control-plane movement path must keep a bound subscriber's
+        # window on its actor's cell, like the wire movement handler does.
+        server = _FakeServer()
+        model = _FakeModel()
+        h = handlers.SpatialHandlers(server=server, model=model, zone_id=1, cell_size=1000)
+        session = _FakeSession()
+        h.on_login(messages.LOGIN_TYPE, handlers.encode_login(100), session)
+        session.added.clear()
+        session.removed.clear()
+        stepped = h.apply_movement(1, SimInput(input_tick=1, move_x=1000))
+        assert stepped is not None
+        assert stepped.pos_x == 1000
+        assert len(session.removed) == 9
+        assert len(session.added) == 9
+        assert all(k.cell_x == -1 for k in session.removed)
+        assert all(k.cell_x == 2 for k in session.added)
+        assert len(session.window) == 27
+        assert all(abs(k.cell_x - 1) <= 1 for k in session.window)
+
+    def test_teleport_within_cell_keeps_window(self) -> None:
+        server = _FakeServer()
+        model = _FakeModel()
+        h = handlers.SpatialHandlers(server=server, model=model, zone_id=1, cell_size=1000)
+        session = _FakeSession()
+        h.on_login(messages.LOGIN_TYPE, handlers.encode_login(100), session)
+        session.added.clear()
+        session.removed.clear()
+        h.teleport_actor(1, 999, 999)
+        assert session.added == []
+        assert session.removed == []
+        assert len(session.window) == 27
+
+    def test_teleport_relocates_every_bound_session(self) -> None:
+        h, _server, _model = _make_handlers()
+        first = _FakeSession()
+        second = _FakeSession()
+        h.on_login(messages.LOGIN_TYPE, handlers.encode_login(100), first)
+        h.on_login(messages.LOGIN_TYPE, handlers.encode_login(100), second)
+        h.teleport_actor(1, 10 << 16, 0)
+        for session in (first, second):
+            assert len(session.window) == 27
+            assert all(abs(k.cell_x - 10) <= 1 for k in session.window)
+
+    def test_session_destroyed_releases_pinned_window(self) -> None:
+        h, _server, _model = _make_handlers()
+        session = _FakeSession()
+        h.on_login(messages.LOGIN_TYPE, handlers.encode_login(100), session)
+        assert session.pin_calls == 1
+        assert session.pin_closed == 0
+        h.on_session_destroyed(
+            SessionInfo(session_id=session.session_id, principal_id=100, actor_id=1, type=0)
+        )
+        assert session.pin_closed == 1
 
     def test_login_reuses_actor_for_known_principal(self) -> None:
         h, server, _model = _make_handlers()

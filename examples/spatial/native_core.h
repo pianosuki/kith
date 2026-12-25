@@ -1,6 +1,7 @@
 #ifndef SPATIAL_NATIVE_CORE_H
 #define SPATIAL_NATIVE_CORE_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "kith/fabric/fabric.h"
@@ -165,6 +166,36 @@ extern "C"
                                       kith_sim_actor_t *out_actor);
 
     /**
+     * Set an actor's absolute position, publish the updated state, and diff
+     * the subscription window of every session in @p sessions across a cell
+     * crossing, all under the actor's stripe. A NULL entry in @p sessions is
+     * skipped. Zeroes velocity and preserves the input tick, flags, and
+     * update_seq, matching the control-plane teleport contract.
+     *
+     * @param native  Native core handle. NULL is an error.
+     * @param actor_id Actor to reposition.
+     * @param pos_x   New X position in Q16.16.
+     * @param pos_y   New Y position in Q16.16.
+     * @param pos_z   New Z position in Q16.16.
+     * @param sessions Sessions bound to the actor whose windows relocate.
+     * @param session_count Number of entries in @p sessions.
+     * @param out_actor Receives the updated state; may be NULL.
+     * @return        0 on success, -1 when the actor is absent, or the publish
+     *                / window error.
+     * @thread_safety safe — the actor's stripe serializes against applies and
+     *                the session window operations are synchronized.
+     * @ownership caller — @p out_actor is the caller's output storage.
+     */
+    int spatial_native_actor_teleport_windows(spatial_native_t *native,
+                                              uint64_t actor_id,
+                                              int64_t pos_x,
+                                              int64_t pos_y,
+                                              int64_t pos_z,
+                                              kith_gateway_session_t *const *sessions,
+                                              size_t session_count,
+                                              kith_sim_actor_t *out_actor);
+
+    /**
      * Copy one actor's current state. Returns -1 when the actor is absent.
      *
      * @thread_safety safe — the actor's stripe serializes against applies.
@@ -192,8 +223,9 @@ extern "C"
     /**
      * Apply one movement input through the model vtable on the control path:
      * stripe-held apply, step, store, publish, dirty marks, and a replay
-     * record — the identity gate and the subscription-window diff do not apply
-     * (no session drives this path). Returns the stepped actor.
+     * record — the identity gate does not apply (no session drives this
+     * path) and the subscription window is not diffed. Returns the stepped
+     * actor.
      *
      * @param native   Native core handle. NULL is an error.
      * @param actor_id Actor to move.
@@ -210,6 +242,32 @@ extern "C"
                              const kith_sim_input_t *input,
                              uint32_t dt_ms,
                              kith_sim_actor_t *out_actor);
+
+    /**
+     * Apply one movement input on the control path and diff the subscription
+     * window of every session in @p sessions across a cell crossing, under
+     * the actor's stripe. A NULL entry in @p sessions is skipped. The replay
+     * record is appended only on success; a window failure aborts it.
+     *
+     * @param native   Native core handle. NULL is an error.
+     * @param actor_id Actor to move.
+     * @param input    Decoded movement input.
+     * @param dt_ms    Simulation step length in milliseconds.
+     * @param sessions Sessions bound to the actor whose windows relocate.
+     * @param session_count Number of entries in @p sessions.
+     * @param out_actor Receives the stepped state; may be NULL.
+     * @return        0 on success, -1 when the actor is absent, or the model
+     *                / publish / window error.
+     * @thread_safety safe — the actor's stripe serializes same-actor applies.
+     * @ownership caller — @p out_actor is the caller's output storage.
+     */
+    int spatial_native_apply_windows(spatial_native_t *native,
+                                     uint64_t actor_id,
+                                     const kith_sim_input_t *input,
+                                     uint32_t dt_ms,
+                                     kith_gateway_session_t *const *sessions,
+                                     size_t session_count,
+                                     kith_sim_actor_t *out_actor);
 
     /**
      * Mark the actor's current cell dirty so the next flush re-broadcasts its

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Final, cast
 
@@ -141,6 +142,17 @@ def load_lib() -> ctypes.CDLL:
         ctypes.POINTER(gen_sim.kith_sim_actor_t),
     )
     lib.spatial_native_actor_teleport.restype = ctypes.c_int
+    lib.spatial_native_actor_teleport_windows.argtypes = (
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.c_size_t,
+        ctypes.POINTER(gen_sim.kith_sim_actor_t),
+    )
+    lib.spatial_native_actor_teleport_windows.restype = ctypes.c_int
     lib.spatial_native_actor_get.argtypes = (
         ctypes.c_void_p,
         ctypes.c_uint64,
@@ -162,6 +174,16 @@ def load_lib() -> ctypes.CDLL:
         ctypes.POINTER(gen_sim.kith_sim_actor_t),
     )
     lib.spatial_native_apply.restype = ctypes.c_int
+    lib.spatial_native_apply_windows.argtypes = (
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.POINTER(gen_sim.kith_sim_input_t),
+        ctypes.c_uint32,
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.c_size_t,
+        ctypes.POINTER(gen_sim.kith_sim_actor_t),
+    )
+    lib.spatial_native_apply_windows.restype = ctypes.c_int
     lib.spatial_native_mark_actor_cell_dirty.argtypes = (ctypes.c_void_p, ctypes.c_uint64)
     lib.spatial_native_mark_actor_cell_dirty.restype = ctypes.c_int
     lib.spatial_native_gate_drops.argtypes = (ctypes.c_void_p,)
@@ -314,9 +336,42 @@ class SpatialNative:
         rc = int(self._lib.spatial_native_actor_insert(self._handle, ctypes.byref(c_actor)))
         check_error(rc, "spatial_native_actor_insert")
 
-    def actor_teleport(self, actor_id: int, pos_x: int, pos_y: int, pos_z: int) -> Actor | None:
-        """Reposition one actor and return the updated state, or ``None``."""
+    def actor_teleport(
+        self,
+        actor_id: int,
+        pos_x: int,
+        pos_y: int,
+        pos_z: int,
+        *,
+        sessions: Sequence[object] = (),
+    ) -> Actor | None:
+        """Reposition one actor and return the updated state, or ``None``.
+
+        ``sessions`` are the bound subscriber handles whose subscription
+        windows relocate when the actor crosses a cell boundary; the diff
+        runs under the actor's stripe in the native core.
+        """
         out = gen_sim.kith_sim_actor_t()
+        if sessions:
+            handles = (ctypes.c_void_p * len(sessions))(
+                *(_as_void_p(handle) for handle in sessions)
+            )
+            rc = int(
+                self._lib.spatial_native_actor_teleport_windows(
+                    self._handle,
+                    ctypes.c_uint64(actor_id),
+                    ctypes.c_int64(pos_x),
+                    ctypes.c_int64(pos_y),
+                    ctypes.c_int64(pos_z),
+                    handles,
+                    ctypes.c_size_t(len(sessions)),
+                    ctypes.byref(out),
+                )
+            )
+            if rc == -1:
+                return None
+            check_error(rc, "spatial_native_actor_teleport_windows")
+            return _actor_from_c(out)
         rc = int(
             self._lib.spatial_native_actor_teleport(
                 self._handle,
@@ -355,8 +410,20 @@ class SpatialNative:
         )
         return [_actor_from_c(snapshot[i]) for i in range(count.value)]
 
-    def apply(self, actor_id: int, inp: SimInput, *, dt_ms: int = 50) -> Actor | None:
-        """Apply one movement input on the control path (no gate, no diff)."""
+    def apply(
+        self,
+        actor_id: int,
+        inp: SimInput,
+        *,
+        dt_ms: int = 50,
+        sessions: Sequence[object] = (),
+    ) -> Actor | None:
+        """Apply one movement input on the control path (no gate).
+
+        ``sessions`` are the bound subscriber handles whose subscription
+        windows relocate when the actor crosses a cell boundary; the diff
+        runs under the actor's stripe in the native core.
+        """
         c_input = gen_sim.kith_sim_input_t(
             input_tick=inp.input_tick,
             move_x=inp.move_x,
@@ -365,6 +432,25 @@ class SpatialNative:
             flags=inp.flags,
         )
         out = gen_sim.kith_sim_actor_t()
+        if sessions:
+            handles = (ctypes.c_void_p * len(sessions))(
+                *(_as_void_p(handle) for handle in sessions)
+            )
+            rc = int(
+                self._lib.spatial_native_apply_windows(
+                    self._handle,
+                    ctypes.c_uint64(actor_id),
+                    ctypes.byref(c_input),
+                    ctypes.c_uint32(dt_ms),
+                    handles,
+                    ctypes.c_size_t(len(sessions)),
+                    ctypes.byref(out),
+                )
+            )
+            if rc == -1:
+                return None
+            check_error(rc, "spatial_native_apply_windows")
+            return _actor_from_c(out)
         rc = int(
             self._lib.spatial_native_apply(
                 self._handle, actor_id, ctypes.byref(c_input), dt_ms, ctypes.byref(out)

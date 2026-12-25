@@ -232,12 +232,23 @@ class _RecordingSink(Protocol):
     def record(self, event: Event) -> None: ...
 
 
+class _PinnedSession(Protocol):
+    """The lifetime pin a handler holds past a session's dispatch."""
+
+    def close(self) -> None: ...
+
+
 class _BindableSession(Protocol):
     """The session surface a handler binds a principal's actor to."""
+
+    @property
+    def handle(self) -> object: ...
 
     def populate(self, actor_id: int, cells: Sequence[CellKey]) -> None: ...
 
     def info(self) -> _SessionInfo: ...
+
+    def pin(self) -> _PinnedSession: ...
 
     def window_add(self, key: CellKey) -> None: ...
 
@@ -270,10 +281,12 @@ class SpatialHandlers:
     actors proceed in parallel. A narrow bookkeeping lock guards the
     cross-actor dirty-cell set, the per-cell authority epochs, and the
     identity-gate counter; a control lock guards the low-rate lifecycle
-    state (principal map, actor-id allocator, bind records). Nesting order
-    is control -> stripe -> bookkeeping, with no exceptions: the spawn path
-    holds the fresh actor's stripe inside the control lock, applies nest
-    bookkeeping inside their stripe, and the flush holds bookkeeping alone.
+    state (principal map, actor-id allocator, bind records); a window lock
+    guards the pinned-session maps and window operations driven from them.
+    Nesting order is control -> stripe -> bookkeeping and stripe -> window
+    lock, with no exceptions: the spawn path holds the fresh actor's stripe
+    inside the control lock, applies nest bookkeeping and window diffs
+    inside their stripe, and the flush holds bookkeeping alone.
 
     Args:
         server: Publish surface for sim artifacts and cell products (the
@@ -301,6 +314,7 @@ class SpatialHandlers:
     __slots__ = (
         "_actor_binds",
         "_actor_cells",
+        "_actor_windows",
         "_actors",
         "_bind_conflicts",
         "_book_lock",
@@ -317,7 +331,9 @@ class SpatialHandlers:
         "_recorder",
         "_server",
         "_session_actors",
+        "_session_windows",
         "_stripes",
+        "_window_lock",
         "_zone_id",
     )
 
@@ -360,6 +376,16 @@ class SpatialHandlers:
         self._session_actors: dict[int, int] = {}
         self._actor_binds: dict[int, set[int]] = {}
         self._bind_conflicts = 0
+        # Pinned sessions by session id and their reverse by bound actor:
+        # a control-plane teleport must relocate every subscriber window the
+        # moved actor owns, and the pin keeps each session's memory alive
+        # until its destroyed callback releases it. _window_lock guards both
+        # maps and every window operation driven from them; a teleport holds
+        # it across the diff so a concurrent destroy cannot release a pin
+        # under the call.
+        self._session_windows: dict[int, tuple[_BindableSession, _PinnedSession, int]] = {}
+        self._actor_windows: dict[int, set[int]] = {}
+        self._window_lock = threading.Lock()
         # Movement inputs dropped by the identity gate (the payload names an
         # actor other than the session's bound actor). The gate is silent on
         # the wire by design; this counter is what makes its engagement
@@ -374,14 +400,18 @@ class SpatialHandlers:
         # tick callback) drains it with one publish_cell_product per cell,
         # coalescing the per-input cell-product bumps into a per-tick cadence.
         self._dirty_cells: set[CellKey] = set()
-        # Three lock classes with a fixed nesting order, replacing the one
+        # Four lock classes with a fixed nesting order, replacing the one
         # handler-wide lock that serialized every actor's apply sequence:
         #
         #   _stripes     one lock per stripe of actor ids (id % STRIPE_COUNT);
         #                guards a per-actor apply sequence end to end (table
         #                read, model apply/step, store, publish, cell
-        #                bookkeeping), so same-actor applies serialize while
-        #                different actors proceed in parallel
+        #                bookkeeping, window relocation), so same-actor
+        #                applies serialize while different actors proceed in
+        #                parallel
+        #   _window_lock guards the pinned-session maps and every window
+        #                operation driven from them; a teleport takes it while
+        #                holding the actor's stripe
         #   _book_lock   tiny cross-actor bookkeeping the per-actor sequence
         #                touches: the dirty-cell set, the per-cell authority
         #                epochs, and the identity-gate drop counter
@@ -389,8 +419,9 @@ class SpatialHandlers:
         #                actor-id allocator, and the session/actor bind
         #                records
         #
-        # Nesting order: _control_lock -> stripe -> _book_lock. Nothing takes
-        # a lock to the left while holding one to its right.
+        # Nesting order: _control_lock -> stripe -> _book_lock, and stripe ->
+        # _window_lock. Nothing takes a lock to the left while holding one to
+        # its right.
         self._stripes: tuple[threading.Lock, ...] = tuple(
             threading.Lock() for _ in range(STRIPE_COUNT)
         )
@@ -406,6 +437,12 @@ class SpatialHandlers:
         """
         if self._native is not None:
             self._native.close()
+        with self._window_lock:
+            pins = [entry[1] for entry in self._session_windows.values()]
+            self._session_windows.clear()
+            self._actor_windows.clear()
+        for pin in pins:
+            pin.close()
 
     # -----------------------------------------------------------------------
     # public mutation surface
@@ -498,15 +535,26 @@ class SpatialHandlers:
         movement runs under its stripe lock (actor id modulo the stripe
         count), so applies for different actors proceed in parallel while
         same-actor applies serialize; the critical section is one
-        microsecond-scale integration and publish.
+        microsecond-scale integration and publish. On a cell crossing the
+        subscription window of every session bound to the actor relocates
+        with it, matching the wire movement path.
         """
         if self._native is not None:
-            # The control path: no identity gate, no window diff; the C core
-            # buffers the replay record (drained by the per-tick flush), the
-            # same cadence the wire path records with.
-            return self._native.apply(actor_id, inp, dt_ms=dt_ms)
+            # The control path: no identity gate; the C core buffers the
+            # replay record (drained by the per-tick flush) and runs the
+            # crossing window diff under its stripe.
+            with self._window_lock:
+                handles = self._bound_session_handles_locked(actor_id)
+                if handles:
+                    return self._native.apply(actor_id, inp, dt_ms=dt_ms, sessions=handles)
+                return self._native.apply(actor_id, inp, dt_ms=dt_ms)
         with self._stripe_of(actor_id):
+            before = self._actors.get(actor_id)
             stepped = self._apply_movement_locked(actor_id, inp, dt_ms=dt_ms)
+            if stepped is not None and before is not None:
+                old_cell = self._cell_of(before)
+                if old_cell != self._cell_of(stepped):
+                    self._diff_bound_windows(actor_id, stepped, old_cell)
         if stepped is not None and self._recorder is not None:
             self._recorder.record(
                 MoveEvent(
@@ -540,22 +588,31 @@ class SpatialHandlers:
     def teleport_actor(self, actor_id: int, pos_x: int, pos_y: int) -> Actor | None:
         """Set an actor's absolute position and publish the updated state.
 
-        Zeroes velocity and preserves the actor's input tick and flags. The
-        store and the publish run under the actor's stripe lock hold, so a
-        concurrent movement input on the same actor cannot interleave a
-        stale position between them.
+        Zeroes velocity and preserves the actor's input tick and flags. A
+        cell crossing relocates the subscription window of every session
+        bound to the actor, matching the wire movement path's crossing diff.
+        The store, publish, and window diff run under the actor's stripe lock
+        hold, so a concurrent movement input on the same actor cannot
+        interleave a stale position or window operation between them.
         Returns the updated actor, or ``None`` when no actor with that id is
         bound.
         """
         if self._native is not None:
-            current = self._native.actor_get(actor_id)
-            if current is None:
-                return None
-            return self._native.actor_teleport(actor_id, pos_x, pos_y, current.pos_z)
+            with self._window_lock:
+                handles = self._bound_session_handles_locked(actor_id)
+                current = self._native.actor_get(actor_id)
+                if current is None:
+                    return None
+                if not handles:
+                    return self._native.actor_teleport(actor_id, pos_x, pos_y, current.pos_z)
+                return self._native.actor_teleport(
+                    actor_id, pos_x, pos_y, current.pos_z, sessions=handles
+                )
         with self._stripe_of(actor_id):
             actor = self._actors.get(actor_id)
             if actor is None:
                 return None
+            old_cell = self._cell_of(actor)
             updated = Actor(
                 id=actor.id,
                 pos_x=pos_x,
@@ -572,6 +629,9 @@ class SpatialHandlers:
             )
             self._actors[actor_id] = updated
             self._publish_locked(updated)
+            new_cell = self._cell_of(updated)
+            if old_cell != new_cell:
+                self._diff_bound_windows(actor_id, updated, old_cell)
         return updated
 
     @property
@@ -645,9 +705,15 @@ class SpatialHandlers:
         if len(payload) < LOGIN_PAYLOAD_LEN:
             return
         principal_id = decode_login(payload)
-        actor = self.spawn_actor(principal_id)
-        self._record_bind(session, actor.id)
-        session.populate(actor.id, self._neighborhood(self._cell_of(actor)))
+        pinned = session.pin()
+        try:
+            actor = self.spawn_actor(principal_id)
+            self._record_bind(session, actor.id)
+            session.populate(actor.id, self._neighborhood(self._cell_of(actor)))
+        except BaseException:
+            pinned.close()
+            raise
+        self._register_session_window(session, pinned, actor.id)
 
     def _record_bind(self, session: _BindableSession, actor_id: int) -> None:
         """Record a login's session→actor binding and flag shared references.
@@ -692,13 +758,68 @@ class SpatialHandlers:
         """
         with self._control_lock:
             actor_id = self._session_actors.pop(info.session_id, None)
-            if actor_id is None:
-                return
-            binds = self._actor_binds.get(actor_id)
-            if binds is not None:
-                binds.discard(info.session_id)
-                if not binds:
-                    del self._actor_binds[actor_id]
+            if actor_id is not None:
+                binds = self._actor_binds.get(actor_id)
+                if binds is not None:
+                    binds.discard(info.session_id)
+                    if not binds:
+                        del self._actor_binds[actor_id]
+        with self._window_lock:
+            pinned = self._unlink_session_locked(info.session_id)
+        if pinned is not None:
+            pinned.close()
+
+    def _register_session_window(
+        self,
+        session: _BindableSession,
+        pinned: _PinnedSession,
+        actor_id: int,
+    ) -> None:
+        """Record a pinned session so control-plane teleports relocate its window."""
+        session_id = session.info().session_id
+        replaced: _PinnedSession | None = None
+        with self._window_lock:
+            replaced = self._unlink_session_locked(session_id)
+            self._session_windows[session_id] = (session, pinned, actor_id)
+            self._actor_windows.setdefault(actor_id, set()).add(session_id)
+        if replaced is not None:
+            replaced.close()
+
+    def _bound_session_handles_locked(self, actor_id: int) -> list[object]:
+        """Collect the bound sessions' handles; caller holds _window_lock."""
+        handles: list[object] = []
+        for session_id in self._actor_windows.get(actor_id, ()):
+            entry = self._session_windows.get(session_id)
+            if entry is not None:
+                handles.append(entry[0].handle)
+        return handles
+
+    def _unlink_session_locked(self, session_id: int) -> _PinnedSession | None:
+        """Remove one session from both window maps; caller holds _window_lock."""
+        entry = self._session_windows.pop(session_id, None)
+        if entry is None:
+            return None
+        _, pinned, actor_id = entry
+        sessions = self._actor_windows.get(actor_id)
+        if sessions is not None:
+            sessions.discard(session_id)
+            if not sessions:
+                del self._actor_windows[actor_id]
+        return pinned
+
+    def _diff_bound_windows(
+        self,
+        actor_id: int,
+        actor: Actor,
+        old_cell: tuple[int, int, int],
+    ) -> None:
+        """Diff every session bound to ``actor_id`` across a cell crossing."""
+        with self._window_lock:
+            session_ids = tuple(self._actor_windows.get(actor_id, ()))
+            for session_id in session_ids:
+                entry = self._session_windows.get(session_id)
+                if entry is not None:
+                    self._diff_window(entry[0], actor, old_cell)
 
     def on_actor_input(self, msg_type: int, payload: bytes, session: _BindableSession) -> None:
         """Apply a decoded movement input to the bound actor and re-publish.
