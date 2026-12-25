@@ -153,6 +153,7 @@ class NetThread:
     def __init__(self, client: NetClient) -> None:
         self._client = client
         self._loop = asyncio.new_event_loop()
+        self._stopping = asyncio.Event()
         self._thread = threading.Thread(target=self._run, name="visual-net", daemon=True)
 
     def start(self) -> None:
@@ -161,29 +162,24 @@ class NetThread:
     def stop(self, timeout: float = 3.0) -> None:
         # The loop may already be closed (the thread finished its teardown).
         with contextlib.suppress(RuntimeError):
-            self._loop.call_soon_threadsafe(self._loop.stop)
+            self._loop.call_soon_threadsafe(self._stopping.set)
         self._thread.join(timeout=timeout)
 
     def _run(self) -> None:
-        asyncio.set_event_loop(self._loop)
-        loop = self._loop
-        loop.run_until_complete(self._client.start())
-        loop.create_task(self._client._poll_status())
+        asyncio.run(self._serve(), loop_factory=lambda: self._loop)
+
+    async def _serve(self) -> None:
         try:
-            loop.run_forever()
+            await self._client.start()
+            async with asyncio.TaskGroup() as tasks:
+                poll = tasks.create_task(self._client._poll_status())
+                await self._stopping.wait()
+                poll.cancel()
         finally:
-            current = asyncio.current_task()
-            tasks = [t for t in asyncio.all_tasks(loop) if t is not current]
-            for task in tasks:
-                task.cancel()
-            with contextlib.suppress(asyncio.TimeoutError, asyncio.CancelledError):
-                loop.run_until_complete(
-                    asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True), 3.0)
-                )
-            loop.run_until_complete(self._client.stop())
-            control = self._client._control
-            if control is not None:
-                with contextlib.suppress(Exception):
-                    loop.run_until_complete(asyncio.wait_for(control.close(), 2.0))
-            with contextlib.suppress(RuntimeError):
-                loop.close()
+            try:
+                await self._client.stop()
+            finally:
+                control = self._client._control
+                if control is not None:
+                    with contextlib.suppress(Exception):
+                        await asyncio.wait_for(control.close(), 2.0)
