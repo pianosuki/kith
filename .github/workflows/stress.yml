@@ -51,10 +51,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.14.10", "3.15.2"]
+        python: ["3.14.11", "3.15.3"]
     env:
       KITH_PYTHON_VERSION: ${{ matrix.python }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,10 +64,10 @@ jobs:
           path: |
             ~/.cache/uv
             ~/.local/share/uv/python
-          key: uv-${{ runner.os }}-stress-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: uv-${{ runner.os }}-stress-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             uv-${{ runner.os }}-stress-
-      - name: Provision (LLVM 23.1.5, libclang bindings, cmake, uv, free-threaded python)
+      - name: Provision (LLVM 23.1.8, libclang bindings, cmake, uv, free-threaded python)
         run: ./scripts/provision-ci.sh free-threaded
       - name: Build the C shared libraries
         run: |
@@ -106,10 +106,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.14.10", "3.15.2"]
+        python: ["3.14.11", "3.15.3"]
     env:
       KITH_PYTHON_VERSION: ${{ matrix.python }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -119,10 +119,10 @@ jobs:
           path: |
             ~/.cache/uv
             ~/.local/share/uv/python
-          key: uv-${{ runner.os }}-stress-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: uv-${{ runner.os }}-stress-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             uv-${{ runner.os }}-stress-
-      - name: Provision (LLVM 23.1.5, libclang bindings, cmake, uv, free-threaded python)
+      - name: Provision (LLVM 23.1.8, libclang bindings, cmake, uv, free-threaded python)
         run: ./scripts/provision-ci.sh free-threaded
       - name: Build the C shared libraries
         run: |

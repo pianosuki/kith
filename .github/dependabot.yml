@@ -48,7 +48,7 @@ updates:
   # human-readable intent; Dependabot bumps the digest when the named tag
   # moves.
   - package-ecosystem: "docker"
-    directory: "/ci/ubuntu-24.04"
+    directories: ["/ci/ubuntu-24.04", "/ci/ubuntu-26.04"]
     schedule:
       interval: "weekly"
       day: "monday"

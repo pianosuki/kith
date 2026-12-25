@@ -11,31 +11,27 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-      args:
-        BINDINGS_LLVM_VERSION: "22"
-        NINJA_VERSION: "1.13.2"
-        LIBURING_VERSION: "2.15"
     volumes:
       - ..:/workspaces/${localWorkspaceFolderBasename}:cached
     command: sleep infinity
     environment:
-      KITH_PG_HOST: db
+      KITH_PG_HOST: db19
       KITH_PG_PORT: "5432"
       KITH_PG_USER: kith
       KITH_PG_PASSWORD: kith
       KITH_PG_DB: kith_example
     depends_on:
-      db:
+      db19:
         condition: service_healthy
 
-  db:
-    image: postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583
+  db19:
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     environment:
       POSTGRES_USER: kith
       POSTGRES_PASSWORD: kith
       POSTGRES_DB: kith_example
     volumes:
-      - postgres18-data:/var/lib/postgresql
+      - postgres19-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U kith -d kith_example"]
       interval: 10s
@@ -43,4 +39,4 @@ services:
       retries: 5
 
 volumes:
-  postgres18-data:
+  postgres19-data:

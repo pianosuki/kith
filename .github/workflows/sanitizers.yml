@@ -40,7 +40,9 @@
 #                 this lane cannot triage. Races inside uninstrumented
 #                 third-party code (libpq) are scoped out via
 #                 tests/tsan_python.supp — a race with a libpq frame has
-#                 at most one instrumented side. The C driver subprocess
+#                 at most one instrumented side. CPython 3.15.3 instruments
+#                 thread state, locks and the parking lot and retains two
+#                 exact thread-state exclusions. The C driver subprocess
 #                 runs preload-free: the bench wrapper strips the
 #                 sanitizer environment for children that statically link
 #                 their own runtime.
@@ -83,10 +85,10 @@
 #
 # One leg is not instrumented:
 #
-#   gcc-build     the GCC 14 portability leg, which runs the same
+#   gcc-build     the GCC 14 and 16 portability legs, which runs the same
 #                 verification gates the per-push build runs (configure,
 #                 build, ctest, pytest, check-all, ABI diff, checksec,
-#                 consumer) under gcc-14. GCC-only breakage surfaces within
+#                 consumer) under GCC. GCC-only breakage surfaces within
 #                 a week; clang remains the toolchain every gate targets.
 #
 # Timing under instrumentation: ASan slows execution roughly 2-3x, so
@@ -115,7 +117,7 @@ concurrency:
 jobs:
   asan-ubsan:
     name: ASan + UBSan ctest
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -123,10 +125,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
-      - name: Provision (LLVM 23.1.5 toolchain, dev libs, cmake, ninja)
+      - name: Provision (LLVM 23.1.8 toolchain, dev libs, cmake, ninja)
         run: ./scripts/provision-ci.sh build
       - name: Configure (asan-ubsan preset)
         run: cmake --preset asan-ubsan
@@ -147,7 +149,7 @@ jobs:
 
   tsan:
     name: TSan ctest
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -155,10 +157,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
-      - name: Provision (LLVM 23.1.5 toolchain, dev libs, cmake, ninja)
+      - name: Provision (LLVM 23.1.8 toolchain, dev libs, cmake, ninja)
         run: ./scripts/provision-ci.sh build
       - name: Configure (tsan preset)
         run: cmake --preset tsan
@@ -186,15 +188,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.14.10", "3.15.2"]
-    runs-on: ubuntu-24.04
+        python: ["3.14.11", "3.15.3"]
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     # Mirrors the postgres service definition and KITH_PG_* environment
     # declared in ci.yml. YAML anchors do not reach across workflow files,
     # so the block is duplicated per job; keep every copy in sync.
     services:
       postgres:
-        image: postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583
+        image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
         env:
           POSTGRES_USER: kith
           POSTGRES_PASSWORD: kith
@@ -219,15 +221,20 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
       - name: Set up Python ${{ matrix.python }}
+        if: matrix.python == '3.14.11'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Provision (LLVM 23.1.5 toolchain, dev libs, cmake, ninja, pytest)
+      - name: Provision (LLVM 23.1.8 toolchain, dev libs, cmake, ninja, pytest)
+        if: matrix.python == '3.14.11'
         run: ./scripts/provision-ci.sh build
+      - name: Build CPython with TSan for thread state and locks, and provision test tools
+        if: matrix.python == '3.15.3'
+        run: ./scripts/provision-ci.sh build-tsan-python
       - name: Configure (tsan preset)
         run: cmake --preset tsan
       - name: Build (tsan preset)
@@ -286,15 +293,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.14.10", "3.15.2"]
-    runs-on: ubuntu-24.04
+        python: ["3.14.11", "3.15.3"]
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     # Mirrors the postgres service definition and KITH_PG_* environment
     # declared in ci.yml. YAML anchors do not reach across workflow files,
     # so the block is duplicated here; keep the two in sync.
     services:
       postgres:
-        image: postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583
+        image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
         env:
           POSTGRES_USER: kith
           POSTGRES_PASSWORD: kith
@@ -319,14 +326,14 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
       - name: Set up Python ${{ matrix.python }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Provision (LLVM 23.1.5 toolchain, dev libs, cmake, ninja, pytest)
+      - name: Provision (LLVM 23.1.8 toolchain, dev libs, cmake, ninja, pytest)
         run: ./scripts/provision-ci.sh build
       - name: Configure (asan-ubsan preset)
         run: cmake --preset asan-ubsan
@@ -379,15 +386,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.14.10", "3.15.2"]
-    runs-on: ubuntu-24.04
+        python: ["3.14.11", "3.15.3"]
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     # Mirrors the postgres service definition and KITH_PG_* environment
     # declared in ci.yml. YAML anchors do not reach across workflow files,
     # so the block is duplicated per job; keep every copy in sync.
     services:
       postgres:
-        image: postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583
+        image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
         env:
           POSTGRES_USER: kith
           POSTGRES_PASSWORD: kith
@@ -412,7 +419,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
       - name: Cache uv (free-threaded interpreter + wheel downloads)
@@ -421,10 +428,10 @@ jobs:
           path: |
             ~/.cache/uv
             ~/.local/share/uv/python
-          key: uv-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: uv-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             uv-${{ runner.os }}-sanitizers-
-      - name: Provision (LLVM 23.1.5 toolchain, uv, free-threaded python, cmake, ninja)
+      - name: Provision (LLVM 23.1.8 toolchain, uv, free-threaded python, cmake, ninja)
         run: ./scripts/provision-ci.sh free-threaded
       - name: Configure (asan-ubsan preset)
         run: cmake --preset asan-ubsan
@@ -483,7 +490,7 @@ jobs:
 
   fuzz:
     name: libFuzzer parsers (bounded weekly session)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -491,10 +498,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
-      - name: Provision (LLVM 23.1.5 toolchain, dev libs, cmake, ninja)
+      - name: Provision (LLVM 23.1.8 toolchain, dev libs, cmake, ninja)
         run: ./scripts/provision-ci.sh build
       - name: Configure (fuzz preset)
         run: cmake --preset fuzz
@@ -566,12 +573,20 @@ jobs:
           retention-days: 7
 
   gcc-build:
-    name: GCC 14 build and verification gates
+    name: GCC ${{ matrix.gcc }} verification (Python ${{ matrix.python }})
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.14.10", "3.15.2"]
-    runs-on: ubuntu-24.04
+        python: ["3.14.11", "3.15.3"]
+        gcc: ["14", "16"]
+        include:
+          - gcc: "14"
+            runner: ubuntu-24.04
+            postgres: "postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+          - gcc: "16"
+            runner: ubuntu-26.04
+            postgres: "postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     # Mirrors the postgres service definition and KITH_PG_* environment
     # declared in ci.yml. YAML anchors do not reach across workflow files,
@@ -579,7 +594,7 @@ jobs:
     # build stage's pytest legs need it.
     services:
       postgres:
-        image: postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583
+        image: ${{ matrix.postgres }}
         env:
           POSTGRES_USER: kith
           POSTGRES_PASSWORD: kith
@@ -608,14 +623,14 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh') }}
+          key: pip-${{ runner.os }}-sanitizers-${{ hashFiles('scripts/provision-ci.sh', 'scripts/test-requirements.txt', 'scripts/install-llvm.sh') }}
           restore-keys: |
             pip-${{ runner.os }}-sanitizers-
-      - name: Provision (LLVM 23.1.5 toolchain, dev libs, cmake, ninja, gcc-14)
-        run: ./scripts/provision-ci.sh build-gcc
-      - name: Run build stage under gcc-14 (configure, build, ctest, pytest, check-all, ABI, checksec)
+      - name: Provision (LLVM 23.1.8 toolchain, dev libs, cmake, ninja, gcc-${{ matrix.gcc }})
         env:
-          # A cache variable beats the debug preset's pinned CC=clang preset
-          # environment entry, which an exported CC alone cannot override.
-          KITH_C_COMPILER: gcc-14
-        run: ./scripts/verify.sh build
+          KITH_GCC_VERSION: ${{ matrix.gcc }}
+        run: ./scripts/provision-ci.sh build-gcc
+      - name: Run GCC verification gates
+        run: |
+          export KITH_C_COMPILER="${KITH_C_COMPILER:-gcc-14}"
+          ./scripts/verify.sh build

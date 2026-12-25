@@ -6,12 +6,12 @@
 # containers use (.github/workflows/ci.yml) so the db-backed integration
 # tests and examples behave locally as they do in CI:
 #
-#   image     postgres:18.6
+#   image     postgres:19.0
 #   role      kith / password kith
 #   database  kith_example
 #   health    pg_isready -U kith -d kith_example
 #
-# The container is named kith-dev-postgres18 and survives reboots; data
+# The container is named kith-dev-postgres19 and survives reboots; data
 # persists across runs and re-running this script starts the existing
 # container rather than recreating it. The game_state table the postgres
 # example persists into is created idempotently once the server is
@@ -24,21 +24,28 @@
 #
 # On success the exact KITH_PG_* exports are printed; paste them into the
 # shell before running the tests or the example. A SIGKILL'd run can leave
-# the container behind; remove it with `docker rm -f kith-dev-postgres18`.
+# the container behind; remove it with `docker rm -f kith-dev-postgres19`.
 
 set -euo pipefail
 
-image="postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583"
-name="kith-dev-postgres18"
-volume="kith-dev-postgres18-data"
+image="postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
+name="kith-dev-postgres19"
+volume="kith-dev-postgres19-data"
 requested_port="${KITH_DEV_PG_PORT:-5432}"
 
-if docker inspect "$name" > /dev/null 2>&1; then
+if id="$(docker container inspect --format '{{.Id}}' "$name" 2>/dev/null)"; then
+    existing_image="$(docker container inspect --format '{{.Config.Image}}' "$id")"
+    existing_volume="$(docker container inspect --format \
+        '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}' "$id")"
+    if [ "$existing_image" != "$image" ] || [ "$existing_volume" != "$volume" ]; then
+        echo "dev-postgres.sh: $name must use $image and volume $volume" >&2
+        exit 1
+    fi
     echo "==> dev-postgres.sh: starting existing container $name"
-    docker start "$name" > /dev/null
+    docker start "$id" > /dev/null
 else
     echo "==> dev-postgres.sh: pulling $image if needed, creating $name"
-    if ! docker run -d --name "$name" \
+    id="$(docker create --name "$name" \
         -p "127.0.0.1:${requested_port}:5432" \
         -v "${volume}:/var/lib/postgresql" \
         -e POSTGRES_USER=kith \
@@ -48,12 +55,12 @@ else
         --health-interval 10s \
         --health-timeout 5s \
         --health-retries 5 \
-        "$image" > /dev/null
-    then
+        "$image")"
+    if ! docker start "$id" > /dev/null; then
         echo "==> dev-postgres.sh: could not start $name on 127.0.0.1:${requested_port}" >&2
         echo "    the port is likely taken by another service;" >&2
         echo "    retry with: KITH_DEV_PG_PORT=<port> $0" >&2
-        docker rm -f "$name" > /dev/null 2>&1 || true
+        docker rm "$id" > /dev/null 2>&1 || true
         exit 1
     fi
 fi
@@ -61,7 +68,7 @@ fi
 printf '==> waiting for %s to become healthy' "$name"
 healthy=""
 for _ in $(seq 1 30); do
-    status="$(docker inspect --format '{{.State.Health.Status}}' "$name")"
+    status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
     if [ "$status" = "healthy" ]; then
         healthy=1
         break
@@ -72,20 +79,21 @@ done
 echo
 if [ -z "$healthy" ]; then
     echo "==> $name did not become healthy within 30s; last log lines:" >&2
-    docker logs --tail 20 "$name" >&2 || true
+    docker logs --tail 20 "$id" >&2 || true
     exit 1
 fi
 
 # docker port emits one line per binding; read it fully (a pipe to head
 # would SIGPIPE-kill the writer under pipefail) and take the first port.
-mappings="$(docker port "$name" 5432/tcp 2> /dev/null || true)"
+mappings="$(docker port "$id" 5432/tcp)"
 host_port="${mappings%%$'\n'*}"
 host_port="${host_port##*:}"
 if [ -z "$host_port" ]; then
-    host_port="$requested_port"
+    echo "dev-postgres.sh: $name has no published PostgreSQL port" >&2
+    exit 1
 fi
 
-docker exec "$name" psql -v ON_ERROR_STOP=1 -U kith -d kith_example \
+docker exec "$id" psql -v ON_ERROR_STOP=1 -U kith -d kith_example \
     -c 'CREATE TABLE IF NOT EXISTS game_state (
             key text PRIMARY KEY,
             value text NOT NULL)' > /dev/null

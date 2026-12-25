@@ -3,7 +3,7 @@
 # Single source of truth for CI provisioning: the apt packages, pip installs,
 # and native tool selection that every GitHub Actions job needs. Both the CI
 # workflow (.github/workflows/ci.yml) and the local Docker CI image
-# (ci/ubuntu-24.04/Dockerfile) call this script to share dependency selections.
+# (ci/ubuntu-26.04/Dockerfile) call this script to share dependency selections.
 #
 # Usage:
 #   scripts/provision-ci.sh <job>
@@ -17,10 +17,8 @@
 #                  + liburing built from source, pip:
 #                  cmake, ninja, pytest, pytest-xdist, PyYAML, ruff,
 #                  clang-format 23; abigail-tools + checksec (best effort)
-#   build-gcc      everything build installs plus gcc-14, the second
-#                  compiler leg of the CI matrix (noble's default gcc is 13,
-#                  below the GCC 14 floor in cmake/framework.cmake; g++ is
-#                  not needed, the framework is pure C)
+#   build-tsan-python  build tools with the selectively instrumented GIL interpreter
+#   build-gcc      build tools plus the selected GCC portability compiler
 #   coverage       everything build installs, pip: coverage
 #   free-threaded  stable LLVM 23 + LLVM 22 binding parser
 #                  + liburing built from source, pip:
@@ -53,7 +51,7 @@ set -euo pipefail
 
 job="${1:-}"
 if [ -z "$job" ]; then
-        echo "usage: $0 <lint|build|build-gcc|coverage|free-threaded|sdist|all>" >&2
+        echo "usage: $0 <lint|build|build-tsan-python|build-gcc|coverage|free-threaded|sdist|all>" >&2
     exit 2
 fi
 
@@ -88,6 +86,14 @@ Acquire::Retries "3";
 CONF
 
 setup_llvm_apt() {
+    if grep -qx 'VERSION_CODENAME=resolute' /etc/os-release; then
+        run_priv apt-get update
+        return
+    fi
+    if ! grep -qx 'VERSION_CODENAME=noble' /etc/os-release; then
+        echo "provision-ci.sh: expected Ubuntu 24.04 or 26.04 for LLVM 22" >&2
+        exit 1
+    fi
     # The LLVM apt source is added once; the first section to run apt does it,
     # and subsequent sections reuse the cached apt update. Idempotent. The
     # keyring and source-list writes go through run_priv so they work under the
@@ -245,6 +251,16 @@ provision_build() {
         python3-pip pkg-config
     setup_native_llvm
     build_liburing
+    if [ "$job" = build-tsan-python ]; then
+        local prefix
+        run_priv apt-get install -y --no-install-recommends \
+            build-essential libffi-dev libssl-dev libsqlite3-dev libbz2-dev \
+            liblzma-dev libreadline-dev zlib1g-dev libzstd-dev
+        prefix="$(mktemp -d "${RUNNER_TEMP:?}/tsan-python.XXXXXX")"
+        scripts/install-tsan-python.sh "$prefix"
+        export PATH="$prefix/bin:$PATH"
+        echo "$prefix/bin" >> "${GITHUB_PATH:?}"
+    fi
     pip_user cmake==4.5.1 ninja==1.13.2 clang-format==23.1.8 -r scripts/test-requirements.txt
     # The formatter ships as the clang-format PyPI wheel; expose it under the
     # versioned name the CMake check and scripts/format.sh resolve.
@@ -259,11 +275,20 @@ provision_build() {
 }
 
 provision_build_gcc() {
-    # Everything the build section installs, plus gcc-14: the CI matrix's
-    # second compiler leg builds the framework with it, while the drift
-    # checker and the binding generator keep driving the clang stack above.
+    local prefix
     provision_build
-    run_priv apt-get install -y --no-install-recommends gcc-14
+    case "${KITH_GCC_VERSION:-14}" in
+        14) run_priv apt-get install -y --no-install-recommends gcc-14 ;;
+        16)
+            prefix="${KITH_GCC_PREFIX:-$HOME/.local/share/kith/gcc-16.2.0}"
+            if [ -z "${KITH_GCC_PREFIX:-}" ]; then
+                scripts/install-gcc.sh "$prefix"
+            fi
+            test "$("$prefix/bin/gcc" -dumpfullversion)" = 16.2.0
+            echo "KITH_C_COMPILER=$prefix/bin/gcc" >> "${GITHUB_ENV:?}"
+            ;;
+        *) echo 'Unsupported GCC version' >&2; exit 2 ;;
+    esac
 }
 
 provision_coverage() {
@@ -294,7 +319,7 @@ provision_free_threaded() {
     pip_user cmake==4.5.1 ninja==1.13.2 uv==0.14.0
     clang --version
     setup_libclang_env
-    uv python install "cpython-${KITH_PYTHON_VERSION:-3.14.10}+freethreaded-linux-x86_64-gnu"
+    uv python install "cpython-${KITH_PYTHON_VERSION:-3.14.11}+freethreaded-linux-x86_64-gnu"
 }
 
 provision_sdist() {
@@ -318,7 +343,7 @@ provision_sdist() {
 
 case "$job" in
     lint)          provision_lint ;;
-    build)         provision_build ;;
+    build|build-tsan-python) provision_build ;;
     build-gcc)     provision_build_gcc ;;
     coverage)      provision_coverage ;;
     free-threaded) provision_free_threaded ;;
@@ -332,7 +357,7 @@ case "$job" in
         ;;
     *)
         echo "error: unknown job: $job" >&2
-    echo "usage: $0 <lint|build|build-gcc|coverage|free-threaded|sdist|all>" >&2
+    echo "usage: $0 <lint|build|build-tsan-python|build-gcc|coverage|free-threaded|sdist|all>" >&2
         exit 2
         ;;
 esac

@@ -5,7 +5,7 @@
 # devcontainers base image so Codespaces and VS Code Dev Containers get a
 # non-root "vscode" user, git, and common utilities out of the box. The
 # accompanying compose stack also starts a Postgres service reachable as
-# host "db", shaped like the CI one, so the db-backed tests and examples
+# host "db19", shaped like the CI one, so the db-backed tests and examples
 # run with no further setup. Cloning the repo into this container and
 # running the documented bootstrap (uv sync, pre-commit install,
 # cmake --preset debug) works with no further setup.
@@ -73,12 +73,12 @@ COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c080034
 # Exact compatibility runtimes are shared read-only; project environments stay
 # owned by the contributor. System tools still use /usr/bin/python3.
 ENV UV_PYTHON_INSTALL_DIR=/opt/kith-python
-RUN uv python install --no-bin 3.14.10 3.15.2 3.14.10t 3.15.2t \
+RUN uv python install --no-bin 3.14.11 3.15.3 3.14.11t 3.15.3t \
  && chmod -R a+rX /opt/kith-python \
- && ln -sf "$(uv python find 3.14.10)" /usr/local/bin/python3 \
- && ln -sf "$(uv python find 3.14.10)" /usr/local/bin/python \
- && ln -sf "$(uv python find 3.14.10)" /usr/local/bin/python3.14 \
- && ln -sf "$(uv python find 3.15.2)" /usr/local/bin/python3.15
+ && ln -sf "$(uv python find 3.14.11)" /usr/local/bin/python3 \
+ && ln -sf "$(uv python find 3.14.11)" /usr/local/bin/python \
+ && ln -sf "$(uv python find 3.14.11)" /usr/local/bin/python3.14 \
+ && ln -sf "$(uv python find 3.15.3)" /usr/local/bin/python3.15
 
 # --- pre-commit ----------------------------------------------------------
 # Installed as a uv tool into a world-readable tool directory so the binary

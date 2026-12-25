@@ -90,7 +90,7 @@ uv sync --locked
 # download. Best-effort: on platforms without a freethreaded build, warn and
 # continue (verify.sh's free-threaded stage auto-installs when it can too).
 printf '\n==> setup.sh: free-threaded interpreters (3.14 and 3.15)\n'
-if uv python install 3.14.10t 3.15.2t >/dev/null 2>&1; then
+if uv python install 3.14.11t 3.15.3t >/dev/null 2>&1; then
     printf '  ok   free-threaded interpreter ready\n'
 else
     echo "  warn: could not install every supported free-threaded build on this platform;" \

@@ -36,7 +36,7 @@
 #
 # Environment:
 #   KITH_PYTHON_VERSION  select one free-threaded runtime (default: both supported);
-#                        CI also selects 3.15.2 in an independent matrix leg
+#                        CI also selects 3.15.3 in an independent matrix leg
 #   KITH_BUILD_DIR    build output directory for the build stage
 #                     (default build/debug)
 #   KITH_C_COMPILER   configure the build stage with this C compiler instead
@@ -491,7 +491,7 @@ fi
 # --- free-threaded ------------------------------------------------------
 
 if [ "$stage_ft" -eq 1 ]; then
-    for ft_version in ${KITH_PYTHON_VERSION:-3.14.10 3.15.2}; do
+    for ft_version in ${KITH_PYTHON_VERSION:-3.14.11 3.15.3}; do
         ft_request="${ft_version}t"
         echo "==> verify.sh: free-threaded ($ft_request, GIL disabled)"
         if ! command -v uv >/dev/null 2>&1; then

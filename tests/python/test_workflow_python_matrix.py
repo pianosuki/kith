@@ -176,6 +176,55 @@ def test_tsan_python_matrix_remains_standard_interpreter_only() -> None:
     assert "tests/tsan_python.supp" in script
 
 
+def test_tsan_provisions_only_the_reviewed_interpreter_for_each_minor() -> None:
+    job = _job("sanitizers", "pytest-tsan")
+    assert job["timeout-minutes"] == 45
+    assert job["strategy"]["matrix"]["python"] == ["3.14.11", "3.15.3"]
+    steps = job["steps"]
+    (setup,) = [s for s in steps if s.get("uses", "").startswith("actions/setup-python@")]
+    plain, selective = [
+        s for s in steps if s.get("run", "").startswith("./scripts/provision-ci.sh")
+    ]
+    assert setup["if"] == plain["if"] == "matrix.python == '3.14.11'"
+    assert plain["run"] == "./scripts/provision-ci.sh build"
+    assert selective["if"] == "matrix.python == '3.15.3'"
+    assert selective["run"] == "./scripts/provision-ci.sh build-tsan-python"
+    configure = next(s for s in steps if s.get("run") == "cmake --preset tsan")
+    assert steps.index(setup) < steps.index(plain) < steps.index(configure)
+    assert steps.index(selective) < steps.index(configure)
+
+
+@pytest.mark.parametrize(("version", "status"), [("3.14.11", 2), ("3.15.3", 1)])
+def test_tsan_python_rejects_wrong_version_or_archive(
+    version: str, status: int, tmp_path: Path
+) -> None:
+    # A corrupt download must stop the build before the archive reaches tar.
+    fixture = """
+    wget() {
+        test "${!#}" = https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz || return 42
+        printf corrupt > Python-3.15.3.tar.xz
+    }
+    tar() { exit 43; }
+    export -f wget tar
+    export KITH_PYTHON_VERSION="$1"
+    exec bash "$2" "$3"
+    """
+    script = ROOT / "scripts/install-tsan-python.sh"
+    result = subprocess.run(
+        ["bash", "-c", fixture, "fixture", version, str(script), str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == status, result.stderr
+    if version == "3.14.11":
+        assert "expected CPython 3.15.3" in result.stderr
+        assert not list(tmp_path.iterdir())
+    else:
+        assert "Python-3.15.3.tar.xz: FAILED" in result.stdout
+        assert not list((tmp_path / "bin").iterdir())
+
+
 def test_main_ci_covers_both_supported_minors_with_and_without_gil() -> None:
     versions = _standard_versions()
     assert len(versions) == 2

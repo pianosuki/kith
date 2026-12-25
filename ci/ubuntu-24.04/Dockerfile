@@ -15,12 +15,11 @@
 #   docker build -t kith-ci -f ci/ubuntu-24.04/Dockerfile ci/ubuntu-24.04
 #   scripts/ci-local.sh            # reproduce every push-gated job
 #
-# If a job passes here, it passes on the runner.
 
 # The digest pins the image bytes; the tag documents the intended version.
 # APT repositories still supply current package updates during provisioning.
 # Bumping is deliberate: re-resolve the tag's digest and update both.
-FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 # Avoid tzdata and other interactive prompts during apt installs.
 ENV DEBIAN_FRONTEND=noninteractive

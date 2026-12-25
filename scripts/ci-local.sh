@@ -2,13 +2,13 @@
 #
 # Reproduce the push-gated GitHub Actions workflows locally via Docker.
 #
-# Builds the thin ubuntu-24.04 image (ci/ubuntu-24.04/Dockerfile) and runs
+# Builds thin Ubuntu images (26.04 and the 24.04 compiler floor) and runs
 # each workflow job in its own container, shaped like the runner: the
 # container creates a non-root user with the host's uid/gid and passwordless
 # sudo — the runner account's shape, required because root's DAC override
 # makes permission-dependent tests pass that must fail — then runs that
 # job's provisioning mode followed by the job's own steps from
-# .github/workflows/. The runner's postgres:18.6 service container is
+# .github/workflows/. The runner's postgres:19.0 service container is
 # reproduced alongside on a private network for the jobs that attach one.
 # Local results provide evidence for the candidate; hosted checks remain
 # required because runner inputs and environments can differ.
@@ -18,7 +18,8 @@
 #   build          ci.yml build         — provision build, then verify.sh build
 #   build-gcc      sanitizers.yml gcc-portability — provision build-gcc, then
 #                                         verify.sh build
-#   build-315, build-gcc-315, free-threaded-315 select Python 3.15.2.
+#   build-gcc16    stable GCC 16 from the same image as the weekly job
+#   The -315 suffix selects Python 3.15.3.
 #   free-threaded  ci.yml free-threaded — provision free-threaded, the job's
 #                                         cmake configure/build, then
 #                                         verify.sh free-threaded
@@ -53,9 +54,9 @@
 
 set -euo pipefail
 
-image="kith-ci"
-dockerfile="ci/ubuntu-24.04/Dockerfile"
-pg_image="postgres:18.6@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583"
+image="kith-ci:26.04"
+dockerfile="ci/ubuntu-26.04/Dockerfile"
+pg_image="postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
 
 cd "$(dirname "$0")/.."
 
@@ -66,14 +67,34 @@ fi
 
 jobs=("$@")
 if [ "${#jobs[@]}" -eq 0 ]; then
-    jobs=(lint build build-315 build-gcc build-gcc-315 free-threaded free-threaded-315 commits pages)
+    jobs=(lint build build-315 build-gcc build-gcc-315 build-gcc16 build-gcc16-315 free-threaded free-threaded-315 commits pages)
 fi
 for job in "${jobs[@]}"; do
     case "$job" in
-        lint|build|build-315|build-gcc|build-gcc-315|free-threaded|free-threaded-315|commits|pages) ;;
+        lint|build|build-315|build-gcc|build-gcc-315|build-gcc16|build-gcc16-315|free-threaded|free-threaded-315|commits|pages) ;;
         *) echo "ci-local.sh: unknown job: $job" >&2; exit 1 ;;
     esac
 done
+
+# The compiler floor uses the preceding Ubuntu and PostgreSQL majors.
+floor_jobs=()
+current_jobs=()
+for job in "${jobs[@]}"; do
+    case "$job" in
+        build-gcc|build-gcc-315) floor_jobs+=("$job") ;;
+        *) current_jobs+=("$job") ;;
+    esac
+done
+if [ "${#floor_jobs[@]}" -gt 0 ]; then
+    if [ "${#current_jobs[@]}" -gt 0 ]; then
+        "$0" "${floor_jobs[@]}"
+        jobs=("${current_jobs[@]}")
+    else
+        image="kith-ci:24.04"
+        dockerfile="ci/ubuntu-24.04/Dockerfile"
+        pg_image="postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+    fi
+fi
 
 llvm_cache="${KITH_CI_LLVM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/kith/llvm}"
 mkdir -p "$llvm_cache"
@@ -86,7 +107,7 @@ fi
 docker build "${build_net_args[@]}" -t "$image" -f "$dockerfile" "$(dirname "$dockerfile")"
 
 # --- Postgres service ----------------------------------------------------
-# ci.yml attaches a postgres:18.6 service container to the build and
+# ci.yml attaches a postgres:19.0 service container to the build and
 # free-threaded jobs. Reproduce it on a per-invocation bridge network so
 # those containers reach it by the same service-name resolution CI uses; no
 # host port is published. Names are PID-suffixed so concurrent invocations
@@ -96,8 +117,8 @@ net="kith-ci-local-net-$$"
 pg="kith-ci-local-pg-$$"
 job_tmp="$(mktemp -d -t kith-ci-local-XXXXXX)"
 cleanup() {
-    docker rm -f "$pg" > /dev/null 2>&1 || true
-    docker network rm "$net" > /dev/null 2>&1 || true
+    if [ -n "${pg_id:-}" ]; then docker rm -fv "$pg_id" >/dev/null; fi
+    if [ -n "${net_id:-}" ]; then docker network rm "$net_id" >/dev/null; fi
     rm -rf "$job_tmp"
 }
 trap cleanup EXIT
@@ -105,10 +126,12 @@ trap cleanup EXIT
 need_pg=false
 for job in "${jobs[@]}"; do
     case "$job" in
-        build|build-315|build-gcc|build-gcc-315|free-threaded|free-threaded-315) need_pg=true ;;
+        build|build-315|build-gcc|build-gcc-315|build-gcc16|build-gcc16-315|free-threaded|free-threaded-315) need_pg=true ;;
     esac
 done
 
+pg_id=
+net_id=
 pg_host=postgres
 pg_port=5432
 pg_publish_args=()
@@ -117,9 +140,9 @@ if [ "${KITH_CI_HOST_NETWORK:-0}" = 1 ]; then
 fi
 
 if [ "$need_pg" = true ]; then
-    docker network create "$net" > /dev/null
-    echo "==> ci-local.sh: starting postgres service (first run pulls postgres:18.6)"
-    docker run -d --name "$pg" --network "$net" --network-alias postgres \
+    net_id="$(docker network create "$net")"
+    echo "==> ci-local.sh: starting $pg_image"
+    pg_id="$(docker run -d --name "$pg" --network "$net" --network-alias postgres \
         "${pg_publish_args[@]}" \
         -e POSTGRES_USER=kith \
         -e POSTGRES_PASSWORD=kith \
@@ -128,17 +151,17 @@ if [ "$need_pg" = true ]; then
         --health-interval 10s \
         --health-timeout 5s \
         --health-retries 5 \
-        "$pg_image" > /dev/null
+        "$pg_image")"
 
     if [ "${KITH_CI_HOST_NETWORK:-0}" = 1 ]; then
         pg_host=127.0.0.1
-        pg_port="$(docker port "$pg" 5432/tcp | sed 's/.*://')"
+        pg_port="$(docker port "$pg_id" 5432/tcp | sed 's/.*://')"
     fi
 
     printf '==> ci-local.sh: waiting for the postgres service to become healthy'
     pg_healthy=""
     for _ in $(seq 1 60); do
-        status="$(docker inspect --format '{{.State.Health.Status}}' "$pg" 2> /dev/null || true)"
+        status="$(docker inspect --format '{{.State.Health.Status}}' "$pg_id" 2> /dev/null || true)"
         if [ "$status" = "healthy" ]; then
             pg_healthy=1
             break
@@ -149,7 +172,7 @@ if [ "$need_pg" = true ]; then
     echo
     if [ -z "$pg_healthy" ]; then
         echo "==> ci-local.sh: postgres service did not become healthy; last log lines:" >&2
-        docker logs --tail 20 "$pg" >&2 || true
+        docker logs --tail 20 "$pg_id" >&2 || true
         exit 1
     fi
 fi
@@ -200,10 +223,10 @@ EOF
 # Install the local build interpreter; APT Python remains the provisioning
 # bootstrap.
 cat > "$job_tmp/setup-python.sh" <<'EOF'
-python3 -m pip install --user --break-system-packages uv==0.13.7
+python3 -m pip install --user --break-system-packages uv==0.14.0
 export PATH="$HOME/.local/bin:$PATH"
-uv python install "${KITH_PYTHON_VERSION:-3.14.10}"
-uv venv --seed --system-site-packages --python "${KITH_PYTHON_VERSION:-3.14.10}" "$HOME/runner-python"
+uv python install "$KITH_PYTHON_VERSION"
+uv venv --seed --system-site-packages --python "$KITH_PYTHON_VERSION" "$HOME/runner-python"
 export PATH="$HOME/runner-python/bin:$PATH"
 EOF
 
@@ -221,32 +244,12 @@ job_scripts=(
 . /job/apply-env.sh
 KITH_PROTO_LIB=build/ci/libkith_proto.so.1 KITH_CLIENT_LIB=build/ci/libkith_client.so.1 \
 KITH_C_COMPILER=clang KITH_BUILD_DIR=build/ci ./scripts/verify.sh build"
-    "build-315|export KITH_PYTHON_VERSION=3.15.2
-. /job/setup-python.sh
-./scripts/provision-ci.sh build
-. /job/apply-env.sh
-KITH_PROTO_LIB=build/ci/libkith_proto.so.1 KITH_CLIENT_LIB=build/ci/libkith_client.so.1 \
-KITH_C_COMPILER=clang KITH_BUILD_DIR=build/ci ./scripts/verify.sh build"
     "build-gcc|. /job/setup-python.sh
 ./scripts/provision-ci.sh build-gcc
 . /job/apply-env.sh
 KITH_PROTO_LIB=build/ci-gcc/libkith_proto.so.1 KITH_CLIENT_LIB=build/ci-gcc/libkith_client.so.1 \
-KITH_C_COMPILER=gcc-14 KITH_BUILD_DIR=build/ci-gcc ./scripts/verify.sh build"
-    "build-gcc-315|export KITH_PYTHON_VERSION=3.15.2
-. /job/setup-python.sh
-./scripts/provision-ci.sh build-gcc
-. /job/apply-env.sh
-KITH_PROTO_LIB=build/ci-gcc/libkith_proto.so.1 KITH_CLIENT_LIB=build/ci-gcc/libkith_client.so.1 \
-KITH_C_COMPILER=gcc-14 KITH_BUILD_DIR=build/ci-gcc ./scripts/verify.sh build"
-    "free-threaded|export KITH_PYTHON_VERSION=3.14.10
-./scripts/provision-ci.sh free-threaded
-. /job/apply-env.sh
-cmake --preset debug -B build/ci-ft
-cmake --build build/ci-ft
-KITH_PROTO_LIB=build/ci-ft/libkith_proto.so.1 KITH_CLIENT_LIB=build/ci-ft/libkith_client.so.1 \
-KITH_BUILD_DIR=build/ci-ft ./scripts/verify.sh free-threaded"
-    "free-threaded-315|export KITH_PYTHON_VERSION=3.15.2
-./scripts/provision-ci.sh free-threaded
+KITH_C_COMPILER=\${KITH_C_COMPILER:-gcc-14} KITH_BUILD_DIR=build/ci-gcc ./scripts/verify.sh build"
+    "free-threaded|./scripts/provision-ci.sh free-threaded
 . /job/apply-env.sh
 cmake --preset debug -B build/ci-ft
 cmake --build build/ci-ft
@@ -262,8 +265,19 @@ doxygen Doxyfile"
 for wanted in "${jobs[@]}"; do
     for entry in "${job_scripts[@]}"; do
         name="${entry%%|*}"
-        [ "$name" = "$wanted" ] || continue
+        base="${wanted%-315}"
+        [ "$name" = "${base/build-gcc16/build-gcc}" ] || continue
+        python_version=3.14.11
+        if [[ "$wanted" == *-315 ]]; then python_version=3.15.3; fi
+        name="$wanted"
         script="${entry#*|}"
+        gcc_args=()
+        if [[ "$name" == build-gcc16* ]]; then
+            if [ ! -d "$job_tmp/gcc" ]; then
+                scripts/install-gcc.sh "$job_tmp/gcc"
+            fi
+            gcc_args=(-e KITH_GCC_VERSION=16 -e KITH_GCC_PREFIX=/job/gcc)
+        fi
         printf '%s\n' "$script" > "$job_tmp/job.sh"
 
         net_args=()
@@ -295,10 +309,10 @@ for wanted in "${jobs[@]}"; do
             --security-opt seccomp=unconfined \
             -e HOST_UID="$(id -u)" \
             -e HOST_GID="$(id -g)" \
-            -e CI=true \
+            -e CI=true -e KITH_PYTHON_VERSION="$python_version" -e UV_PROJECT_ENVIRONMENT=/home/ci/runner-python \
             -e KITH_LLVM_CACHE=/llvm-cache \
             -v "$llvm_cache":/llvm-cache \
-            "${pg_args[@]}" \
+            "${gcc_args[@]}" "${pg_args[@]}" \
             -v "$PWD":/work -w /work \
             -v "$job_tmp":/job:ro \
             "$image" \
@@ -306,10 +320,10 @@ for wanted in "${jobs[@]}"; do
         rc=$?
         set -e
         if [ "$rc" -ne 0 ]; then
-            echo "==> ci-local.sh: job $name FAILED (exit $rc); CI would be red" >&2
+            echo "==> ci-local.sh: job $name FAILED (exit $rc)" >&2
             exit "$rc"
         fi
     done
 done
 
-echo "==> ci-local.sh: all jobs passed; CI stays green"
+echo "==> ci-local.sh: all requested local jobs passed"

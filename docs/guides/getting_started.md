@@ -605,22 +605,24 @@ NUL-terminated text (binary blobs hex-encode for transport), and the server's
 own borrowed db handle stays NULL under this pattern; the facade's
 `register_query` targets a server-attached pool.
 
-To exercise those persistence paths locally, including
-`tests/integration/test_postgres_store.py`,
-`tests/integration/test_db_transactions.py`, and the `postgres` example, run
-`scripts/dev-postgres.sh` (or reopen the dev container, whose compose stack
-includes the same service shaped like the CI one) and paste the `KITH_PG_*`
-variables it prints into the shell; see CONTRIBUTING.md for details. Without a
-usable Postgres those tests skip cleanly.
+For local persistence tests, run `scripts/dev-postgres.sh` and paste the
+`KITH_PG_*` exports into the test shell. The devcontainer sets these variables
+automatically. Each test creates a private schema and drops it after the last
+pool closes. The example's tables stay intact. On a separate test server, grant
+the role `CREATE` on the test database as described in
+[CONTRIBUTING.md](../../CONTRIBUTING.md#running-the-database-integration-tests).
 
 ### PostgreSQL development data across major versions
 
-The development services use PostgreSQL 18.6. The helper creates
-`kith-dev-postgres18` with the named volume `kith-dev-postgres18-data`; the
-compose service uses a separate `postgres18-data` volume. PostgreSQL 18 mounts
-its data at `/var/lib/postgresql`. Existing PostgreSQL 16 containers and volumes
-remain separate. Reusing a PostgreSQL 16 data directory with PostgreSQL 18 does
-not upgrade it.
+The development services use PostgreSQL 19.0. The helper creates
+`kith-dev-postgres19` with the named volume `kith-dev-postgres19-data`; the
+compose service `db19` uses a separate `postgres19-data` volume. PostgreSQL 19
+mounts its data at `/var/lib/postgresql`. Existing PostgreSQL 18 containers and
+volumes remain separate. Reusing a PostgreSQL 18 data directory with PostgreSQL
+19 does not upgrade it. The helper refuses to start an existing container if its
+image or volume differs from the configured pair. Inspect the mounts with
+`docker inspect kith-dev-postgres19` and back up any data before replacing a
+container.
 
 For existing helper data, stop application writers, keep the old database
 running, and dump it outside the checkout before starting the new helper on
@@ -628,12 +630,12 @@ another port:
 
 ```bash
 mkdir -p ../kith-postgres-backups
-docker exec kith-dev-postgres pg_dump -U kith -d kith_example -Fc \
-    > ../kith-postgres-backups/postgres16.dump
+docker exec kith-dev-postgres18 pg_dump -U kith -d kith_example -Fc \
+    > ../kith-postgres-backups/postgres18.dump
 KITH_DEV_PG_PORT=55432 scripts/dev-postgres.sh
-docker exec -i kith-dev-postgres18 pg_restore --exit-on-error --no-owner \
+docker exec -i kith-dev-postgres19 pg_restore --exit-on-error --no-owner \
     --clean --if-exists \
-    -U kith -d kith_example < ../kith-postgres-backups/postgres16.dump
+    -U kith -d kith_example < ../kith-postgres-backups/postgres18.dump
 ```
 
 The helper creates the example's empty `game_state` table. The restore command
@@ -642,8 +644,8 @@ empty** database. Check the restored data and integration tests before retiring
 the old container or its volume. For compose data, identify the existing
 database container with `docker ps -a`, dump it before recreating the service,
 and restore into the new compose database with
-`docker compose -f .devcontainer/docker-compose.yml exec -T db pg_restore`. Keep
-the dump and old volume until the migration has been verified.
+`docker compose -f .devcontainer/docker-compose.yml exec -T db19 pg_restore`.
+Keep the dump and old volume until the migration has been verified.
 
 ## Where to go next
 

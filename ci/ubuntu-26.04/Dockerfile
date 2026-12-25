@@ -1,0 +1,37 @@
+# Local CI emulation image.
+#
+# Mirrors the ubuntu-26.04 GitHub Actions runner: the image carries only the
+# runner's base packages, and every push-gated workflow job is reproduced
+# per job — provisioning included — by scripts/ci-local.sh. Each job's
+# container drops to a non-root user (the runner's shape, with passwordless
+# sudo) and runs scripts/provision-ci.sh <mode> followed by that job's own
+# steps from .github/workflows/. Provisioning at image build time would
+# union every job's dependencies and mask exactly the per-job gaps this
+# emulation exists to catch.
+#
+# The image itself is intentionally thin: nothing from the repository is
+# copied in. The build context is this Dockerfile's directory:
+#
+#   docker build -t kith-ci -f ci/ubuntu-26.04/Dockerfile ci/ubuntu-26.04
+#   scripts/ci-local.sh            # reproduce every push-gated job
+#
+
+# The digest pins the image bytes; the tag documents the intended version.
+# APT repositories still supply current package updates during provisioning.
+# Bumping is deliberate: re-resolve the tag's digest and update both.
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+
+# Avoid tzdata and other interactive prompts during apt installs.
+ENV DEBIAN_FRONTEND=noninteractive
+
+# The runner base: wget fetches the LLVM apt key, gnupg dearmors it, sudo
+# backs the provisioning script's privileged wrapper, git backs the commits
+# stage and the git ls-files checkers, python3/pip back the pip --user tool
+# installs, and make backs the out-of-tree consumer stage in verify.sh and
+# the liburing source build.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates wget gnupg sudo git python3 python3-pip make \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
