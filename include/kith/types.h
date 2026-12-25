@@ -101,6 +101,10 @@ typedef void (*kith_free_fn)(void *ctx, void *ptr);
  *          (or the state its @c user_data points at) while such a handle
  *          exists, including during that handle's teardown, is a
  *          use-after-free.
+ * @warning Handles that dispatch through a worker pool invoke the allocator
+ *          on worker threads as well as on the calling thread; an allocator
+ *          whose state is shared across threads must synchronize its
+ *          operations.
  */
 struct kith_allocator
 {

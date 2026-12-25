@@ -17,6 +17,7 @@
  * set up once outside the sweep loop and torn down after, so libc's own
  * allocations and leftover state cannot move a count between runs. */
 
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,10 +66,13 @@ static uint64_t sentinel;
 
 typedef struct alloc_tally
 {
-    unsigned attempts;     /* alloc, alloc_zero, and realloc calls */
-    unsigned frees;
-    unsigned outstanding;  /* successful allocations not yet freed */
-    unsigned fail_attempt; /* the attempt number to fail; 0 disables */
+    /* Worker tasks release their own work records on pool threads while the
+     * creating thread can still allocate or release wires; the counters are
+     * atomic because a handle's allocator is invoked from both. */
+    _Atomic unsigned attempts;     /* alloc, alloc_zero, and realloc calls */
+    _Atomic unsigned frees;
+    _Atomic unsigned outstanding;  /* successful allocations not yet freed */
+    _Atomic unsigned fail_attempt; /* the attempt number to fail; 0 disables */
 } alloc_tally_t;
 
 static alloc_tally_t g_tally;
@@ -1317,9 +1321,9 @@ static void server_pin_tick(uint64_t tick, void *user_data)
 /* The routing pin's pass: handle, delivery strategy copy, delivery
  * configuration image, and the wire's connection table at create; the tick
  * dispatch adds one work record on the reactor thread, freed by the pool
- * task after the callback runs. Destroy joins the pool before it frees the
- * planes, so the task-side free is always counted by the time the tally is
- * read. */
+ * task after the callback runs. Destroy drains and joins the pool before
+ * returning, so the task-side free is always counted by the time the tally
+ * is read. */
 static int test_server_allocator_routing(void)
 {
     kith_server_params_t params = valid_server_params();
