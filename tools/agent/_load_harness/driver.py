@@ -58,6 +58,7 @@ from .depth import (
     start_concurrency,
 )
 from .drive_support import movement_anchor_delay_s, sampler_targets, submit_input, write_proc_trace
+from .hosts import running_host
 from .metrics import CohortDepth, GateMetrics
 from .profiles import ScalingProfile, thresholds_for
 from .records import ClientRecord, LoadHostFactory, MovementRound, OfferedLoad
@@ -177,10 +178,11 @@ class LoadHarness:
         """Drive the profile and return the gate report."""
         started_at = datetime.now(UTC).isoformat()
         start = time.perf_counter()
-        if self._profile.topology == "distributed":
-            outcome = await self._drive_distributed()
-        else:
-            outcome = await self._drive_dense()
+        async with running_host(self._host_factory) as orch:
+            if self._profile.topology == "distributed":
+                outcome = await self._drive_distributed(orch)
+            else:
+                outcome = await self._drive_dense(orch)
         duration = time.perf_counter() - start
         return GateReport(
             profile=self._profile,
@@ -243,9 +245,8 @@ class LoadHarness:
     # dense-topology drive
     # -----------------------------------------------------------------------
 
-    async def _drive_dense(self) -> DriveOutcome:
+    async def _drive_dense(self, orch: Orchestrator) -> DriveOutcome:
         """Drive the dense profile against one embedded host."""
-        orch = self._host_factory()
         sampler = ProcSampler.start(sampler_targets(self._server_pids))
         stopped = False
         try:
@@ -272,7 +273,6 @@ class LoadHarness:
         finally:
             if not stopped:
                 sampler.stop()
-            await orch.shutdown()
 
     async def _register_and_start(self, orch: Orchestrator) -> list[ClientRecord]:
         """Register and start every client, returning the bookkeeping records.
@@ -667,7 +667,7 @@ class LoadHarness:
     # distributed-topology drive
     # -----------------------------------------------------------------------
 
-    async def _drive_distributed(self) -> DriveOutcome:
+    async def _drive_distributed(self, orch: Orchestrator) -> DriveOutcome:
         """Drive the distributed profile against a multi-instance host.
 
         The host factory boots N embedded servers on a shared coordination
@@ -687,7 +687,6 @@ class LoadHarness:
         clients' delivered-frame count down, raising the skew.
         """
 
-        orch = self._host_factory()
         sampler = ProcSampler.start(sampler_targets(self._server_pids))
         stopped = False
         try:
@@ -715,7 +714,6 @@ class LoadHarness:
         finally:
             if not stopped:
                 sampler.stop()
-            await orch.shutdown()
 
     def _instance_count(self, records: list[ClientRecord]) -> int:
         """Return the number of distinct instances the clients landed on."""

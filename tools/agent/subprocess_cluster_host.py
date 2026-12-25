@@ -31,12 +31,9 @@ bus-driven split/merge. The gate's contract is per-instance fidelity
 plus publish-rate skew; the subprocess cluster is a faithful host for
 that contract.
 
-The handshake: each subprocess prints one stdout line before entering
-its run loop, of the form ``embedded: gateway=<port> control=<port>``,
-parsed here to recover the OS-assigned ephemeral ports. A read deadline
-bounds the wait so a boot failure (a missing shared library, a port
-bind error) surfaces as a parse timeout rather than an indefinite
-block.
+Each subprocess prints ``embedded: gateway=<port> control=<port>`` before
+entering its run loop. The host reads the assigned ports under a deadline
+and includes the tail of stdout in handshake errors.
 """
 
 from __future__ import annotations
@@ -49,6 +46,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 
 from examples.spatial.client import make_ahc, replication_direct_types
 
@@ -64,10 +62,8 @@ __all__ = [
 ]
 
 
-# Bound on the wait for each subprocess to print its handshake line. The
-# embedded server boots in well under a second on a warm build; a failure
-# (missing KITH_LIB, a bind error) surfaces as a timeout rather than a hang.
 _HANDSHAKE_TIMEOUT_S: float = 30.0
+_HANDSHAKE_OUTPUT_BYTES = 16_384
 
 # Grace period for a subprocess to exit after SIGINT before SIGKILL is sent.
 _SHUTDOWN_GRACE_S: float = 5.0
@@ -102,62 +98,84 @@ def _child_env() -> dict[str, str]:
 
 
 def _await_handshake(proc: subprocess.Popen[bytes], timeout_s: float) -> tuple[int, int]:
-    """Read the subprocess's stdout until the handshake line arrives.
-
-    Polls the pipe with ``select`` so the wait is bounded by ``timeout_s``;
-    a boot failure that prints no handshake line (or prints only errors)
-    raises a :class:`RuntimeError` carrying the partial stdout, so the
-    caller sees why the boot failed instead of blocking forever.
-
-    Returns the parsed ``(gateway_port, control_port)`` pair.
-
-    Raises:
-        RuntimeError: the deadline passed before a handshake line arrived,
-            or the subprocess exited before printing one.
-    """
+    """Wait for a complete handshake line and retain a bounded diagnostic tail."""
     assert proc.stdout is not None
     deadline = time.monotonic() + timeout_s
-    collected: list[str] = []
-    while time.monotonic() < deadline:
-        remaining = deadline - time.monotonic()
-        ready, _, _ = select.select([proc.stdout], [], [], min(remaining, 0.5))
+    collected = bytearray()
+    reason = f"timed out after {timeout_s:g}s"
+    while (remaining := deadline - time.monotonic()) > 0:
+        ready, _, _ = select.select([proc.stdout], [], [], remaining)
         if not ready:
-            if proc.poll() is not None:
-                break
-            continue
-        line = proc.stdout.readline()
-        if not line:
-            if proc.poll() is not None:
-                break
-            continue
-        text = line.decode("utf-8", errors="replace").rstrip()
-        collected.append(text)
-        match = _HANDSHAKE_RE.search(text)
-        if match is not None:
-            return int(match.group(1)), int(match.group(2))
+            break
+        # Readability guarantees bytes, but a partial line can outlive the deadline.
+        chunk = os.read(proc.stdout.fileno(), _HANDSHAKE_OUTPUT_BYTES)
+        if not chunk:
+            # EOF can precede the exit status becoming waitable.
+            with suppress(subprocess.TimeoutExpired):
+                proc.wait(timeout=max(0, deadline - time.monotonic()))
+            reason = "stdout closed"
+            break
+        start = collected.rfind(b"\n") + 1
+        collected.extend(chunk)
+        for line in collected[start:].split(b"\n")[:-1]:
+            match = _HANDSHAKE_RE.search(line.decode("utf-8", errors="replace"))
+            if match is not None:
+                return int(match.group(1)), int(match.group(2))
+        del collected[:-_HANDSHAKE_OUTPUT_BYTES]
     raise RuntimeError(
-        f"subprocess did not print a handshake within {timeout_s:.0f}s; "
-        f"stdout so far:\n{''.join(c for c in collected)}"
+        f"subprocess pid={proc.pid} handshake failed ({reason})\n"
+        f"stdout so far:\n{collected.decode('utf-8', errors='replace')}"
     )
 
 
-def _terminate(proc: subprocess.Popen[bytes]) -> None:
-    """Signal the subprocess to shut down and reap it, escalating to SIGKILL."""
-    if proc.poll() is not None:
+def _exit_description(status: int) -> str:
+    if status >= 0:
+        return f"exit {status}"
+    try:
+        return f"{signal.Signals(-status).name} (return code {status})"
+    except ValueError:
+        return f"signal {-status}"
+
+
+def _terminate(proc: subprocess.Popen[bytes], index: int) -> None:
+    """Only a clean exit in response to the host's SIGINT completes shutdown."""
+    label = f"instance-{index} pid={proc.pid}"
+    try:
+        status = proc.poll()
+        if status is not None:
+            raise RuntimeError(f"{label} exited before shutdown: {_exit_description(status)}")
+        try:
+            proc.send_signal(signal.SIGINT)
+        except ProcessLookupError:
+            status = proc.wait()
+            raise RuntimeError(
+                f"{label} exited before shutdown: {_exit_description(status)}"
+            ) from None
+        try:
+            status = proc.wait(timeout=_SHUTDOWN_GRACE_S)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            status = proc.wait()
+            raise RuntimeError(
+                f"{label} timed out after {_SHUTDOWN_GRACE_S:g}s waiting for SIGINT shutdown, "
+                f"sent SIGKILL: {_exit_description(status)}"
+            ) from None
+        if status != 0:
+            raise RuntimeError(f"{label} failed during shutdown: {_exit_description(status)}")
+    finally:
         if proc.stdout is not None:
             proc.stdout.close()
-        return
-    try:
-        proc.send_signal(signal.SIGINT)
-    except ProcessLookupError:
-        return
-    try:
-        proc.wait(timeout=_SHUTDOWN_GRACE_S)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait()
-    if proc.stdout is not None:
-        proc.stdout.close()
+
+
+def _shutdown_failures(procs: Sequence[subprocess.Popen[bytes]]) -> list[Exception]:
+    """Reap every instance before reporting failures to the caller."""
+    failures: list[Exception] = []
+    for index, proc in enumerate(procs):
+        try:
+            _terminate(proc, index)
+        except Exception as exc:
+            failures.append(exc)
+    return failures
 
 
 _AFFINITY_RE = re.compile(r"\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*")
@@ -204,7 +222,9 @@ def subprocess_cluster_factory(
     :class:`DistributedControl` wrapping one
     :class:`ServerControlClient` per instance. The orchestrator's
     ``on_shutdown`` hook sends SIGINT to every subprocess and reaps them
-    after the host is stopped.
+    after the host is stopped. An early exit, a nonzero status or a forced
+    kill fails the run after all children are reaped. Child stderr remains
+    attached to the harness for native diagnostics.
 
     Args:
         instance_count: Number of embedded-server subprocesses to boot.
@@ -347,17 +367,18 @@ def subprocess_cluster_factory(
                 # close) before invoking this hook, so only the subprocesses
                 # remain to terminate; reaping them after the control sockets
                 # closed avoids a close against a dead server port.
-                for proc in procs:
-                    _terminate(proc)
+                failures = _shutdown_failures(procs)
+                if failures:
+                    raise ExceptionGroup("subprocess cluster shutdown failed", failures)
 
             return Orchestrator(
                 ahc_factory=ahc_factory,
                 server_control=server_control,
                 on_shutdown=on_shutdown,
             )
-        except BaseException:
-            for proc in procs:
-                _terminate(proc)
+        except BaseException as exc:
+            for failure in _shutdown_failures(procs):
+                exc.add_note(str(failure))
             raise
 
     return factory

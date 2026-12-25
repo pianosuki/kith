@@ -95,6 +95,12 @@ oversized loop iteration can delay the movement cadence past the
 continuity-flicker threshold, a driver-side measurement artifact, not a server
 delivery defect. Two cohorts halve each loop's inbound load.
 
+With `--subprocess-cluster`, each server must stay alive until the harness sends
+SIGINT and then exit with status 0. An early exit, a nonzero status or a
+shutdown that requires SIGKILL invalidates the run even if the measured metrics
+pass. The harness reaps all servers before reporting failures by instance and
+PID. Keep stderr with the run logs for native diagnostics.
+
 Give each driver its own physical core when restricting CPU affinity. On the
 reference host, CPUs 0 and 8 share one core; CPUs 1 and 9 share another. Use
 `--driver-child-cpus-a 0,8 --driver-child-cpus-b 1,9` with the parent mask

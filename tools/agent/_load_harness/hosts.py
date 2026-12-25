@@ -2,12 +2,40 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import traceback
+from collections.abc import AsyncIterator, Sequence
+from contextlib import asynccontextmanager
 
 from tools.agent.orchestrator import Orchestrator
 
 from .constants import BULK_HISTORY_SIZE, INSTRUMENTED_HISTORY_SIZE, INSTRUMENTED_SAMPLE_SIZE
 from .records import LoadHostFactory
+
+
+@asynccontextmanager
+async def running_host(factory: LoadHostFactory) -> AsyncIterator[Orchestrator]:
+    """Keep the host alive for one drive and preserve any primary failure.
+
+    Args:
+        factory: Boot the host before sampling starts.
+
+    Yields:
+        The orchestrator responsible for all clients and server processes.
+    """
+    orch = factory()
+    try:
+        yield orch
+    except BaseException as primary:
+        try:
+            await orch.shutdown()
+        except Exception as cleanup:
+            primary.add_note(
+                "Host shutdown failed:\n"
+                + "".join(traceback.format_exception(cleanup, chain=False))
+            )
+        raise
+    else:
+        await orch.shutdown()
 
 
 def embedded_factory(

@@ -34,10 +34,12 @@ import sys
 import tempfile
 import time
 from collections.abc import Sequence
+from contextlib import AsyncExitStack
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from tools.agent._load_harness.hosts import running_host
 from tools.agent.gap_ledger import ClientSeries, SeriesFrame, build_flicker_ledger
 from tools.agent.load_harness import (
     _BULK_HISTORY_SIZE,
@@ -961,11 +963,8 @@ async def run_dual_drivers(
         server_affinity=server_affinity,
         handshake_out=handshakes,
     )
-    orch = boot()
-    sampler: ProcSampler | None = None
-    stopped = False
     procs: list[subprocess.Popen[str]] = []
-    try:
+    async with running_host(boot), AsyncExitStack() as cleanup:
         now_ns = time.monotonic_ns()
         lead_ns = int((max(profile.settle_s * 4.0, 2.0) + _ANCHOR_LEAD_MARGIN_S) * 1e9)
         anchors = [now_ns + lead_ns + index * stagger_ms * 1_000_000 for index in (0, 1)]
@@ -991,7 +990,11 @@ async def run_dual_drivers(
                         env=_child_env(),
                     )
                 )
+                # A failed sibling launch leaves this worker and its stderr pipe live.
+                cleanup.enter_context(procs[-1])
+                cleanup.callback(procs[-1].kill)
             sampler = ProcSampler.start(_dual_targets(server_pids, [proc.pid for proc in procs]))
+            cleanup.callback(sampler.stop)
             outputs = [proc.communicate() for proc in procs]
 
             results: list[DriverResult] = []
@@ -1017,8 +1020,9 @@ async def run_dual_drivers(
             if problems:
                 raise RuntimeError("dual-driver run failed:\n" + "\n".join(problems))
 
+        # communicate() has reaped both workers and closed their pipes.
+        cleanup.pop_all()
         trace = sampler.stop()
-        stopped = True
         if proc_trace_output is not None:
             _write_proc_trace(
                 proc_trace_output,
@@ -1038,13 +1042,3 @@ async def run_dual_drivers(
         # envelope and the run shape describe the run, not the pooled
         # counts.
         return replace(report, envelope=_collect_run_envelope(), shape=shape)
-    except BaseException:
-        for proc in procs:
-            if proc.poll() is None:
-                proc.kill()
-                proc.wait()
-        raise
-    finally:
-        if sampler is not None and not stopped:
-            sampler.stop()
-        await orch.shutdown()
