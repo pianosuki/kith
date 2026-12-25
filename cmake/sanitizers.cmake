@@ -64,7 +64,9 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 
     # Coverage: Clang source-based coverage consumed by llvm-cov.
     if(KITH_ENABLE_COVERAGE)
-        add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+        # Distinguish local helpers in translation units with the same basename.
+        add_compile_options(-fprofile-instr-generate -fcoverage-mapping
+            -funique-internal-linkage-names)
         add_link_options(-fprofile-instr-generate)
     endif()
 
