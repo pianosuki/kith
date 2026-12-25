@@ -1,0 +1,10 @@
+# CPython 3.15.3 with the GIL and an uninstrumented interpreter.
+# Concurrent foreign threads invoking a ctypes callback report a copy in
+# new_threadstate racing a clear in _PyThreadState_DeleteCurrent. With live
+# daemon threads, _PyRuntimeState_Fini races that clear or a clear in
+# free_threadstate. All three pairs reproduce without loading Kith.
+#
+# TSan matches either stack. A mixed access with one of these exact frames
+# is also hidden. The C suite runs without Python suppressions.
+race:^_PyThreadState_DeleteCurrent$
+race:^free_threadstate$

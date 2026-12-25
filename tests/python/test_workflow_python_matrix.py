@@ -63,6 +63,10 @@ def test_weekly_python_versions_and_artifacts_are_isolated(
         assert script.index('export LD_PRELOAD="$runtime"') < script.index(
             "tools/python_runtime_info.py"
         )
+        assert '--expected-sanitizer-runtime "$runtime"' in script
+        assert "--capture=tee-sys" in script
+        if kind == "asan":
+            assert "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1" in script
         expected_ft = 1 if name.endswith("-ft") else 0
         assert (
             f'--expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded {expected_ft}'
@@ -91,6 +95,62 @@ def test_weekly_python_versions_and_artifacts_are_isolated(
         record.write_text(retained)
         subprocess.run(["bash", "-e", "-c", fallback["run"]], cwd=tmp_path, check=True)
         assert record.read_text() == retained
+
+
+@pytest.mark.parametrize(
+    ("name", "version"),
+    [("pytest-asan", "3.14.11"), ("pytest-tsan", "3.14.11"), ("pytest-tsan", "3.15.3")],
+)
+@pytest.mark.parametrize("fail_at", ["metadata", "pytest"])
+def test_sanitizer_log_preserves_stderr_and_failing_status(
+    name: str, version: str, fail_at: str, tmp_path: Path
+) -> None:
+    job = _job("sanitizers", name)
+    script = next(step["run"] for step in job["steps"] if "runtime=" in step.get("run", ""))
+    resolver = tmp_path / "scripts" / "sanitizer-runtime.sh"
+    resolver.parent.mkdir()
+    resolver.write_text('#!/bin/sh\necho "$0"\n')
+    resolver.chmod(0o755)
+    (tmp_path / "tests").symlink_to(ROOT / "tests", target_is_directory=True)
+    # Shell functions keep the fixture preload out of real interpreter processes.
+    fixture = """
+    python() {
+        if [ "$1" = tools/python_runtime_info.py ]; then
+            echo "${TSAN_OPTIONS:-}" > tsan-options
+            echo metadata >&2
+            if [ "$fail_at" = metadata ]; then return 31; fi
+        else
+            echo pytest >&2
+            return 32
+        fi
+    }
+    """
+    result = subprocess.run(
+        ["bash", "-c", f"KITH_PYTHON_VERSION={version}\nfail_at={fail_at}\n{fixture}\n{script}"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == (31 if fail_at == "metadata" else 32), result.stderr
+    if name == "pytest-tsan":
+        options = (tmp_path / "tsan-options").read_text().split()
+        assert "print_suppressions=1" in options
+        (path,) = [Path(arg.split("=", 1)[1]) for arg in options if arg.startswith("suppressions=")]
+        rules = [
+            line for line in path.read_text().splitlines() if line and not line.startswith("#")
+        ]
+        expected = ["called_from_lib:libpq"]
+        if version == "3.15.3":
+            expected.extend(["race:^_PyThreadState_DeleteCurrent$", "race:^free_threadstate$"])
+        assert rules == expected
+    (log,) = tmp_path.glob("sanitizer-pytest*.log")
+    assert log.read_text() == ("metadata\n" if fail_at == "metadata" else "metadata\npytest\n")
+    assert any(
+        step.get("if") == "always()" and log.name in step["with"]["path"].splitlines()
+        for step in job["steps"]
+        if step.get("uses", "").startswith("actions/upload-artifact@")
+    )
 
 
 def test_free_threaded_sanitizer_uses_selected_interpreter_after_preload() -> None:

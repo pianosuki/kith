@@ -96,6 +96,52 @@ def test_loaded_library_hash_requires_matching_device_and_inode(tmp_path: Path) 
     assert len(errors) == 1
 
 
+def test_btrfs_mapped_device_must_match_the_open_files_mount(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    library = tmp_path / "libclang_rt.asan.so"
+    library.write_bytes(b"runtime")
+    inode = library.stat().st_ino
+    minor = os.minor(library.stat().st_dev) + 1
+    read_text = Path.read_text
+
+    def read_proc(path: Path) -> str:
+        if path.parent == Path("/proc/self/fdinfo"):
+            return "pos:\t0\nmnt_id:\t42\n"
+        if path == Path("/proc/self/mountinfo"):
+            return (
+                f"41 1 0:{minor + 1} / / rw - btrfs /dev/a rw\n"
+                f"42 1 0:{minor} / /home rw shared:1 - btrfs /dev/b rw\n"
+            )
+        return read_text(path)
+
+    monkeypatch.setattr(Path, "read_text", read_proc)
+    identity = runtime_info.file_identity(str(library), (0, minor, inode))
+    assert identity["sha256"] == hashlib.sha256(b"runtime").hexdigest()
+    for mismatch in [(0, minor + 1, inode), (0, minor, inode + 1)]:
+        with pytest.raises(ValueError, match="device/inode"):
+            runtime_info.file_identity(str(library), mismatch)
+
+
+def test_sanitizer_requires_the_selected_runtime_mapping(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime = tmp_path / "libclang_rt.tsan.so"
+    runtime.write_bytes(b"runtime")
+    mapped = [runtime_info.file_identity(str(runtime))]
+    monkeypatch.setattr(runtime_info, "loaded_libraries", lambda maps, errors: mapped)
+    result = runtime_info.collect_runtime_info(VERSION, FREE_THREADED, runtime)
+    assert result["collection_status"] == "ok"
+    other = tmp_path / "other" / runtime.name
+    other.parent.mkdir()
+    other.write_bytes(runtime.read_bytes())
+    for libraries in ([], [runtime_info.file_identity(str(other))]):
+        mapped[:] = libraries
+        result = runtime_info.collect_runtime_info(VERSION, FREE_THREADED, runtime)
+        assert result["collection_status"] == "partial"
+        assert result["errors"] == [f"expected sanitizer runtime is not mapped: {runtime}"]
+
+
 def test_runtime_mode_transitions_and_missing_ctypes_remain_partial(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -142,7 +188,9 @@ def test_failed_metadata_publish_preserves_placeholder(
 
     monkeypatch.setattr(Path, "replace", fail_replace)
     monkeypatch.setattr(
-        runtime_info, "collect_runtime_info", lambda version, mode: {"collection_status": "ok"}
+        runtime_info,
+        "collect_runtime_info",
+        lambda version, mode, runtime: {"collection_status": "ok"},
     )
     monkeypatch.setattr(
         sys,

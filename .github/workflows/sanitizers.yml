@@ -110,6 +110,8 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
 
+# Keep native stderr visible even on a fatal signal. Only the Python side
+# of each pipeline needs the preload, so tee stays outside the subshell.
 jobs:
   asan-ubsan:
     name: ASan + UBSan ctest
@@ -132,7 +134,8 @@ jobs:
         run: cmake --build --preset asan-ubsan
       - name: Test (asan-ubsan preset; sanitizer options come from the test preset)
         run: |
-          ctest --preset asan-ubsan --output-log sanitizer-ctest.log
+          set -eo pipefail
+          ctest --preset asan-ubsan --verbose 2>&1 | tee sanitizer-ctest.log
       - name: Upload the sanitizer test log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -167,7 +170,8 @@ jobs:
       # fails with the full report census in the log.
       - name: Test (tsan preset; sanitizer options come from the test preset)
         run: |
-          ctest --preset tsan --output-log tsan-ctest.log
+          set -eo pipefail
+          ctest --preset tsan --verbose 2>&1 | tee tsan-ctest.log
       - name: Upload the TSan test log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -246,11 +250,19 @@ jobs:
             echo "shared TSan runtime not found; check the clang provisioning" >&2
             exit 1
           fi
-          export LD_PRELOAD="$runtime"
-          export TSAN_OPTIONS="second_deadlock_stack=1 suppressions=$PWD/tests/tsan_python.supp"
-          python tools/python_runtime_info.py --output python-runtime.json \
-            --expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded 0
-          python -m pytest tests/integration -q 2>&1 | tee sanitizer-pytest-tsan.log
+          suppressions="$PWD/tests/tsan_python.supp"
+          if [[ "$KITH_PYTHON_VERSION" == 3.15.3 ]]; then
+            cat "$suppressions" tests/tsan_cpython_3.15.3.supp > tsan-effective.supp
+            suppressions="$PWD/tsan-effective.supp"
+          fi
+          (
+            export LD_PRELOAD="$runtime"
+            export TSAN_OPTIONS="second_deadlock_stack=1 print_suppressions=1 suppressions=$suppressions"
+            python tools/python_runtime_info.py --output python-runtime.json \
+              --expected-sanitizer-runtime "$runtime" \
+              --expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded 0
+            python -m pytest tests/integration -q --capture=tee-sys
+          ) 2>&1 | tee sanitizer-pytest-tsan.log
       - name: Preserve unavailable runtime metadata
         if: always()
         run: |
@@ -334,12 +346,16 @@ jobs:
             echo "shared ASan runtime not found; check the clang provisioning" >&2
             exit 1
           fi
-          export LD_PRELOAD="$runtime"
-          export ASAN_OPTIONS=detect_leaks=1
-          export LSAN_OPTIONS="suppressions=$PWD/tests/lsan_python.supp"
-          python tools/python_runtime_info.py --output python-runtime.json \
-            --expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded 0
-          python -m pytest tests/integration -q 2>&1 | tee sanitizer-pytest.log
+          (
+            export LD_PRELOAD="$runtime"
+            export ASAN_OPTIONS=detect_leaks=1
+            export UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
+            export LSAN_OPTIONS="suppressions=$PWD/tests/lsan_python.supp"
+            python tools/python_runtime_info.py --output python-runtime.json \
+              --expected-sanitizer-runtime "$runtime" \
+              --expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded 0
+            python -m pytest tests/integration -q --capture=tee-sys
+          ) 2>&1 | tee sanitizer-pytest.log
       - name: Preserve unavailable runtime metadata
         if: always()
         run: |
@@ -434,15 +450,19 @@ jobs:
             exit 1
           fi
           uv venv --python "$ft_python" "$PWD/.venv-ft"
-          uv pip install --python "$PWD/.venv-ft" pytest==9.2.0
-          export LD_PRELOAD="$runtime"
-          export ASAN_OPTIONS=detect_leaks=1
-          export LSAN_OPTIONS="suppressions=$PWD/tests/lsan_python.supp"
-          # Validate the selected build and actual GIL mode under preload.
-          "$PWD/.venv-ft/bin/python" tools/python_runtime_info.py --output python-runtime.json \
-            --expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded 1
-          export PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/kith-pycache-ft-asan"
-          "$PWD/.venv-ft/bin/python" -m pytest tests/integration -q 2>&1 | tee sanitizer-pytest-ft.log
+          uv pip install --python "$PWD/.venv-ft" -c scripts/test-requirements.txt pytest
+          (
+            export LD_PRELOAD="$runtime"
+            export ASAN_OPTIONS=detect_leaks=1
+            export UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
+            export LSAN_OPTIONS="suppressions=$PWD/tests/lsan_python.supp"
+            # Validate the selected build and actual GIL mode under preload.
+            "$PWD/.venv-ft/bin/python" tools/python_runtime_info.py --output python-runtime.json \
+              --expected-sanitizer-runtime "$runtime" \
+              --expected-version "$KITH_PYTHON_VERSION" --expected-free-threaded 1
+            export PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/kith-pycache-ft-asan"
+            "$PWD/.venv-ft/bin/python" -m pytest tests/integration -q --capture=tee-sys
+          ) 2>&1 | tee sanitizer-pytest-ft.log
       - name: Preserve unavailable runtime metadata
         if: always()
         run: |
@@ -482,7 +502,8 @@ jobs:
         run: cmake --build --preset fuzz
       - name: Smoke (deterministic seed replay over the instrumented suite)
         run: |
-          ctest --preset fuzz --output-log fuzz-ctest.log
+          set -eo pipefail
+          ctest --preset fuzz --verbose 2>&1 | tee fuzz-ctest.log
       - name: Fuzz (bounded live mutation sessions seeded from the corpora)
         run: |
           set -uo pipefail
@@ -515,21 +536,24 @@ jobs:
               -timeout=30 \
               -print_final_stats=1 \
               -artifact_prefix="$artifacts/proto/" \
-              "${proto_corpora[@]}" || proto_rc=$?
+              "${proto_corpora[@]}" 2>&1 | tee "fuzz-proto.log" || proto_rc=$?
           ./build/fuzz/tests/fuzz/fuzz_control_http \
               -max_total_time=600 \
               -max_len=65536 \
               -timeout=30 \
               -print_final_stats=1 \
               -artifact_prefix="$artifacts/control-http/" \
-              "${control_corpora[@]}" || control_rc=$?
+              "${control_corpora[@]}" 2>&1 | tee "fuzz-control-http.log" || control_rc=$?
           [ "$proto_rc" -eq 0 ] && [ "$control_rc" -eq 0 ]
-      - name: Upload the fuzz smoke log
+      - name: Upload the seed replay and mutation logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fuzz-smoke-log
-          path: fuzz-ctest.log
+          path: |
+            fuzz-ctest.log
+            fuzz-proto.log
+            fuzz-control-http.log
           if-no-files-found: error
           retention-days: 7
       - name: Upload fuzz reproducers

@@ -23,7 +23,7 @@ def file_identity(path: str, expected: tuple[int, int, int] | None = None) -> di
     with resolved.open("rb") as source:
         before = os.fstat(source.fileno())
         identity = (os.major(before.st_dev), os.minor(before.st_dev), before.st_ino)
-        if expected is not None and identity != expected:
+        if expected is not None and not _matches_mapping(source.fileno(), identity, expected):
             raise ValueError("file no longer matches the loaded device/inode")
         digest = hashlib.file_digest(source, "sha256").hexdigest()
         after = os.fstat(source.fileno())
@@ -75,12 +75,25 @@ def loaded_libraries(maps: Path, errors: list[str]) -> list[dict[str, object]]:
         if key in seen:
             continue
         seen.add(key)
-        libraries.append(capture_file(path, errors, (major, minor, inode)))
+        library = capture_file(path, errors, (major, minor, inode))
+        library["mapped_device"] = f"{major:x}:{minor:x}"
+        libraries.append(library)
     return libraries
 
 
-def collect_runtime_info(expected_version: str, expected_ft: bool) -> dict[str, object]:
-    """Capture this process's artifacts and validate the requested Python mode."""
+def collect_runtime_info(
+    expected_version: str, expected_ft: bool, expected_runtime: Path | None = None
+) -> dict[str, object]:
+    """Capture this process's artifacts and validate the requested Python mode.
+
+    Args:
+        expected_version: Exact Python version, including the patch number.
+        expected_ft: Whether the build is free-threaded with the GIL disabled.
+        expected_runtime: Shared sanitizer runtime selected by the build compiler.
+
+    Returns:
+        Artifact identities, interpreter mode and any collection errors.
+    """
     errors: list[str] = []
     version = ".".join(str(part) for part in sys.version_info[:3])
     gil_before = sys._is_gil_enabled()
@@ -113,6 +126,10 @@ def collect_runtime_info(expected_version: str, expected_ft: bool) -> dict[str, 
     except (OSError, ValueError) as exc:
         errors.append(f"loaded-library collection: {exc}")
         libraries = []
+    if expected_runtime is not None:
+        runtime = str(expected_runtime.resolve())
+        if not any(item.get("path") == runtime for item in libraries):
+            errors.append(f"expected sanitizer runtime is not mapped: {runtime}")
     return {
         "schema": 1,
         "captured_at": datetime.now(UTC).isoformat(),
@@ -145,8 +162,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--expected-version", required=True)
     parser.add_argument("--expected-free-threaded", choices=("0", "1"), required=True)
+    parser.add_argument("--expected-sanitizer-runtime", type=Path)
     args = parser.parse_args()
-    result = collect_runtime_info(args.expected_version, args.expected_free_threaded == "1")
+    result = collect_runtime_info(
+        args.expected_version, args.expected_free_threaded == "1", args.expected_sanitizer_runtime
+    )
     temporary: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -162,6 +182,27 @@ def main() -> int:
     if result["collection_status"] != "ok":
         print(json.dumps(result["errors"]), file=sys.stderr)
     return 0 if result["collection_status"] == "ok" else 1
+
+
+def _matches_mapping(
+    fd: int, identity: tuple[int, int, int], expected: tuple[int, int, int]
+) -> bool:
+    if identity[2] != expected[2]:
+        return False
+    if identity == expected:
+        return True
+
+    # Btrfs reports the subvolume device in fstat and the filesystem device
+    # in maps. The open descriptor's mount ID ties the latter to this file.
+    info = Path(f"/proc/self/fdinfo/{fd}").read_text()
+    mount = re.search(r"^mnt_id:\s+(\d+)$", info, re.MULTILINE)
+    if mount is None:
+        return False
+    for entry in Path("/proc/self/mountinfo").read_text().splitlines():
+        fields, _, filesystem = entry.partition(" - ")
+        if fields.startswith(f"{mount[1]} ") and filesystem.startswith("btrfs "):
+            return fields.split()[2] == f"{expected[0]}:{expected[1]}"
+    return False
 
 
 if __name__ == "__main__":
