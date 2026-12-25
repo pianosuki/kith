@@ -40,9 +40,9 @@ import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
-from urllib.request import urlopen
 
 import pytest
+from _control_http import open_control
 from _helpers import needs_build
 from tools.agent.ahc import AgenticHeadlessClient
 
@@ -447,7 +447,7 @@ class TestConcurrentControlRouteDispatch:
             tick_handler, route, python_workers=_ROUTE_RENDEZVOUS_WORKER_COUNT
         )
         try:
-            with urlopen(
+            with open_control(
                 f"http://127.0.0.1:{server.control_port}/rendezvous", timeout=10.0
             ) as resp:
                 assert resp.status == 200
@@ -484,7 +484,7 @@ class TestConcurrentControlRouteDispatch:
             tick_handler, route, python_workers=_ROUTE_SINGLE_WORKER_COUNT
         )
         try:
-            with urlopen(
+            with open_control(
                 f"http://127.0.0.1:{server.control_port}/rendezvous", timeout=10.0
             ) as resp:
                 assert resp.status == 200

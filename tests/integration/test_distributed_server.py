@@ -28,6 +28,7 @@ from typing import Any, cast
 from urllib import error, request
 
 import pytest
+from _control_http import open_control
 from _helpers import _BUILD_DEBUG, needs_build
 from examples.distributed.server import DistributedCluster, _build_parser
 
@@ -46,12 +47,12 @@ def _post_json(url: str, body: dict[str, Any]) -> dict[str, Any]:
     data = json.dumps(body).encode("utf-8")
     req = request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
-    with request.urlopen(req, timeout=5.0) as resp:
+    with open_control(req, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 
 def _get_json(url: str) -> dict[str, Any]:
-    with request.urlopen(url, timeout=5.0) as resp:
+    with open_control(url, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 
@@ -167,7 +168,7 @@ class TestDistributedCluster:
             with pytest.raises(error.HTTPError) as exc_info:
                 _post_json(f"{base}/split", {"zone": 1})
             assert exc_info.value.code == 400
-            exc_info.value.close()
+            assert exc_info.value.closed
 
             for facade, _, _ in endpoints:
                 facade.shutdown()
@@ -293,7 +294,7 @@ class TestStandaloneSignalShutdown:
                     # A 404 still proves the HTTP surface serves; any other
                     # status is a real failure, not readiness.
                     assert exc.code == 404, f"control plane answered {exc.code}"
-                    exc.close()
+                    assert exc.closed
                     break
                 except OSError:
                     if time.monotonic() > deadline:

@@ -19,6 +19,7 @@ from typing import Any, cast
 from urllib import error, request
 
 import pytest
+from _control_http import open_control
 from _helpers import needs_build
 from examples.lobby.server import LobbyServer
 
@@ -37,12 +38,12 @@ def _post_json(url: str, body: dict[str, Any]) -> dict[str, Any]:
     data = json.dumps(body).encode("utf-8")
     req = request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
-    with request.urlopen(req, timeout=5.0) as resp:
+    with open_control(req, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 
 def _get_json(url: str) -> dict[str, Any]:
-    with request.urlopen(url, timeout=5.0) as resp:
+    with open_control(url, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 
@@ -146,7 +147,7 @@ class TestLobbyServer:
             with pytest.raises(error.HTTPError) as exc_info:
                 _post_json(f"{base}/chat", {"member_id": 1, "room": "town", "text": "hi"})
             assert exc_info.value.code == 404
-            exc_info.value.close()
+            assert exc_info.value.closed
 
             facade.shutdown()
             run_thread.join(timeout=5.0)

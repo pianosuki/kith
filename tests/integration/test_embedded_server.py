@@ -29,6 +29,7 @@ from typing import Any, cast
 from urllib import error, request
 
 import pytest
+from _control_http import open_control
 from _helpers import _BUILD_DEBUG, needs_build
 from examples.embedded.server import EmbeddedServer, _build_parser
 from examples.spatial import messages
@@ -50,12 +51,12 @@ def _post_json(url: str, body: dict[str, Any]) -> dict[str, Any]:
     data = json.dumps(body).encode("utf-8")
     req = request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
-    with request.urlopen(req, timeout=5.0) as resp:
+    with open_control(req, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 
 def _get_json(url: str) -> dict[str, Any]:
-    with request.urlopen(url, timeout=5.0) as resp:
+    with open_control(url, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 
@@ -320,11 +321,8 @@ class TestEmbeddedServer:
             with pytest.raises(error.HTTPError) as exc_info:
                 _post_json(f"{base}/move", {"actor_id": 999, "move_x": 1})
             assert exc_info.value.code == 404
-            # urllib's HTTPError aliases the HTTP response (and its socket);
-            # close it so the connection is released deterministically rather
-            # than by GC finalization (which emits a ResourceWarning that the
-            # suite's filterwarnings=error policy turns into an error).
-            exc_info.value.close()
+            assert exc_info.value.closed
+            assert "actor" in exc_info.value.__notes__[0]
 
             facade.shutdown()
             run_thread.join(timeout=5.0)
@@ -346,7 +344,7 @@ class TestEmbeddedServer:
             with pytest.raises(error.HTTPError) as exc_info:
                 _get_json(f"{base}/query_state?actor_id=999")
             assert exc_info.value.code == 404
-            exc_info.value.close()
+            assert exc_info.value.closed
 
             facade.shutdown()
             run_thread.join(timeout=5.0)
@@ -467,6 +465,8 @@ class TestStandaloneSignalShutdown:
                 try:
                     _get_json(control_url)
                     break
+                except error.HTTPError:
+                    raise
                 except OSError:
                     if time.monotonic() > deadline:
                         raise

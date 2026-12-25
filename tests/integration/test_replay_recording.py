@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib import request
 
+from _control_http import open_control
 from _helpers import _BUILD_DEBUG, needs_build, wait_for_replay_records
 from examples._common import replay_format as rf
 from examples.embedded.server import EmbeddedServer
@@ -43,7 +44,7 @@ def _post_json(url: str, body: dict[str, Any]) -> dict[str, Any]:
     data = json.dumps(body).encode("utf-8")
     req = request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
-    with request.urlopen(req, timeout=5.0) as resp:
+    with open_control(req, timeout=5.0) as resp:
         return cast("dict[str, Any]", json.loads(resp.read().decode("utf-8")))
 
 

@@ -6,11 +6,11 @@ from __future__ import annotations
 
 import json
 import threading
-import urllib.error
 import urllib.request
 from collections.abc import Generator
 
 import pytest
+from _control_http import open_control, read_control_error
 
 from kith._generated import types as gen_types
 from kith.control import Control, Request, Response
@@ -50,7 +50,7 @@ def test_owned_pool_dispatches_routes(control_stack: Control) -> None:
 
     control_stack.register_route("GET", "/hello", handler)
     port = control_stack.listen_port()
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/hello", timeout=5.0) as response:
+    with open_control(f"http://127.0.0.1:{port}/hello", timeout=5.0) as response:
         assert response.status == 200
         assert json.loads(response.read()) == {"ok": True}
     assert seen["path"] == "/hello"
@@ -75,11 +75,8 @@ def test_no_pool_answers_503() -> None:
 
         control.register_route("GET", "/unattached", handler)
         port = control.listen_port()
-        with pytest.raises(urllib.error.HTTPError) as excinfo:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/unattached", timeout=5.0)
-        assert excinfo.value.code == 503
-        assert json.loads(excinfo.value.read()) == {"error": "unavailable"}
-        excinfo.value.close()
+        body = read_control_error(f"http://127.0.0.1:{port}/unattached", status=503, timeout=5.0)
+        assert json.loads(body) == {"error": "unavailable"}
         assert not ran
     finally:
         reactor.stop()
@@ -108,14 +105,11 @@ def test_explicit_pool_replaces_owned() -> None:
 
         control.register_route("GET", "/attached", handler)
         port = control.listen_port()
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/attached", timeout=5.0) as response:
+        with open_control(f"http://127.0.0.1:{port}/attached", timeout=5.0) as response:
             assert response.status == 200
 
         control.attach_worker_pool(None)
-        with pytest.raises(urllib.error.HTTPError) as excinfo:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/attached", timeout=5.0)
-        assert excinfo.value.code == 503
-        excinfo.value.close()
+        read_control_error(f"http://127.0.0.1:{port}/attached", status=503, timeout=5.0)
 
         pool.close()
     finally:
@@ -172,12 +166,6 @@ def test_failed_handler_500_names_the_cause(control_stack: Control) -> None:
     control_stack.register_route("POST", "/boom", handler)
     port = control_stack.listen_port()
     request = urllib.request.Request(f"http://127.0.0.1:{port}/boom", data=b"{}", method="POST")
-    try:
-        with urllib.request.urlopen(request, timeout=5.0):
-            pytest.fail("a failing handler must answer 500")
-    except urllib.error.HTTPError as exc:
-        assert exc.code == 500
-        body = json.loads(exc.read())
-        exc.close()
-        assert body["error"] == "internal"
-        assert "command" in body["detail"]
+    body = json.loads(read_control_error(request, status=500, timeout=5.0))
+    assert body["error"] == "internal"
+    assert "command" in body["detail"]

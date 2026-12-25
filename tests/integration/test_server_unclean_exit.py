@@ -37,7 +37,7 @@ import json
 import sys
 import threading
 import time
-from urllib import request
+from urllib import error, request
 
 from kith import Server, SimModelConfig
 
@@ -70,6 +70,8 @@ def main() -> int:
             try:
                 with request.urlopen(f"http://127.0.0.1:{control}/tick", timeout=5.0) as resp:
                     resp.read()
+            except error.HTTPError as exc:
+                exc.close()
             except Exception:
                 pass
             time.sleep(0.01)

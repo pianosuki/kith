@@ -22,12 +22,11 @@ import ctypes
 import json
 import threading
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Generator
 
 import pytest
 from _build_gate import needs_build
+from _control_http import open_control, read_control_error
 
 from kith import Server, ServerStatus
 from kith._bridge import (
@@ -169,13 +168,8 @@ def test_raising_route_handler_answers_500_and_is_counted(
     control_stack.register_route("GET", "/boom", handler)
     port = control_stack.listen_port()
     before = _handler_exceptions()
-    with pytest.raises(urllib.error.HTTPError) as excinfo:
-        urllib.request.urlopen(f"http://127.0.0.1:{port}/boom", timeout=5.0)
-    assert excinfo.value.code == 500
-    body = json.loads(excinfo.value.read())
-    # The error response is a file-like object; leave it for the garbage
-    # collector and its implicit close trips the unraisable collector.
-    excinfo.value.close()
+    url = f"http://127.0.0.1:{port}/boom"
+    body = json.loads(read_control_error(url, status=500, timeout=5.0))
     assert "command" in body["detail"]
     assert _handler_exceptions() == before + 1
     err = capsys.readouterr().err
@@ -213,12 +207,9 @@ def test_oversize_route_answers_canonical_reject(
     control_stack.register_route("GET", "/big", handler)
     port = control_stack.listen_port()
     before = _handler_exceptions()
+    url = f"http://127.0.0.1:{port}/big"
     for _ in range(2):
-        with pytest.raises(urllib.error.HTTPError) as excinfo:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/big", timeout=5.0)
-        assert excinfo.value.code == 500
-        body = json.loads(excinfo.value.read())
-        excinfo.value.close()
+        body = json.loads(read_control_error(url, status=500, timeout=5.0))
         assert body == {
             "error": "response_too_large",
             "route": "/big",
@@ -262,11 +253,8 @@ def test_facade_oversize_route_reclassifies_and_counts(
             _wait_running(server)
             port = server.control_port
             before = _handler_exceptions()
-            with pytest.raises(urllib.error.HTTPError) as excinfo:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/listing", timeout=10.0)
-            assert excinfo.value.code == 500
-            body = json.loads(excinfo.value.read())
-            excinfo.value.close()
+            url = f"http://127.0.0.1:{port}/listing"
+            body = json.loads(read_control_error(url, status=500, timeout=10.0))
             assert body == {
                 "error": "response_too_large",
                 "route": "/listing",
@@ -276,9 +264,8 @@ def test_facade_oversize_route_reclassifies_and_counts(
             assert _handler_exceptions() == before
             err = capsys.readouterr().err
             assert err.count("kith: control route /listing response of 300000 bytes") == 1
-            scrape = urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=10.0)
-            text = scrape.read().decode()
-            scrape.close()
+            with open_control(f"http://127.0.0.1:{port}/metrics", timeout=10.0) as scrape:
+                text = scrape.read().decode()
             line = next(
                 series
                 for series in text.splitlines()
@@ -312,11 +299,8 @@ def test_facade_control_write_buffer_cap_sizes_the_rejection(
         try:
             _wait_running(server)
             port = server.control_port
-            with pytest.raises(urllib.error.HTTPError) as excinfo:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/listing", timeout=10.0)
-            assert excinfo.value.code == 500
-            body = json.loads(excinfo.value.read())
-            excinfo.value.close()
+            url = f"http://127.0.0.1:{port}/listing"
+            body = json.loads(read_control_error(url, status=500, timeout=10.0))
             assert body == {
                 "error": "response_too_large",
                 "route": "/listing",
