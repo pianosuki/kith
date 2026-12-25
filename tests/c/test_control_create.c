@@ -282,24 +282,26 @@ static int test_start_stop(void)
     kith_reactor_t *reactor = nullptr;
     kith_control_t *ctrl = nullptr;
 
+    kith_control_t *owner = nullptr;
+    kith_control_params_t params;
+    fill_params(&params);
     CHECK(create_reactor(&reactor) == 0);
-    CHECK(kith_control_create(
-              &(kith_control_params_t) {
-                  .size = sizeof(kith_control_params_t), .abi_version = KITH_ABI_VERSION
-                  , .port = 18081,
-              },
-              reactor,
-              nullptr,
-              nullptr,
-              nullptr,
-              &ctrl) == 0);
+    CHECK(kith_control_create(&params, reactor, nullptr, nullptr, nullptr, &owner) == 0);
+    CHECK(kith_control_start(owner) == 0);
 
+    // The kernel selects the port. An explicit bind succeeds only after its owner stops.
+    params.port = kith_control_listen_port(owner);
+    CHECK(params.port != 0);
+    CHECK(kith_control_create(&params, reactor, nullptr, nullptr, nullptr, &ctrl) == 0);
+    CHECK(kith_control_start(ctrl) == -(int)KITH_EIO);
+    kith_control_stop(owner);
     int rc = kith_control_start(ctrl);
     CHECK_RC(rc == 0, rc);
+    CHECK(kith_control_listen_port(ctrl) == params.port);
 
     kith_control_stop(ctrl);
-
     kith_control_destroy(ctrl);
+    kith_control_destroy(owner);
     kith_reactor_destroy(reactor);
     return failures;
 }
