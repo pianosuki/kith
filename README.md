@@ -62,7 +62,7 @@ bundles the compiled core; boot an embedded server:
 ```sh
 uv venv --python 3.14 .venv
 source .venv/bin/activate
-uv pip install --python .venv kith_fw-1.1.0-py3-none-manylinux_2_38_x86_64.whl
+uv pip install --python .venv kith_fw-1.1.1-py3-none-manylinux_2_38_x86_64.whl
 ```
 
 The PyPI distribution is `kith-fw`; the module you import is `kith`.

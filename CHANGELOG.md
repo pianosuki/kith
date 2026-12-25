@@ -4,6 +4,33 @@ All notable changes to kith are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-25
+
+### Fixed
+
+- Closing a server with live connections keeps the worker pool available until
+  the last session destruction callback has run.
+- Python database queries return `""` for empty text and `None` for SQL `NULL`.
+  Code that checks `value is None` can now tell them apart.
+- The spatial example moves a bound subscription when its window crosses a
+  spatial boundary. A concurrent disconnect can safely finish during the move.
+- The visual client finishes pending shutdown work before closing its network
+  loop.
+- The distributed load harness reports a failed run when a server exits early,
+  exits with an error or needs a forced shutdown.
+- Clang’s function sanitizer could fault before entering a Python callback at a
+  page boundary. Shared libraries exclude the affected dispatch sites from that
+  check. Standalone C tests keep it enabled.
+
+### Changed
+
+- The Linux x86-64 wheel bundles libpq 19.0 and hiredis 1.5.1. PostgreSQL
+  connections support TLS, password and SCRAM authentication, and client
+  certificates. Applications that need LDAP lookup or GSSAPI authentication can
+  build from source against a system libpq with those features enabled.
+- CI checks standard and free-threaded Python 3.14.11 and 3.15.3. Sanitizer jobs
+  preserve diagnostics and propagate subprocess failures.
+
 ## [1.1.0] - 2026-11-06
 
 ### Added
