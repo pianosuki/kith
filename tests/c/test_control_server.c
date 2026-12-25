@@ -57,6 +57,7 @@ struct server_stack
 {
     kith_reactor_t *reactor;
     kith_control_t *control;
+    kith_worker_t *workers;
     kith_metrics_t *metrics;
     pthread_t thread;
     bool thread_live;
@@ -146,15 +147,25 @@ static int stack_start(struct server_stack *stack, const kith_control_params_t *
     return 0;
 }
 
+static int stack_attach_worker(struct server_stack *stack)
+{
+    const kith_worker_params_t params = {
+        .size = sizeof(kith_worker_params_t),
+        .abi_version = KITH_ABI_VERSION,
+        .worker_count = 1u,
+    };
+    int rc = kith_worker_create(&params, nullptr, &stack->workers);
+    if (rc != 0)
+    {
+        return rc;
+    }
+    return kith_control_attach_worker_pool(stack->control, stack->workers);
+}
+
 static void stack_stop(struct server_stack *stack)
 {
-    /* Stop is the only entry point that is safe against a running loop, and
-     * the join is the quiesce barrier: after it returns, no reactor callback
-     * can touch the control handle, so destroying both is race-free. A
-     * connection left open at this point is closed by kith_control_destroy.
-     * The stop request takes effect at the run loop's next boundary — a
-     * request landing before the loop enters returns it on the first check
-     * — and the wait is bounded so a wedged loop cannot hang the join. */
+    /* Stop takes effect at the next loop boundary. Bound the wait so a
+     * stalled reactor cannot hang the join. */
     if (stack->reactor != nullptr)
     {
         struct timespec pause = {.tv_sec = 0, .tv_nsec = 50L * 1000 * 1000};
@@ -175,6 +186,15 @@ static void stack_stop(struct server_stack *stack)
             }
             (void)pthread_join(stack->thread, nullptr);
         }
+    }
+    // A worker can still post a flush and wake the reactor after the loop exits.
+    if (stack->workers != nullptr)
+    {
+        if (kith_control_attach_worker_pool(stack->control, nullptr) != 0)
+        {
+            exit(2);
+        }
+        kith_worker_destroy(stack->workers);
     }
     kith_control_destroy(stack->control);
     kith_metrics_destroy(stack->metrics);
@@ -666,11 +686,13 @@ static int test_c_route_oversize_canonical_reject(void)
     CHECK(kith_control_create(
               &params, stack.reactor, nullptr, stack.metrics, nullptr, &stack.control) == 0);
 
-    kith_control_route_t route = {.method = "GET",
-                                  .path = "/big",
-                                  .handler = oversize_route_handler,
-                                  .ctx = stack.control,
-                                  .flags = KITH_CONTROL_ROUTE_NONE};
+    kith_control_route_t route = {
+        .method = "GET",
+        .path = "/big",
+        .handler = oversize_route_handler,
+        .ctx = stack.control,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     CHECK(kith_control_start(stack.control) == 0);
     CHECK(stack_spawn_thread(&stack) == 0);
@@ -722,11 +744,13 @@ static int test_param_route_and_query_string(void)
     CHECK(control_stack_create(&stack, &params) == 0);
 
     struct echo_ctx seen = {0};
-    kith_control_route_t route = {.method = "GET",
-                                  .path = "/api/items/:id",
-                                  .handler = item_handler,
-                                  .ctx = &seen,
-                                  .flags = KITH_CONTROL_ROUTE_NONE};
+    kith_control_route_t route = {
+        .method = "GET",
+        .path = "/api/items/:id",
+        .handler = item_handler,
+        .ctx = &seen,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     CHECK(kith_control_start(stack.control) == 0);
     CHECK(stack_spawn_thread(&stack) == 0);
@@ -765,11 +789,13 @@ static int test_post_echo(void)
     CHECK(control_stack_create(&stack, &params) == 0);
 
     struct echo_ctx seen = {0};
-    kith_control_route_t route = {.method = "POST",
-                                  .path = "/echo",
-                                  .handler = echo_handler,
-                                  .ctx = &seen,
-                                  .flags = KITH_CONTROL_ROUTE_NONE};
+    kith_control_route_t route = {
+        .method = "POST",
+        .path = "/echo",
+        .handler = echo_handler,
+        .ctx = &seen,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     CHECK(kith_control_start(stack.control) == 0);
     CHECK(stack_spawn_thread(&stack) == 0);
@@ -929,20 +955,16 @@ static int test_python_route_worker_dispatch(void)
     kith_control_params_t params = base_params();
     CHECK(control_stack_create(&stack, &params) == 0);
 
-    kith_worker_params_t wparams = {0};
-    wparams.size = sizeof(wparams);
-    wparams.abi_version = KITH_ABI_VERSION;
-    wparams.worker_count = 1u;
-    kith_worker_t *workers = nullptr;
-    CHECK(kith_worker_create(&wparams, nullptr, &workers) == 0);
-    CHECK(kith_control_attach_worker_pool(stack.control, workers) == 0);
+    CHECK(stack_attach_worker(&stack) == 0);
 
     struct py_route_ctx seen = {0};
-    kith_control_route_t route = {.method = "GET",
-                                  .path = "/py/task",
-                                  .handler = py_task_handler,
-                                  .ctx = &seen,
-                                  .flags = KITH_CONTROL_ROUTE_PYTHON};
+    kith_control_route_t route = {
+        .method = "GET",
+        .path = "/py/task",
+        .handler = py_task_handler,
+        .ctx = &seen,
+        .flags = KITH_CONTROL_ROUTE_PYTHON,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     CHECK(kith_control_start(stack.control) == 0);
     CHECK(stack_spawn_thread(&stack) == 0);
@@ -957,7 +979,6 @@ static int test_python_route_worker_dispatch(void)
     // worker is joined by the pool destroy, which orders its writes ahead
     // of the read.
     stack_stop(&stack);
-    kith_worker_destroy(workers);
     CHECK(seen.ran);
     return failures;
 }
@@ -973,11 +994,13 @@ static int test_python_route_no_pool_503(void)
     CHECK(stack_start_with_metrics(&stack, &params) == 0);
 
     struct py_route_ctx seen = {0};
-    kith_control_route_t route = {.method = "GET",
-                                  .path = "/py/unattached",
-                                  .handler = py_task_handler,
-                                  .ctx = &seen,
-                                  .flags = KITH_CONTROL_ROUTE_PYTHON};
+    kith_control_route_t route = {
+        .method = "GET",
+        .path = "/py/unattached",
+        .handler = py_task_handler,
+        .ctx = &seen,
+        .flags = KITH_CONTROL_ROUTE_PYTHON,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     uint16_t port = kith_control_listen_port(stack.control);
 
@@ -1015,16 +1038,20 @@ static int test_c_route_nonzero_closes_without_response(void)
     atomic_init(&rc_neg.calls, 0u);
     rc_neg.self = pthread_self();
     rc_neg.rc = -7;
-    kith_control_route_t route_one = {.method = "GET",
-                                      .path = "/close/one",
-                                      .handler = close_route_handler,
-                                      .ctx = &rc_one,
-                                      .flags = KITH_CONTROL_ROUTE_NONE};
-    kith_control_route_t route_neg = {.method = "GET",
-                                      .path = "/close/neg",
-                                      .handler = close_route_handler,
-                                      .ctx = &rc_neg,
-                                      .flags = KITH_CONTROL_ROUTE_NONE};
+    kith_control_route_t route_one = {
+        .method = "GET",
+        .path = "/close/one",
+        .handler = close_route_handler,
+        .ctx = &rc_one,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
+    kith_control_route_t route_neg = {
+        .method = "GET",
+        .path = "/close/neg",
+        .handler = close_route_handler,
+        .ctx = &rc_neg,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
     CHECK(kith_control_register_route(stack.control, &route_one) == 0);
     CHECK(kith_control_register_route(stack.control, &route_neg) == 0);
 
@@ -1052,23 +1079,19 @@ static int test_c_route_pool_close_runs_once(void)
     kith_control_params_t params = base_params();
     CHECK(control_stack_create(&stack, &params) == 0);
 
-    kith_worker_params_t wparams = {0};
-    wparams.size = sizeof(wparams);
-    wparams.abi_version = KITH_ABI_VERSION;
-    wparams.worker_count = 1u;
-    kith_worker_t *workers = nullptr;
-    CHECK(kith_worker_create(&wparams, nullptr, &workers) == 0);
-    CHECK(kith_control_attach_worker_pool(stack.control, workers) == 0);
+    CHECK(stack_attach_worker(&stack) == 0);
 
     struct close_route_ctx seen;
     atomic_init(&seen.calls, 0u);
     seen.self = pthread_self();
     seen.rc = 1;
-    kith_control_route_t route = {.method = "GET",
-                                  .path = "/close/pooled",
-                                  .handler = close_route_handler,
-                                  .ctx = &seen,
-                                  .flags = KITH_CONTROL_ROUTE_NONE};
+    kith_control_route_t route = {
+        .method = "GET",
+        .path = "/close/pooled",
+        .handler = close_route_handler,
+        .ctx = &seen,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     CHECK(kith_control_start(stack.control) == 0);
     CHECK(stack_spawn_thread(&stack) == 0);
@@ -1083,7 +1106,6 @@ static int test_c_route_pool_close_runs_once(void)
     CHECK(strstr(resp, "kith_control_dispatch_dropped_total") == nullptr);
 
     stack_stop(&stack);
-    kith_worker_destroy(workers);
     CHECK(atomic_load_explicit(&seen.calls, memory_order_relaxed) == 1u);
     return failures;
 }
@@ -1098,23 +1120,19 @@ static int test_c_route_pool_zero_runs_inline(void)
     kith_control_params_t params = base_params();
     CHECK(control_stack_create(&stack, &params) == 0);
 
-    kith_worker_params_t wparams = {0};
-    wparams.size = sizeof(wparams);
-    wparams.abi_version = KITH_ABI_VERSION;
-    wparams.worker_count = 1u;
-    kith_worker_t *workers = nullptr;
-    CHECK(kith_worker_create(&wparams, nullptr, &workers) == 0);
-    CHECK(kith_control_attach_worker_pool(stack.control, workers) == 0);
+    CHECK(stack_attach_worker(&stack) == 0);
 
     struct close_route_ctx seen;
     atomic_init(&seen.calls, 0u);
     seen.self = pthread_self();
     seen.rc = 0;
-    kith_control_route_t route = {.method = "GET",
-                                  .path = "/inline/pooled",
-                                  .handler = close_route_handler,
-                                  .ctx = &seen,
-                                  .flags = KITH_CONTROL_ROUTE_NONE};
+    kith_control_route_t route = {
+        .method = "GET",
+        .path = "/inline/pooled",
+        .handler = close_route_handler,
+        .ctx = &seen,
+        .flags = KITH_CONTROL_ROUTE_NONE,
+    };
     CHECK(kith_control_register_route(stack.control, &route) == 0);
     CHECK(kith_control_start(stack.control) == 0);
     CHECK(stack_spawn_thread(&stack) == 0);
@@ -1128,7 +1146,6 @@ static int test_c_route_pool_zero_runs_inline(void)
 
     pthread_t reactor_thread = stack.thread;
     stack_stop(&stack);
-    kith_worker_destroy(workers);
     CHECK(atomic_load_explicit(&seen.calls, memory_order_relaxed) == 1u);
     CHECK(pthread_equal(seen.self, reactor_thread) != 0);
     return failures;
@@ -1225,25 +1242,25 @@ static int test_destroy_closes_live_connection(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_builtin_routes();
-    rc |= test_metrics_scrape();
-    rc |= test_metrics_prefix_overflows_cap();
-    rc |= test_metrics_too_large();
-    rc |= test_c_route_oversize_canonical_reject();
-    rc |= test_unknown_route_404();
-    rc |= test_param_route_and_query_string();
-    rc |= test_post_echo();
-    rc |= test_sse_event_stream();
-    rc |= test_sse_logs_stream_headers();
-    rc |= test_ws_upgrade_rejected();
-    rc |= test_python_route_worker_dispatch();
-    rc |= test_python_route_no_pool_503();
-    rc |= test_c_route_nonzero_closes_without_response();
-    rc |= test_c_route_pool_close_runs_once();
-    rc |= test_c_route_pool_zero_runs_inline();
-    rc |= test_double_start_estate();
-    rc |= test_bind_conflict_eio();
-    rc |= test_destroy_closes_live_connection();
+    rc += test_builtin_routes() != 0;
+    rc += test_metrics_scrape() != 0;
+    rc += test_metrics_prefix_overflows_cap() != 0;
+    rc += test_metrics_too_large() != 0;
+    rc += test_c_route_oversize_canonical_reject() != 0;
+    rc += test_unknown_route_404() != 0;
+    rc += test_param_route_and_query_string() != 0;
+    rc += test_post_echo() != 0;
+    rc += test_sse_event_stream() != 0;
+    rc += test_sse_logs_stream_headers() != 0;
+    rc += test_ws_upgrade_rejected() != 0;
+    rc += test_python_route_worker_dispatch() != 0;
+    rc += test_python_route_no_pool_503() != 0;
+    rc += test_c_route_nonzero_closes_without_response() != 0;
+    rc += test_c_route_pool_close_runs_once() != 0;
+    rc += test_c_route_pool_zero_runs_inline() != 0;
+    rc += test_double_start_estate() != 0;
+    rc += test_bind_conflict_eio() != 0;
+    rc += test_destroy_closes_live_connection() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "control server tests FAILED\n");
