@@ -7,10 +7,12 @@ through the ``pythonpath`` entry that includes ``tests/integration``.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable, Iterator
 
 import pytest
 from _helpers import ClientEngine
+from _postgres import is_postgres_test, isolated_schema
 
 from kith._bridge import Bridge, load, reset
 from kith._generated import configure as configure_all
@@ -79,22 +81,20 @@ def make_client(bridge: Bridge) -> Iterator[Callable[..., ClientEngine]]:
         raise first_error
 
 
-def pytest_configure(config: pytest.Config) -> None:
-    """Refuse parallel distribution that would reopen the shared-table race.
+@pytest.fixture
+def pg_schema() -> Iterator[str]:
+    """Keep each live database test independent of worker and invocation order."""
+    with isolated_schema() as name:
+        yield name
 
-    The postgres integration modules share one live table with fixed keys
-    and a per-test ``TRUNCATE``, and their ``xdist_group`` marks take
-    effect only under ``--dist loadgroup``; any other parallel
-    distribution spreads the cohort across workers and interleaves the
-    writers.
-    """
-    if config.pluginmanager.hasplugin("xdist") and hasattr(config, "workerinput"):
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    """Require group scheduling only when parallel workers collect Postgres tests."""
+    config = session.config
+    if not hasattr(config, "workerinput") or int(os.environ["PYTEST_XDIST_WORKER_COUNT"]) < 2:
         return
-    numprocesses = config.getoption("numprocesses", None)
-    dist = config.getoption("dist", None)
-    if numprocesses not in (None, 0, 1) and dist != "loadgroup":
-        raise pytest.UsageError(
-            "parallel pytest distribution requires --dist loadgroup: the "
-            "postgres integration modules serialize through xdist_group "
-            "marks under it and race a shared table without it"
-        )
+    # xdist resets dist to "no" on workers and preserves the grouping flag separately.
+    if config.getoption("loadgroup", False):
+        return
+    if any(is_postgres_test(item) for item in session.items):
+        raise pytest.UsageError("parallel Postgres tests require --dist loadgroup")

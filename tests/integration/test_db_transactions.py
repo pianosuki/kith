@@ -20,11 +20,12 @@ import asyncio
 import contextlib
 import gc
 import os
-import socket
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
+import _postgres
 import pytest
 from _helpers import needs_build
 
@@ -65,42 +66,11 @@ def _pg_env() -> dict[str, Any]:
     }
 
 
-def _postgres_available(env: dict[str, Any]) -> bool:
-    try:
-        with socket.create_connection((env["host"], env["port"]), timeout=2.0):
-            return True
-    except OSError:
-        return False
-
-
-_LOGIN_PROBE_OK: bool | None = None
-
-
-def _login_probe(env: dict[str, Any]) -> bool:
-    """True when the configured role and database accept a real login.
-
-    Cached per test session: one throwaway database boot answers for
-    every test in the module, and an answering socket with rejected
-    credentials still skips (the shipped postgres tests' discipline).
-    """
-    global _LOGIN_PROBE_OK
-    if _LOGIN_PROBE_OK is None:
-        try:
-            db = kith.Database(**env)
-            asyncio.run(db.query("SELECT 1"))
-            db.close()
-            _LOGIN_PROBE_OK = True
-        except KithError:
-            _LOGIN_PROBE_OK = False
-    return _LOGIN_PROBE_OK
-
-
 def _make_database() -> kith.Database:
     return kith.Database(**_pg_env())
 
 
-async def _reset_table(db: kith.Database) -> None:
-    await db.query(f"DROP TABLE IF EXISTS {_TABLE}")
+async def _create_table(db: kith.Database) -> None:
     await db.query(f"CREATE TABLE {_TABLE} (k int PRIMARY KEY, v int)")
 
 
@@ -113,13 +83,58 @@ def _run(coro: Any) -> Any:
 
 
 @pytest.fixture()
-def pg_env() -> dict[str, Any]:
-    env = _pg_env()
-    if os.environ.get("KITH_SKIP_POSTGRES") == "1" or not _postgres_available(env):
-        pytest.skip("Postgres not reachable; set KITH_PG_* to enable")
-    if not _login_probe(env):
-        pytest.skip("Postgres rejected the configured role or database")
-    return env
+def pg_env(pg_schema: str) -> dict[str, Any]:
+    return _pg_env()
+
+
+def test_interrupted_schema_preserves_sibling_data(pg_schema: str) -> None:
+    """Two pools can use the same key while an interrupted inner scope tears down."""
+
+    async def _body() -> None:
+        options = os.environ["PGOPTIONS"]
+        with contextlib.closing(_make_database()) as outer:
+            await outer.query(f"CREATE TABLE {pg_schema}.game_state (key text PRIMARY KEY)")
+            await outer.query("INSERT INTO game_state VALUES ('sentinel')")
+            with (
+                pytest.raises(KeyboardInterrupt),
+                _postgres.isolated_schema(game_state=True) as name,
+                contextlib.closing(_make_database()) as inner,
+            ):
+                assert (await inner.query("SELECT current_schema()")).rows == ((name,),)
+                await inner.query("INSERT INTO game_state VALUES ('sentinel', 'private')")
+                raise KeyboardInterrupt
+            assert os.environ["PGOPTIONS"] == options
+            assert (await outer.query("SELECT to_regnamespace($1)", [name])).rows == ((None,),)
+            assert (await outer.query("SELECT * FROM game_state")).rows == (("sentinel",),)
+
+    _run(_body())
+
+
+def test_schema_rejects_search_path_fallback(
+    pg_schema: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A service override that exposes another schema fails before the test body."""
+    identifier = uuid4()
+    name = f"kith_test_{identifier.hex}"
+    service = tmp_path / "pg_service.conf"
+    service.write_text(f"[override]\noptions=-csearch_path={name},{pg_schema}\n", encoding="utf-8")
+    options = os.environ["PGOPTIONS"]
+    with monkeypatch.context() as patch:
+        patch.setattr(_postgres, "uuid4", lambda: identifier)
+        patch.setenv("PGSERVICEFILE", str(service))
+        patch.setenv("PGSERVICE", "override")
+        with (
+            pytest.raises(RuntimeError, match="search_path must contain only"),
+            _postgres.isolated_schema(),
+        ):
+            pytest.fail("Postgres accepted an additional schema")
+        assert os.environ["PGOPTIONS"] == options
+
+    async def _body() -> None:
+        with contextlib.closing(_make_database()) as db:
+            assert (await db.query("SELECT to_regnamespace($1)", [name])).rows == ((None,),)
+
+    _run(_body())
 
 
 def test_create_owns_param_string_copies(pg_env: dict[str, Any]) -> None:
@@ -151,10 +166,11 @@ def test_create_owns_param_string_copies(pg_env: dict[str, Any]) -> None:
     _run(_body())
 
 
-def test_query_rows_and_nulls(pg_env: dict[str, Any]) -> None:
+def test_query_rows_and_nulls(pg_env: dict[str, Any], pg_schema: str) -> None:
     async def _body() -> None:
         db = _make_database()
         try:
+            assert (await db.query("SELECT current_schema()")).rows == ((pg_schema,),)
             reply = await db.query("SELECT 41 + 1 AS v")
             assert reply.n_rows == 1
             assert reply.rows == (("42",),)
@@ -218,7 +234,7 @@ def test_transaction_commit_and_visibility(pg_env: dict[str, Any]) -> None:
     async def _body() -> None:
         db = _make_database()
         try:
-            await _reset_table(db)
+            await _create_table(db)
             async with db.transaction() as txn:
                 await txn.query("INSERT INTO " + _TABLE + " (k, v) VALUES (1, 10)")
                 await txn.query("INSERT INTO " + _TABLE + " (k, v) VALUES (2, 20)")
@@ -239,7 +255,7 @@ def test_transaction_rollback_on_exception(pg_env: dict[str, Any]) -> None:
     async def _body() -> None:
         db = _make_database()
         try:
-            await _reset_table(db)
+            await _create_table(db)
             with pytest.raises(RuntimeError, match="aborted"):
                 async with db.transaction() as txn:
                     await txn.query("INSERT INTO " + _TABLE + " (k, v) VALUES (1, 10)")
@@ -261,7 +277,7 @@ def test_concurrent_transactions_and_queries(pg_env: dict[str, Any]) -> None:
     async def _body() -> None:
         db = _make_database()
         try:
-            await _reset_table(db)
+            await _create_table(db)
 
             async def _txn_insert(k: int, v: int) -> None:
                 async with db.transaction() as txn:
@@ -470,8 +486,8 @@ def test_transaction_cancellation_retains_native_ownership(
 
                 # One slot proves release; distinct transaction ids prove that
                 # release did not return an open SQL bracket to that slot.
-                first = await db.query("SELECT txid_current()")
-                second = await db.query("SELECT txid_current()")
+                first = await db.query("SELECT pg_current_xact_id()")
+                second = await db.query("SELECT pg_current_xact_id()")
                 assert first.n_rows == second.n_rows == 1
                 assert first.value(0, 0) != second.value(0, 0)
         finally:

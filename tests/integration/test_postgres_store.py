@@ -37,13 +37,11 @@ import asyncio
 import contextlib
 import ctypes
 import os
-import sys
 import threading
 import time
 import warnings
 from collections.abc import Iterator
 from dataclasses import dataclass
-from pathlib import Path
 
 import pytest
 from _helpers import needs_build
@@ -63,12 +61,8 @@ from kith._generated import version as gen_version
 from kith.exceptions import check_error, code_for
 
 
-# The store tests share one game_state table with fixed keys and truncate
-# it per test, so the whole postgres cohort must run inside one xdist
-# worker (--dist loadgroup; the integration conftest enforces that).
 pytestmark = pytest.mark.xdist_group("postgres")
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 _PG_HOST_ENV = "KITH_PG_HOST"
 _PG_PORT_ENV = "KITH_PG_PORT"
@@ -93,9 +87,7 @@ _TEARDOWN_JOIN_S = 5.0
 # same kith_db_exec path: the test exercises the framework's own query
 # transport for schema setup too, with no external psql dependency.
 _SETUP_NAME = "test_setup_schema"
-_TRUNCATE_NAME = "test_truncate_state"
-_SETUP_SQL = "CREATE TABLE IF NOT EXISTS game_state (key text PRIMARY KEY, value text NOT NULL)"
-_TRUNCATE_SQL = "TRUNCATE game_state"
+_SETUP_SQL = "CREATE TABLE game_state (key text PRIMARY KEY, value text NOT NULL)"
 
 
 def _pg_config() -> dict[str, str | int]:
@@ -106,112 +98,6 @@ def _pg_config() -> dict[str, str | int]:
         "user": os.environ.get(_PG_USER_ENV, _DEFAULT_USER),
         "password": os.environ.get(_PG_PASSWORD_ENV, _DEFAULT_PASSWORD),
     }
-
-
-# libpq is already a link-time dependency of libkith_db.so; loading it a
-# second time by soname returns a handle to the same mapping. The
-# platform branch mirrors the bridge's shared-object suffix handling.
-_PG_SONAMES = (
-    ("libpq.dylib", "libpq.5.dylib") if sys.platform == "darwin" else ("libpq.so.5", "libpq.so")
-)
-
-
-def _libpq_login_error() -> str | None:
-    """Log in through libpq with the configured credentials.
-
-    Returns the server's error text when the login fails (unknown role,
-    unknown database, bad password) or ``None`` when the connection is
-    usable. The blocking connect is bounded by libpq's own
-    ``connect_timeout``.
-    """
-    lib = None
-    for soname in _PG_SONAMES:
-        try:
-            lib = ctypes.CDLL(soname)
-            break
-        except OSError:
-            continue
-    if lib is None:
-        return (
-            "libpq not found; cannot verify the configured Postgres "
-            f"(tried {', '.join(_PG_SONAMES)})"
-        )
-
-    lib.PQconnectdbParams.argtypes = [
-        ctypes.POINTER(ctypes.c_char_p),
-        ctypes.POINTER(ctypes.c_char_p),
-        ctypes.c_int,
-    ]
-    lib.PQconnectdbParams.restype = ctypes.c_void_p
-    lib.PQstatus.argtypes = [ctypes.c_void_p]
-    lib.PQstatus.restype = ctypes.c_int
-    lib.PQerrorMessage.argtypes = [ctypes.c_void_p]
-    lib.PQerrorMessage.restype = ctypes.c_char_p
-    lib.PQfinish.argtypes = [ctypes.c_void_p]
-    lib.PQfinish.restype = None
-
-    cfg = _pg_config()
-    keywords = ["host", "port", "dbname", "user", "connect_timeout"]
-    values: list[str] = [
-        str(cfg["host"]),
-        str(cfg["port"]),
-        str(cfg["db"]),
-        str(cfg["user"]),
-        "2",
-    ]
-    if cfg["password"]:
-        keywords.insert(4, "password")
-        values.insert(4, str(cfg["password"]))
-
-    kw_arr = (ctypes.c_char_p * (len(keywords) + 1))(
-        *[kw.encode("utf-8") for kw in keywords],
-        None,
-    )
-    val_arr = (ctypes.c_char_p * (len(values) + 1))(
-        *[val.encode("utf-8") for val in values],
-        None,
-    )
-    conn: int | None = lib.PQconnectdbParams(kw_arr, val_arr, 0)
-    if conn is None:
-        return "libpq returned no connection object for the configured server"
-    try:
-        if int(lib.PQstatus(conn)) == 0:  # CONNECTION_OK
-            return None
-        message = lib.PQerrorMessage(conn) or b""
-        return (
-            "postgres rejected the configured role/database: "
-            + bytes(message).decode("utf-8", errors="replace").strip()
-        )
-    finally:
-        lib.PQfinish(conn)
-
-
-def _pg_skip_reason() -> str | None:
-    """Return why the live tests cannot run, or ``None`` to run them.
-
-    In CI the probe never runs: the workflow provisions the service
-    container and a broken one must fail the build loudly instead of
-    skipping. Locally the check is a real login so that a reachable but
-    misconfigured server produces an actionable skip reason at
-    collection time rather than mid-fixture connection errors.
-    """
-    if os.environ.get("CI"):
-        return None
-    try:
-        return _libpq_login_error()
-    except (OSError, AttributeError) as exc:
-        # A missing client library, or one lacking the symbols the probe
-        # binds, is an environment gap; anything else propagates.
-        return f"postgres client library unusable ({type(exc).__name__}: {exc})"
-
-
-_PG_SKIP_REASON: str | None = _pg_skip_reason()
-
-
-needs_pg = pytest.mark.skipif(
-    _PG_SKIP_REASON is not None,
-    reason=_PG_SKIP_REASON or "no usable Postgres",
-)
 
 
 @dataclass
@@ -329,16 +215,12 @@ class _KeepAlive:
 
 
 def _register_ddl_queries(db_handle: object, db_lib: ctypes.CDLL) -> None:
-    for name, sql in ((_SETUP_NAME, _SETUP_SQL), (_TRUNCATE_NAME, _TRUNCATE_SQL)):
-        rc = int(
-            db_lib.kith_db_register_query(
-                db_handle,
-                name.encode("utf-8"),
-                sql.encode("utf-8"),
-                ctypes.c_uint32(0),
-            )
+    rc = int(
+        db_lib.kith_db_register_query(
+            db_handle, _SETUP_NAME.encode(), _SETUP_SQL.encode(), ctypes.c_uint32(0)
         )
-        check_error(rc, f"kith_db_register_query: name={name!r}")
+    )
+    check_error(rc, f"kith_db_register_query: {_SETUP_NAME}")
 
 
 @contextlib.contextmanager
@@ -451,7 +333,6 @@ def _pg_stack_resources(
 
             ddl = _OneShotExec(db_lib, db_handle)
             ddl.run_awaiting_connect(_SETUP_NAME)
-            ddl.run(_TRUNCATE_NAME)
 
         yield _PgStack(db_lib=db_lib, db_handle=db_handle)
     finally:
@@ -474,7 +355,7 @@ def _pg_stack_resources(
 
 
 @pytest.fixture
-def pg_stack(bridge: Bridge) -> Iterator[_PgStack]:
+def pg_stack(bridge: Bridge, pg_schema: str) -> Iterator[_PgStack]:
     """Live Postgres stack wired to the environment's server."""
     with _pg_stack_resources(bridge) as stack:
         yield stack
@@ -555,7 +436,6 @@ class TestPgStackTeardownContract:
 
 
 @needs_build
-@needs_pg
 class TestPostgresStoreLive:
     def test_get_miss_returns_none(self, pg_stack: _PgStack) -> None:
         async def run() -> bytes | None:

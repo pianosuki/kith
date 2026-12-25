@@ -1,3 +1,5 @@
+/* Session ownership, transaction visibility and reconnect behavior for kith_db. */
+
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,7 +50,7 @@ struct op_result
 {
     int status;
     bool received;
-    const char *err_str;
+    bool report_error;
     uint32_t n_rows;
     uint32_t n_cols;
     char value[64];
@@ -63,8 +65,12 @@ static void op_callback(kith_db_reply_t *reply)
     {
         atomic_store(&g_postgres_established, true);
     }
+    else if (r->report_error)
+    {
+        const char *error = kith_db_reply_err_str(reply);
+        (void)fprintf(stderr, "db session: %s\n", error != nullptr ? error : "query failed");
+    }
     r->received = true;
-    r->err_str = kith_db_reply_err_str(reply);
     r->n_rows = kith_db_reply_n_rows(reply);
     r->n_cols = kith_db_reply_n_cols(reply);
     const char *val = kith_db_reply_value(reply, 0, 0, &r->value_len);
@@ -214,11 +220,6 @@ static int finish_failed_open(kith_db_t *db,
     kith_db_destroy(db);
     kith_reactor_destroy(reactor);
     return failures + 1;
-}
-
-static bool result_unreachable(const struct op_result *r)
-{
-    return r->received && r->status == -(int)KITH_ECONNRESET;
 }
 
 static void fill_pg_params(kith_db_params_t *params, uint32_t min_c, uint32_t max_c)
@@ -396,6 +397,7 @@ static int test_session_open_dead_endpoint(void)
 
 static int exec_wait(kith_reactor_t *reactor, kith_db_t *db, const char *sql, struct op_result *res)
 {
+    res->report_error = true;
     if (kith_db_exec_sql(db, sql, nullptr, 0, counting_callback, res) != 0)
     {
         return -1;
@@ -409,6 +411,7 @@ static int exec_wait_session(kith_reactor_t *reactor,
                              const char *sql,
                              struct op_result *res)
 {
+    res->report_error = true;
     if (kith_db_session_exec(session, sql, nullptr, 0, counting_callback, res) != 0)
     {
         return -1;
@@ -417,19 +420,41 @@ static int exec_wait_session(kith_reactor_t *reactor,
     return (res->received && res->status == 0) ? 0 : -1;
 }
 
-static int reset_pin_table(kith_reactor_t *reactor, kith_db_t *db)
+struct pin_schema
 {
-    struct op_result res = {0};
-    if (exec_wait(reactor, db, "DROP TABLE IF EXISTS db_session_pin_test", &res) != 0)
+    char name[64];
+    char sql[160];
+};
+
+// Each synchronous wait consumes the statement before the next query reuses the buffer.
+static const char *pin_sql(struct pin_schema *schema, const char *before, const char *after)
+{
+    int len = snprintf(schema->sql, sizeof(schema->sql), "%s %s%s", before, schema->name, after);
+    return len > 0 && (size_t)len < sizeof(schema->sql) ? schema->sql : nullptr;
+}
+
+// Pool reads must see writes from distinct pinned connections. A database-wide
+// transaction ID gives each run its own schema even across hosts.
+static int create_pin_table(kith_reactor_t *reactor, kith_db_t *db, struct pin_schema *schema)
+{
+    struct op_result xid = {0};
+    if (exec_wait(reactor, db, "SELECT pg_catalog.pg_current_xact_id()", &xid) != 0 ||
+        xid.value_len == 0 || strspn(xid.value, "0123456789") != xid.value_len)
     {
         return -1;
     }
-    if (exec_wait(
-            reactor, db, "CREATE TABLE db_session_pin_test (k int PRIMARY KEY, v int)", &res) != 0)
+    int len = snprintf(schema->name, sizeof(schema->name), "kith_session_%s", xid.value);
+    if (len < 0 || (size_t)len >= sizeof(schema->name))
     {
         return -1;
     }
-    return 0;
+
+    struct op_result created = {0};
+    return exec_wait(
+        reactor,
+        db,
+        pin_sql(schema, "CREATE SCHEMA", " CREATE TABLE pin (k int PRIMARY KEY, v int)"),
+        &created);
 }
 
 // The full bracket, one statement at a time (the shape the async transaction
@@ -458,20 +483,27 @@ static int test_session_txn_commit_rollback(void)
         return finish_failed_open(db, reactor, &open_res, "TXN-COMMIT open", failures);
     }
     CHECK(open_res.status == 0);
-    CHECK(reset_pin_table(reactor, db) == 0);
+    struct pin_schema schema;
+    if (create_pin_table(reactor, db, &schema) != 0)
+    {
+        (void)fprintf(stderr, "db session: private schema setup failed\n");
+        kith_db_destroy(db);
+        kith_reactor_destroy(reactor);
+        return failures + 1;
+    }
 
     CHECK(exec_wait_session(reactor, open_res.session, "BEGIN", &begin) == 0);
     CHECK(exec_wait_session(reactor,
                             open_res.session,
-                            "INSERT INTO db_session_pin_test (k, v) VALUES (1, 10)",
+                            pin_sql(&schema, "INSERT INTO", ".pin (k, v) VALUES (1, 10)"),
                             &insert) == 0);
     CHECK(exec_wait_session(reactor, open_res.session, "COMMIT", &commit) == 0);
 
-    CHECK(exec_wait(reactor, db, "SELECT v FROM db_session_pin_test WHERE k = 1", &select) == 0);
+    CHECK(exec_wait(reactor, db, pin_sql(&schema, "SELECT v FROM", ".pin WHERE k = 1"), &select) ==
+          0);
     CHECK(select.n_rows == 1);
     CHECK(strcmp(select.value, "10") == 0);
 
-    // The rollback leg: an inserted row vanishes when the bracket rolls back.
     struct op_result begin2 = {0};
     struct op_result insert2 = {0};
     struct op_result rollback = {0};
@@ -485,11 +517,13 @@ static int test_session_txn_commit_rollback(void)
     CHECK(exec_wait_session(reactor, open2.session, "BEGIN", &begin2) == 0);
     CHECK(exec_wait_session(reactor,
                             open2.session,
-                            "INSERT INTO db_session_pin_test (k, v) VALUES (2, 20)",
+                            pin_sql(&schema, "INSERT INTO", ".pin (k, v) VALUES (2, 20)"),
                             &insert2) == 0);
     CHECK(exec_wait_session(reactor, open2.session, "ROLLBACK", &rollback) == 0);
-    CHECK(exec_wait(
-              reactor, db, "SELECT count(*) FROM db_session_pin_test WHERE k = 2", &select2) == 0);
+    CHECK(exec_wait(reactor,
+                    db,
+                    pin_sql(&schema, "SELECT count(*) FROM", ".pin WHERE k = 2"),
+                    &select2) == 0);
     CHECK(strcmp(select2.value, "0") == 0);
 
     CHECK(kith_db_session_close(open_res.session, close_callback, &close_res) == 0);
@@ -497,6 +531,11 @@ static int test_session_txn_commit_rollback(void)
     run_until_replies(reactor, 2, 3000);
     CHECK(close_res.status == 0);
     CHECK(close_res2.status == 0);
+
+    struct op_result drop_table = {0};
+    struct op_result drop_schema = {0};
+    CHECK(exec_wait(reactor, db, pin_sql(&schema, "DROP TABLE", ".pin"), &drop_table) == 0);
+    CHECK(exec_wait(reactor, db, pin_sql(&schema, "DROP SCHEMA", ""), &drop_schema) == 0);
 
     kith_db_destroy(db);
     kith_reactor_destroy(reactor);
@@ -632,17 +671,6 @@ static int test_session_conn_death(void)
 
     CHECK(setup_pool(&reactor, &db, 1u, 1u) == 0);
 
-    struct op_result pid = {0};
-    CHECK(kith_db_exec_sql(db, "SELECT pg_backend_pid()", nullptr, 0, counting_callback, &pid) ==
-          0);
-    run_until_replies(reactor, 1, 3000);
-    if (result_unreachable(&pid))
-    {
-        return skip_unreachable(db, reactor, "CONN-DEATH pid probe", failures);
-    }
-    CHECK(pid.status == 0);
-    CHECK(reset_pin_table(reactor, db) == 0);
-
     struct session_result open_res = {0};
     struct op_result begin = {0};
     struct op_result insert = {0};
@@ -652,16 +680,24 @@ static int test_session_conn_death(void)
 
     CHECK(kith_db_session_open(db, open_callback, &open_res) == 0);
     run_until_replies(reactor, 1, 3000);
+    if (open_res.session == nullptr)
+    {
+        return finish_failed_open(db, reactor, &open_res, "CONN-DEATH open", failures);
+    }
     CHECK(open_res.status == 0);
 
     CHECK(exec_wait_session(reactor, open_res.session, "BEGIN", &begin) == 0);
+    struct op_result created = {0};
     CHECK(exec_wait_session(reactor,
                             open_res.session,
-                            "INSERT INTO db_session_pin_test (k, v) VALUES (3, 30)",
+                            "CREATE TEMP TABLE db_session_pin_test (k int PRIMARY KEY, v int)",
+                            &created) == 0);
+    CHECK(exec_wait_session(reactor,
+                            open_res.session,
+                            "INSERT INTO pg_temp.db_session_pin_test (k, v) VALUES (3, 30)",
                             &insert) == 0);
 
-    char kill_sql[64];
-    (void)snprintf(kill_sql, sizeof(kill_sql), "SELECT pg_terminate_backend(%s)", pid.value);
+    const char *kill_sql = "SELECT pg_catalog.pg_terminate_backend(pg_catalog.pg_backend_pid())";
     struct op_result kill = {0};
     CHECK(kith_db_session_exec(open_res.session, kill_sql, nullptr, 0, counting_callback, &kill) ==
           0);
