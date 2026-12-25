@@ -1,0 +1,26 @@
+# Clang probes eight bytes before each indirect target. A ctypes trampoline
+# can start at a page boundary with no readable preceding page. Only callers
+# that dispatch those callbacks in the shared libraries belong here.
+[function]
+fun:bootstrap_enter_step
+fun:client_bootstrap_feed
+fun:kith_client_feed_frame
+fun:aoi_visit_object
+fun:timer_wheel_fire_slot
+fun:worker_main
+fun:bridge_ready_dispatch
+fun:control_route_worker_task
+fun:gateway_dispatch_worker_task
+fun:kith_gateway_dispatch
+fun:gateway_destroyed_worker_task
+fun:server_tick_cb
+fun:server_tick_worker_task
+fun:cmd_fail
+fun:conn_fire_error
+fun:conn_finish_result
+fun:session_open_deliver
+fun:session_open_fail
+fun:session_open_ready
+fun:session_pin_connecting
+fun:db_session_open_task
+fun:db_session_close_task

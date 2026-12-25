@@ -39,6 +39,13 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     if(KITH_ENABLE_UBSAN)
         add_compile_options(-fsanitize=undefined -fno-sanitize-recover=undefined
             -fno-omit-frame-pointer -g)
+        if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+            # Standalone C targets retain full indirect-call checking.
+            set(_kith_callbacks "${CMAKE_CURRENT_LIST_DIR}/ubsan-callbacks.txt")
+            add_compile_options(
+                "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,SHARED_LIBRARY>:-fsanitize-ignorelist=${_kith_callbacks}>"
+            )
+        endif()
         add_link_options(-fsanitize=undefined)
     endif()
 

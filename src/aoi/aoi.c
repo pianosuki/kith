@@ -383,6 +383,13 @@ static void aoi_region_box(const kith_aoi_t *a, const kith_aoi_box_t *b, int32_t
 
 typedef bool (*aoi_pred_fn)(const kith_aoi_object_t *obj, const void *query);
 
+// The visitor can be a foreign trampoline. The region predicate is native.
+static inline bool
+aoi_visit_object(kith_aoi_visit_fn visit, const kith_aoi_object_t *obj, void *user)
+{
+    return visit(obj, user);
+}
+
 static int aoi_visit_region(const kith_aoi_t *a,
                             const int32_t *lo,
                             const int32_t *hi,
@@ -409,7 +416,7 @@ static int aoi_visit_region(const kith_aoi_t *a,
                     {
                         continue;
                     }
-                    if (!visit(o, user))
+                    if (!aoi_visit_object(visit, o, user))
                     {
                         return 0;
                     }

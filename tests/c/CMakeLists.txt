@@ -563,6 +563,11 @@ add_executable(test_sim_storage test_sim_storage.c)
 target_link_libraries(test_sim_storage PRIVATE kith_sim)
 add_test(NAME test_sim_storage COMMAND test_sim_storage)
 
+add_executable(test_sanitizer_external_callback test_sanitizer_external_callback.c)
+target_link_libraries(test_sanitizer_external_callback PRIVATE kith_client kith_proto)
+target_compile_definitions(test_sanitizer_external_callback PRIVATE _GNU_SOURCE)
+add_test(NAME test_sanitizer_external_callback COMMAND test_sanitizer_external_callback)
+
 # One uniform ceiling for every test in the directory: a wedged test costs
 # the gate minutes rather than ctest's default 1500 s, and the threaded
 # server/gateway tests keep headroom on a loaded host where their wall
