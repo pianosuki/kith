@@ -772,21 +772,21 @@ static int test_publish_relocation_never_absent(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_arg_validation();
-    rc |= test_publish_basic();
-    rc |= test_publish_update_seq_carried();
-    rc |= test_publish_supersession_in_place();
-    rc |= test_publish_moves_cell();
-    rc |= test_remove_actor();
-    rc |= test_remove_zone();
-    rc |= test_snapshot_cell_ordering();
-    rc |= test_snapshot_truncation_reports_needed_size();
-    rc |= test_snapshot_zone_cells();
-    rc |= test_cell_product();
-    rc |= test_grow_rehash();
-    rc |= test_remove_republish_no_leak();
-    rc |= test_member_index_swap_remove_cross_cell();
-    rc |= test_publish_relocation_never_absent();
+    rc += test_arg_validation() != 0;
+    rc += test_publish_basic() != 0;
+    rc += test_publish_update_seq_carried() != 0;
+    rc += test_publish_supersession_in_place() != 0;
+    rc += test_publish_moves_cell() != 0;
+    rc += test_remove_actor() != 0;
+    rc += test_remove_zone() != 0;
+    rc += test_snapshot_cell_ordering() != 0;
+    rc += test_snapshot_truncation_reports_needed_size() != 0;
+    rc += test_snapshot_zone_cells() != 0;
+    rc += test_cell_product() != 0;
+    rc += test_grow_rehash() != 0;
+    rc += test_remove_republish_no_leak() != 0;
+    rc += test_member_index_swap_remove_cross_cell() != 0;
+    rc += test_publish_relocation_never_absent() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "sim artifact tests FAILED\n");

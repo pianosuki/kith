@@ -323,7 +323,10 @@ static void retirement_ready(int fd, unsigned int events, void *ctx)
     struct retirement_probe *probe = ctx;
     char byte;
     probe->ready++;
-    probe->read_failed |= !(events & KITH_REACTOR_IN) || read(fd, &byte, 1) != 1;
+    if (!(events & KITH_REACTOR_IN) || read(fd, &byte, 1) != 1)
+    {
+        probe->read_failed = true;
+    }
     kith_reactor_stop(probe->reactor);
 }
 
@@ -386,7 +389,7 @@ static int check_pending_cancel(struct uring_backend *backend, int fd, uint32_t 
     struct io_uring_sq *sq = &backend->ring.sq;
     struct io_uring_sqe *sqe = &sq->sqes[(sq->sqe_tail - 1u) & sq->ring_mask];
     CHECK(sqe->opcode == IORING_OP_ASYNC_CANCEL);
-    CHECK(sqe->addr == (((uint64_t)gen << 32) | (uint32_t)fd));
+    CHECK(sqe->addr == (((uint64_t)gen << 32u) | (uint32_t)fd));
     CHECK(sqe->cancel_flags == 0u);
     return failures;
 }
@@ -543,15 +546,15 @@ static int test_identity_exhaustion(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_del_readd_same_fd();
-    rc |= test_rotation_churn();
-    rc |= test_sweep_reclaim();
+    rc += test_del_readd_same_fd() != 0;
+    rc += test_rotation_churn() != 0;
+    rc += test_sweep_reclaim() != 0;
 #ifdef __linux__
-    rc |= test_retirement_error(false);
-    rc |= test_retirement_error(true);
-    rc |= test_pending_identities(false);
-    rc |= test_pending_identities(true);
-    rc |= test_identity_exhaustion();
+    rc += test_retirement_error(false) != 0;
+    rc += test_retirement_error(true) != 0;
+    rc += test_pending_identities(false) != 0;
+    rc += test_pending_identities(true) != 0;
+    rc += test_identity_exhaustion() != 0;
 #endif
 
     if (rc != 0)

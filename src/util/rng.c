@@ -12,9 +12,9 @@
  * distinct states, so order-independence holds by construction. */
 static uint64_t mix64(uint64_t z)
 {
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-    return z ^ (z >> 31);
+    z = (z ^ (z >> 30u)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27u)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31u);
 }
 
 static uint64_t rotl45(uint64_t x)
@@ -192,7 +192,7 @@ KITH_API void kith_rng_destroy(kith_rng_t *rng)
     }
     /* A 53-bit integer times an exact power of two: representable without
      * rounding, so the result is bit-identical on every IEEE-754 target. */
-    return (double)(rng_draw(rng) >> 11) * 0x1.0p-53;
+    return (double)(rng_draw(rng) >> 11u) * 0x1.0p-53;
 }
 
 [[nodiscard]] KITH_API uint64_t kith_rng_derivation_seed(const kith_rng_t *rng)

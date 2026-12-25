@@ -249,7 +249,7 @@ static void fabric_shard_fini(struct fabric_shard *sh)
 // with the required count rather than dropping rows silently.
 enum
 {
-    FABRIC_SNAPSHOT_COPY_ATTEMPTS = 3
+    FABRIC_SNAPSHOT_COPY_ATTEMPTS = 3,
 };
 
 static void fabric_sim_key(const kith_fabric_cell_key_t *key, kith_sim_artifact_key_t *sk)

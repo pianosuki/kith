@@ -181,10 +181,10 @@ static int test_cleared_observer_not_invoked(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_null_and_clear_semantics();
-    rc |= test_observer_invoked_each_tick();
-    rc |= test_observer_nonzero_return_drains();
-    rc |= test_cleared_observer_not_invoked();
+    rc += test_null_and_clear_semantics() != 0;
+    rc += test_observer_invoked_each_tick() != 0;
+    rc += test_observer_nonzero_return_drains() != 0;
+    rc += test_cleared_observer_not_invoked() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server poll observer tests FAILED\n");

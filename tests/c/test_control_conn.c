@@ -121,7 +121,7 @@ static int fixture_open(struct conn_fixture *fx, uint32_t read_cap, uint32_t wri
         return -1;
     }
     int flags = fcntl(fx->sv[0], F_GETFL, 0);
-    if (flags < 0 || fcntl(fx->sv[0], F_SETFL, flags | O_NONBLOCK) < 0)
+    if (flags < 0 || fcntl(fx->sv[0], F_SETFL, (int)((unsigned int)flags | O_NONBLOCK)) < 0)
     {
         (void)close(fx->sv[0]);
         (void)close(fx->sv[1]);
@@ -1336,24 +1336,24 @@ int main(void)
         return 1;
     }
 
-    rc |= test_alloc_table_full();
-    rc |= test_alloc_routes_through_handle_allocator();
-    rc |= test_alloc_enomem_unwinds();
-    rc |= test_double_close_noop();
-    rc |= test_close_mid_dispatch_defers();
-    rc |= test_event_fault_closes_immediately();
-    rc |= test_event_fault_during_dispatch();
-    rc |= test_read_eof_closes();
-    rc |= test_read_overflow_guard_closes();
-    rc |= test_write_partial_eagain();
-    rc |= test_response_writers_respect_cap();
-    rc |= test_write_eintr_kept_open();
-    rc |= test_write_epipe_closes();
-    rc |= test_sse_flush_delivery();
-    rc |= test_sse_flush_skips_oversized_line();
-    rc |= test_sse_flush_stall_parks_without_clobber();
-    rc |= test_accept_table_full();
-    rc |= test_route_worker_task_exit_gate();
+    rc += test_alloc_table_full() != 0;
+    rc += test_alloc_routes_through_handle_allocator() != 0;
+    rc += test_alloc_enomem_unwinds() != 0;
+    rc += test_double_close_noop() != 0;
+    rc += test_close_mid_dispatch_defers() != 0;
+    rc += test_event_fault_closes_immediately() != 0;
+    rc += test_event_fault_during_dispatch() != 0;
+    rc += test_read_eof_closes() != 0;
+    rc += test_read_overflow_guard_closes() != 0;
+    rc += test_write_partial_eagain() != 0;
+    rc += test_response_writers_respect_cap() != 0;
+    rc += test_write_eintr_kept_open() != 0;
+    rc += test_write_epipe_closes() != 0;
+    rc += test_sse_flush_delivery() != 0;
+    rc += test_sse_flush_skips_oversized_line() != 0;
+    rc += test_sse_flush_stall_parks_without_clobber() != 0;
+    rc += test_accept_table_full() != 0;
+    rc += test_route_worker_task_exit_gate() != 0;
 
     kith_reactor_destroy(g_reactor);
     g_reactor = nullptr;

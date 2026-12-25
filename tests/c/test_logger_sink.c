@@ -320,12 +320,12 @@ static int test_json_escape(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_human_line();
-    rc |= test_level_filter_drops();
-    rc |= test_set_level_dynamic_effect();
-    rc |= test_jsonl_envelope();
-    rc |= test_reserved_key_collision();
-    rc |= test_json_escape();
+    rc += test_human_line() != 0;
+    rc += test_level_filter_drops() != 0;
+    rc += test_set_level_dynamic_effect() != 0;
+    rc += test_jsonl_envelope() != 0;
+    rc += test_reserved_key_collision() != 0;
+    rc += test_json_escape() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "logger sink tests FAILED\n");

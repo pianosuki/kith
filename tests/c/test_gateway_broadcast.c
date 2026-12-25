@@ -824,14 +824,14 @@ int main(void)
 {
     (void)signal(SIGPIPE, SIG_IGN);
     int rc = 0;
-    rc |= test_broadcast_submit_validation();
-    rc |= test_broadcast_refused_when_full();
-    rc |= test_broadcast_fans_out_to_window();
-    rc |= test_broadcast_fifo_order();
-    rc |= test_broadcast_precedes_composed();
-    rc |= test_broadcast_recipient_drop_counted();
-    rc |= test_broadcast_teardown_releases_payloads();
-    rc |= test_broadcast_submit_drain_race();
+    rc += test_broadcast_submit_validation() != 0;
+    rc += test_broadcast_refused_when_full() != 0;
+    rc += test_broadcast_fans_out_to_window() != 0;
+    rc += test_broadcast_fifo_order() != 0;
+    rc += test_broadcast_precedes_composed() != 0;
+    rc += test_broadcast_recipient_drop_counted() != 0;
+    rc += test_broadcast_teardown_releases_payloads() != 0;
+    rc += test_broadcast_submit_drain_race() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway broadcast tests FAILED\n");

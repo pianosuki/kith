@@ -413,10 +413,10 @@ static int test_accessor_null_rejection(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_accessor_null_rejection();
-    rc |= test_budget_defers_and_converges();
-    rc |= test_disabled_budget_never_defers();
-    rc |= test_never_composed_session_composes();
+    rc += test_accessor_null_rejection() != 0;
+    rc += test_budget_defers_and_converges() != 0;
+    rc += test_disabled_budget_never_defers() != 0;
+    rc += test_never_composed_session_composes() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway compose budget tests FAILED\n");

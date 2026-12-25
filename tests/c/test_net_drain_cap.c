@@ -39,8 +39,10 @@ static int check_cond(bool ok, int line)
 /* Millisecond sleep, for the accept poll loop. */
 static void sleep_ms(unsigned int ms)
 {
-    struct timeval tv = {.tv_sec = (time_t)(ms / 1000u),
-                         .tv_usec = (suseconds_t)((ms % 1000u) * 1000u)};
+    struct timeval tv = {
+        .tv_sec = (time_t)(ms / 1000u),
+        .tv_usec = (suseconds_t)((ms % 1000u) * 1000u),
+    };
     (void)select(0, nullptr, nullptr, nullptr, &tv);
 }
 
@@ -340,12 +342,12 @@ static int test_accessor_contract(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_default_cap_leaves_single_batch_untouched();
-    rc |= test_cap_truncation_counts_and_paces();
-    rc |= test_eagain_stop_is_not_counted();
-    rc |= test_cap_stop_with_empty_queue_not_counted();
-    rc |= test_disabled_cap_drains_unbounded();
-    rc |= test_accessor_contract();
+    rc += test_default_cap_leaves_single_batch_untouched() != 0;
+    rc += test_cap_truncation_counts_and_paces() != 0;
+    rc += test_eagain_stop_is_not_counted() != 0;
+    rc += test_cap_stop_with_empty_queue_not_counted() != 0;
+    rc += test_disabled_cap_drains_unbounded() != 0;
+    rc += test_accessor_contract() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "net drain cap tests FAILED\n");

@@ -153,7 +153,7 @@ static kith_rng_params_t valid_rng_params(uint64_t seed)
     return (kith_rng_params_t)
     {
         .size = sizeof(kith_rng_params_t), .abi_version = KITH_ABI_VERSION
-        , .seed = seed
+        , .seed = seed,
     };
 }
 
@@ -162,7 +162,7 @@ static kith_tick_clock_params_t valid_clock_params(uint32_t tick_hz)
     return (kith_tick_clock_params_t)
     {
         .size = sizeof(kith_tick_clock_params_t), .abi_version = KITH_ABI_VERSION
-        , .initial_tick = 0, .tick_hz = tick_hz
+        , .initial_tick = 0, .tick_hz = tick_hz,
     };
 }
 
@@ -171,7 +171,7 @@ static kith_config_params_t valid_config_params(const char *file_path, const cha
     return (kith_config_params_t)
     {
         .size = sizeof(kith_config_params_t), .abi_version = KITH_ABI_VERSION
-        , .env_prefix = env_prefix, .file_path = file_path
+        , .env_prefix = env_prefix, .file_path = file_path,
     };
 }
 
@@ -180,7 +180,7 @@ static kith_logger_params_t valid_logger_params(const char *name)
     return (kith_logger_params_t)
     {
         .size = sizeof(kith_logger_params_t), .abi_version = KITH_ABI_VERSION
-        , .name = name
+        , .name = name,
     };
 }
 
@@ -245,7 +245,7 @@ static kith_sim_params_t valid_sim_params(void)
     return (kith_sim_params_t)
     {
         .size = sizeof(kith_sim_params_t), .abi_version = KITH_ABI_VERSION
-        , .artifact_bucket_count = 16u
+        , .artifact_bucket_count = 16u,
     };
 }
 
@@ -858,7 +858,7 @@ static int gateway_allocator_validation(void)
     if (gateway_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -867,7 +867,7 @@ static int gateway_allocator_validation(void)
     if (gateway_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -945,7 +945,7 @@ static int coord_allocator_validation(void)
     if (coord_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -954,7 +954,7 @@ static int coord_allocator_validation(void)
     if (coord_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -972,7 +972,7 @@ static int coord_allocator_validation(void)
     if (coord_bus_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -981,7 +981,7 @@ static int coord_allocator_validation(void)
     if (coord_bus_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1060,7 +1060,7 @@ static int control_allocator_validation(void)
     if (control_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1069,7 +1069,7 @@ static int control_allocator_validation(void)
     if (control_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1092,8 +1092,10 @@ static kith_proto_t *client_scaffold_proto(void)
 {
     if (g_client_scaffold == nullptr)
     {
-        kith_proto_params_t params = {.size = sizeof(kith_proto_params_t),
-                                      .abi_version = KITH_ABI_VERSION};
+        kith_proto_params_t params = {
+            .size = sizeof(kith_proto_params_t),
+            .abi_version = KITH_ABI_VERSION,
+        };
         if (kith_proto_create(&params, nullptr, &g_client_scaffold) != 0)
         {
             return nullptr;
@@ -1153,7 +1155,7 @@ static int client_allocator_validation(void)
     if (client_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1162,7 +1164,7 @@ static int client_allocator_validation(void)
     if (client_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1288,7 +1290,7 @@ static int server_allocator_validation(void)
     if (server_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1297,7 +1299,7 @@ static int server_allocator_validation(void)
     if (server_create_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1449,7 +1451,7 @@ static int rng_allocator_validation(void)
     if (rng_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1458,7 +1460,7 @@ static int rng_allocator_validation(void)
     if (rng_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1481,7 +1483,7 @@ static int config_allocator_validation(void)
     if (config_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1490,7 +1492,7 @@ static int config_allocator_validation(void)
     if (config_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1513,7 +1515,7 @@ static int logger_allocator_validation(void)
     if (logger_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1522,7 +1524,7 @@ static int logger_allocator_validation(void)
     if (logger_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1545,7 +1547,7 @@ static int metrics_allocator_validation(void)
     if (metrics_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1554,7 +1556,7 @@ static int metrics_allocator_validation(void)
     if (metrics_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1577,7 +1579,7 @@ static int proto_allocator_validation(void)
     if (proto_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1586,7 +1588,7 @@ static int proto_allocator_validation(void)
     if (proto_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1609,7 +1611,7 @@ static int net_allocator_validation(void)
     if (net_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1618,7 +1620,7 @@ static int net_allocator_validation(void)
     if (net_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1641,7 +1643,7 @@ static int reactor_allocator_validation(void)
     if (reactor_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1650,7 +1652,7 @@ static int reactor_allocator_validation(void)
     if (reactor_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1673,7 +1675,7 @@ static int worker_allocator_validation(void)
     if (worker_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1682,7 +1684,7 @@ static int worker_allocator_validation(void)
     if (worker_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1705,7 +1707,7 @@ static int state_allocator_validation(void)
     if (state_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1714,7 +1716,7 @@ static int state_allocator_validation(void)
     if (state_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1737,7 +1739,7 @@ static int db_allocator_validation(void)
     if (db_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1746,7 +1748,7 @@ static int db_allocator_validation(void)
     if (db_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1769,7 +1771,7 @@ static int aoi_allocator_validation(void)
     if (aoi_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1778,7 +1780,7 @@ static int aoi_allocator_validation(void)
     if (aoi_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1801,7 +1803,7 @@ static int sim_allocator_validation(void)
     if (sim_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1810,7 +1812,7 @@ static int sim_allocator_validation(void)
     if (sim_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -1833,7 +1835,7 @@ static int fabric_allocator_validation(void)
     if (fabric_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -1842,7 +1844,7 @@ static int fabric_allocator_validation(void)
     if (fabric_rejects_allocator(
             &(kith_allocator_t) {
                 .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
-                , .alloc = tally_alloc
+                , .alloc = tally_alloc,
             },
             KITH_EINVAL))
     {
@@ -2440,7 +2442,12 @@ static int fabric_routing_subscribe(kith_fabric_t *routed,
         return 1;
     }
     const kith_fabric_cell_key_t key = {
-        .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 1, .lod = 0u};
+        .zone = 0u,
+        .cell_x = 0,
+        .cell_y = 0,
+        .cell_z = 1,
+        .lod = 0u,
+    };
     return kith_fabric_subscription_add(*sub_a, &key) != 0;
 }
 
@@ -2449,7 +2456,12 @@ static int fabric_routing_subscribe(kith_fabric_t *routed,
 static int fabric_routing_snapshot_expect(kith_fabric_t *routed, int32_t cell_z, size_t want)
 {
     const kith_fabric_cell_key_t key = {
-        .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = cell_z, .lod = 0u};
+        .zone = 0u,
+        .cell_x = 0,
+        .cell_y = 0,
+        .cell_z = cell_z,
+        .lod = 0u,
+    };
     kith_fabric_artifact_t arts[4];
     size_t count = 0u;
     if (kith_fabric_snapshot_cell(routed, &key, KITH_FABRIC_LEVEL_FULL, arts, 4u, &count) != 0 ||
@@ -2471,7 +2483,12 @@ static int fabric_routing_settle(kith_fabric_t *routed, kith_fabric_subscription
         return 1;
     }
     const kith_fabric_cell_key_t key = {
-        .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 1, .lod = 0u};
+        .zone = 0u,
+        .cell_x = 0,
+        .cell_y = 0,
+        .cell_z = 1,
+        .lod = 0u,
+    };
     if (kith_fabric_remove_cell(routed, &key) != 0 || kith_fabric_product_count(routed) != 1u)
     {
         return 2;
@@ -2510,10 +2527,20 @@ static int test_fabric_allocator_routing(void)
     if (step == 0)
     {
         const kith_fabric_cell_key_t key = {
-            .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 1, .lod = 0u};
+            .zone = 0u,
+            .cell_x = 0,
+            .cell_y = 0,
+            .cell_z = 1,
+            .lod = 0u,
+        };
         step = kith_fabric_publish(routed, &key, 1u, nullptr) != 0;
         const kith_fabric_cell_key_t other = {
-            .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 0, .lod = 0u};
+            .zone = 0u,
+            .cell_x = 0,
+            .cell_y = 0,
+            .cell_z = 0,
+            .lod = 0u,
+        };
         if (step == 0)
         {
             step = kith_fabric_publish(routed, &other, 1u, nullptr) != 0;
@@ -2657,9 +2684,19 @@ static int test_gateway_allocator_routing(void)
     kith_net_conn_t *conn = nullptr;
     kith_gateway_session_t *session = nullptr;
     const kith_fabric_cell_key_t key0 = {
-        .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 0, .lod = 0u};
+        .zone = 0u,
+        .cell_x = 0,
+        .cell_y = 0,
+        .cell_z = 0,
+        .lod = 0u,
+    };
     const kith_fabric_cell_key_t key1 = {
-        .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 1, .lod = 0u};
+        .zone = 0u,
+        .cell_x = 0,
+        .cell_y = 0,
+        .cell_z = 1,
+        .lod = 0u,
+    };
     if (gateway_test_conn(fx.net, &conn) != 0 ||
         kith_gateway_session_create(
             gw, conn, KITH_GATEWAY_SESSION_SUBSCRIBER, 1u, nullptr, &session) != 0)
@@ -2725,7 +2762,12 @@ static int test_coord_allocator_routing(void)
      * attempts release as 25 frees. */
     int step = 0;
     const kith_fabric_cell_key_t key = {
-        .zone = 1u, .cell_x = 2, .cell_y = 3, .cell_z = 4, .lod = 0u};
+        .zone = 1u,
+        .cell_x = 2,
+        .cell_y = 3,
+        .cell_z = 4,
+        .lod = 0u,
+    };
     const uint8_t payload[8] = {1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};
     if (kith_coord_set_authority(coord, &key, 2u) != 0 ||
         kith_coord_report_density(coord, &key, 5u, 1000u) != 0)
@@ -4835,7 +4877,12 @@ static int test_gateway_window_grow_enomem(void)
      * the window sizing is the next attempt, and the retention's ring
      * allocation follows it. */
     const kith_fabric_cell_key_t key = {
-        .zone = 0u, .cell_x = 0, .cell_y = 0, .cell_z = 0, .lod = 0u};
+        .zone = 0u,
+        .cell_x = 0,
+        .cell_y = 0,
+        .cell_z = 0,
+        .lod = 0u,
+    };
     g_tally.fail_attempt = 26U;
     const int grow_rc = kith_gateway_session_window_add(session, &key);
     g_tally.fail_attempt = 0U;

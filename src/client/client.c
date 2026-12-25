@@ -16,13 +16,13 @@
 static uint64_t client_htonll(uint64_t host)
 {
     uint8_t bytes[8] = {
-        (uint8_t)(host >> 56),
-        (uint8_t)(host >> 48),
-        (uint8_t)(host >> 40),
-        (uint8_t)(host >> 32),
-        (uint8_t)(host >> 24),
-        (uint8_t)(host >> 16),
-        (uint8_t)(host >> 8),
+        (uint8_t)(host >> 56u),
+        (uint8_t)(host >> 48u),
+        (uint8_t)(host >> 40u),
+        (uint8_t)(host >> 32u),
+        (uint8_t)(host >> 24u),
+        (uint8_t)(host >> 16u),
+        (uint8_t)(host >> 8u),
         (uint8_t)host,
     };
     uint64_t net;
@@ -34,9 +34,9 @@ static uint64_t client_ntohll(uint64_t net)
 {
     uint8_t bytes[8];
     memcpy(bytes, &net, sizeof(bytes));
-    return ((uint64_t)bytes[0] << 56) | ((uint64_t)bytes[1] << 48) | ((uint64_t)bytes[2] << 40) |
-           ((uint64_t)bytes[3] << 32) | ((uint64_t)bytes[4] << 24) | ((uint64_t)bytes[5] << 16) |
-           ((uint64_t)bytes[6] << 8) | (uint64_t)bytes[7];
+    return ((uint64_t)bytes[0] << 56u) | ((uint64_t)bytes[1] << 48u) | ((uint64_t)bytes[2] << 40u) |
+           ((uint64_t)bytes[3] << 32u) | ((uint64_t)bytes[4] << 24u) | ((uint64_t)bytes[5] << 16u) |
+           ((uint64_t)bytes[6] << 8u) | (uint64_t)bytes[7];
 }
 
 /*---------------------------------------------------------------------------

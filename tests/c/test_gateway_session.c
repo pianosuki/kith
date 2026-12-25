@@ -866,7 +866,7 @@ static int test_session_window_scopes_view(void)
 enum
 {
     TABLE_BUCKETS = 16u,
-    TABLE_CHAIN = 8u
+    TABLE_CHAIN = 8u,
 };
 
 // Fabricate a connection pointer from an integer address. The session table
@@ -1156,7 +1156,7 @@ static kith_allocator_t fundamental_vtable(struct fundamental_allocator *state)
     {
         .size = sizeof(kith_allocator_t), .abi_version = KITH_ABI_VERSION
         , .user_data = state, .alloc = fundamental_alloc, .alloc_zero = fundamental_alloc_zero,
-            .realloc = fundamental_realloc, .free = fundamental_free
+            .realloc = fundamental_realloc, .free = fundamental_free,
     };
 }
 
@@ -1216,7 +1216,10 @@ static int test_gateway_allocator_alignment_and_rollback(void)
     state.fail_at = 0u;
     const uint32_t invalid_size = 0u;
     const kith_gateway_params_t params = {
-        .size = sizeof(params), .abi_version = KITH_ABI_VERSION, .delivery_config = &invalid_size};
+        .size = sizeof(params),
+        .abi_version = KITH_ABI_VERSION,
+        .delivery_config = &invalid_size,
+    };
     CHECK(kith_gateway_create(&params, fx.net, fx.fabric, fx.proto, &allocator, &gateway) ==
           kith_error_return(KITH_EINVAL));
     CHECK(gateway == nullptr);
@@ -1240,7 +1243,10 @@ static int test_session_allocator_alignment_and_rollback(void)
     struct fixture fx;
     CHECK(fixture_init(&fx) == 0);
     const kith_gateway_params_t params = {
-        .size = sizeof(params), .abi_version = KITH_ABI_VERSION, .delivery_strategy = "tiered"};
+        .size = sizeof(params),
+        .abi_version = KITH_ABI_VERSION,
+        .delivery_strategy = "tiered",
+    };
     kith_gateway_t *gateway = nullptr;
     CHECK(kith_gateway_create(&params, fx.net, fx.fabric, fx.proto, nullptr, &gateway) == 0);
     int client_fd = connect_to_listener(fx.net);
@@ -1367,11 +1373,13 @@ static int lifetime_grow_registry(struct lifetime_capture *capture, const char *
         return kith_error_return(KITH_EOVERFLOW);
     }
     const uintptr_t previous = (uintptr_t)gateway->deliveries.entries;
-    const kith_gateway_delivery_vtable_t vtable = {.size = sizeof(vtable),
-                                                   .abi_version = KITH_ABI_VERSION,
-                                                   .session_init = lifetime_session_init,
-                                                   .session_fini = lifetime_session_fini,
-                                                   .deliver = lifetime_deliver};
+    const kith_gateway_delivery_vtable_t vtable = {
+        .size = sizeof(vtable),
+        .abi_version = KITH_ABI_VERSION,
+        .session_init = lifetime_session_init,
+        .session_fini = lifetime_session_fini,
+        .deliver = lifetime_deliver,
+    };
     for (size_t i = 0u; i < registrations; ++i)
     {
         char name[32u];
@@ -1406,18 +1414,22 @@ static int test_session_strategy_callbacks_outlive_registry(void)
     struct lifetime_capture capture = {0};
     const struct lifetime_config config = {.size = sizeof(config), .capture = &capture};
     capture.original_config = &config;
-    const kith_gateway_params_t params = {.size = sizeof(params),
-                                          .abi_version = KITH_ABI_VERSION,
-                                          .delivery_strategy = "lifetime",
-                                          .delivery_config = &config};
+    const kith_gateway_params_t params = {
+        .size = sizeof(params),
+        .abi_version = KITH_ABI_VERSION,
+        .delivery_strategy = "lifetime",
+        .delivery_config = &config,
+    };
     kith_gateway_t *gateway = nullptr;
     CHECK(kith_gateway_create(&params, fx.net, fx.fabric, fx.proto, &allocator, &gateway) == 0);
     capture.gateway = gateway;
-    const kith_gateway_delivery_vtable_t selected = {.size = sizeof(selected),
-                                                     .abi_version = KITH_ABI_VERSION,
-                                                     .session_init = lifetime_session_init,
-                                                     .session_fini = lifetime_session_fini,
-                                                     .deliver = lifetime_deliver};
+    const kith_gateway_delivery_vtable_t selected = {
+        .size = sizeof(selected),
+        .abi_version = KITH_ABI_VERSION,
+        .session_init = lifetime_session_init,
+        .session_fini = lifetime_session_fini,
+        .deliver = lifetime_deliver,
+    };
     CHECK(kith_gateway_register_delivery(gateway, "lifetime", &selected) == 0);
     kith_net_conn_t *conn = nullptr;
     CHECK(make_conn(fx.net, &conn) == 0);
@@ -1455,25 +1467,25 @@ static int test_session_strategy_callbacks_outlive_registry(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_aligned_storage_failure_and_ownership();
-    rc |= test_gateway_allocator_alignment_and_rollback();
-    rc |= test_session_allocator_alignment_and_rollback();
-    rc |= test_session_strategy_callbacks_outlive_registry();
-    rc |= test_session_arg_validation();
-    rc |= test_session_lifecycle();
-    rc |= test_session_bind_actor_concurrent_refresh();
-    rc |= test_session_bind_actor_member_is_atomic();
-    rc |= test_session_id_monotonic();
-    rc |= test_session_create_conflicts();
-    rc |= test_session_window_arg_validation();
-    rc |= test_session_window_refcount();
-    rc |= test_session_populate_binds_and_seeds();
-    rc |= test_session_window_ops_after_detach();
-    rc |= test_session_populate_after_detach();
-    rc |= test_session_destroy_drains_cell_refcounts();
-    rc |= test_session_window_scopes_view();
-    rc |= test_session_table_remove_preserves_chain();
-    rc |= test_session_table_remove_repairs_wrapped_chain();
+    rc += test_aligned_storage_failure_and_ownership() != 0;
+    rc += test_gateway_allocator_alignment_and_rollback() != 0;
+    rc += test_session_allocator_alignment_and_rollback() != 0;
+    rc += test_session_strategy_callbacks_outlive_registry() != 0;
+    rc += test_session_arg_validation() != 0;
+    rc += test_session_lifecycle() != 0;
+    rc += test_session_bind_actor_concurrent_refresh() != 0;
+    rc += test_session_bind_actor_member_is_atomic() != 0;
+    rc += test_session_id_monotonic() != 0;
+    rc += test_session_create_conflicts() != 0;
+    rc += test_session_window_arg_validation() != 0;
+    rc += test_session_window_refcount() != 0;
+    rc += test_session_populate_binds_and_seeds() != 0;
+    rc += test_session_window_ops_after_detach() != 0;
+    rc += test_session_populate_after_detach() != 0;
+    rc += test_session_destroy_drains_cell_refcounts() != 0;
+    rc += test_session_window_scopes_view() != 0;
+    rc += test_session_table_remove_preserves_chain() != 0;
+    rc += test_session_table_remove_repairs_wrapped_chain() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway session tests FAILED\n");

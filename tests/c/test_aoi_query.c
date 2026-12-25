@@ -237,11 +237,11 @@ static int test_query_early_stop(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_query_sphere_in_and_out();
-    rc |= test_query_sphere_radius_leak();
-    rc |= test_query_sphere_out_of_region();
-    rc |= test_query_box_in_out_and_leak();
-    rc |= test_query_early_stop();
+    rc += test_query_sphere_in_and_out() != 0;
+    rc += test_query_sphere_radius_leak() != 0;
+    rc += test_query_sphere_out_of_region() != 0;
+    rc += test_query_box_in_out_and_leak() != 0;
+    rc += test_query_early_stop() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "aoi query tests FAILED\n");

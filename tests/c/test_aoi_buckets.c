@@ -79,7 +79,7 @@ static int test_resolve_buckets_ladder(void)
     CHECK(aoi_resolve_buckets(16u) == 16u);
     CHECK(aoi_resolve_buckets(17u) == 32u);
     CHECK(aoi_resolve_buckets(4095u) == 4096u);
-    CHECK(aoi_resolve_buckets(1u << 30) == 1u << 30);
+    CHECK(aoi_resolve_buckets(1u << 30u) == 1u << 30u);
     CHECK(aoi_resolve_buckets(KITH_AOI_MAX_BUCKET_COUNT) == KITH_AOI_MAX_BUCKET_COUNT);
 
     return failures;

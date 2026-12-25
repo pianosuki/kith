@@ -521,11 +521,13 @@ static int test_wrapped_frame_heap_gather(void)
     kith_net_conn_t *conn = nullptr;
     CHECK(kith_net_accept(net, &conn) == 0);
 
-    struct gather_ctx g = {.expect = nullptr,
-                           .expect_len = 0u,
-                           .target_type = 0u,
-                           .delivered = 0u,
-                           .payload_ok = false};
+    struct gather_ctx g = {
+        .expect = nullptr,
+        .expect_len = 0u,
+        .target_type = 0u,
+        .delivered = 0u,
+        .payload_ok = false,
+    };
 
     uint8_t fill_payload[7358u];
     memset(fill_payload, 0xA5u, sizeof(fill_payload));
@@ -593,11 +595,13 @@ static int test_wrapped_frame_stack_gather(void)
     kith_net_conn_t *conn = nullptr;
     CHECK(kith_net_accept(net, &conn) == 0);
 
-    struct gather_ctx g = {.expect = nullptr,
-                           .expect_len = 0u,
-                           .target_type = 0u,
-                           .delivered = 0u,
-                           .payload_ok = false};
+    struct gather_ctx g = {
+        .expect = nullptr,
+        .expect_len = 0u,
+        .target_type = 0u,
+        .delivered = 0u,
+        .payload_ok = false,
+    };
 
     uint8_t fill_payload[8180u];
     memset(fill_payload, 0x5Au, sizeof(fill_payload));
@@ -765,11 +769,13 @@ static int test_oversize_header_rejected(void)
     CHECK(kith_net_rejections(net, &rejections) == 0);
     CHECK(rejections == 0u);
 
-    struct gather_ctx g = {.expect = nullptr,
-                           .expect_len = 0u,
-                           .target_type = 1008u,
-                           .delivered = 0u,
-                           .payload_ok = false};
+    struct gather_ctx g = {
+        .expect = nullptr,
+        .expect_len = 0u,
+        .target_type = 1008u,
+        .delivered = 0u,
+        .payload_ok = false,
+    };
     CHECK(kith_net_conn_read(conn, on_message_gather, &g) == kith_error_return(KITH_EPROTO));
     CHECK(kith_net_conn_fd(conn) == -1);
     CHECK(g.delivered == 0u);
@@ -842,7 +848,7 @@ static int test_oversize_burst_classified_eproto(void)
      * path fails with -KITH_EPROTO. */
     enum
     {
-        BURST_LEN = 20000
+        BURST_LEN = 20000,
     };
     uint8_t *burst = make_oversize_burst(1009u, BURST_LEN);
     CHECK(burst != nullptr);
@@ -856,11 +862,13 @@ static int test_oversize_burst_classified_eproto(void)
     pthread_t tid;
     CHECK(pthread_create(&tid, nullptr, client_thread, &args) == 0);
 
-    struct gather_ctx g = {.expect = nullptr,
-                           .expect_len = 0u,
-                           .target_type = 1009u,
-                           .delivered = 0u,
-                           .payload_ok = false};
+    struct gather_ctx g = {
+        .expect = nullptr,
+        .expect_len = 0u,
+        .target_type = 1009u,
+        .delivered = 0u,
+        .payload_ok = false,
+    };
     /* The read loop gives the sender time to land bytes: as soon as the
      * header is buffered the pass fails, whether at header time or on the
      * ring-full write. */
@@ -928,7 +936,7 @@ static int test_frame_aware_pause_completes_large_frame(void)
     enum
     {
         FRAME_PAYLOAD = 2038,
-        PART1_PAYLOAD = 1090
+        PART1_PAYLOAD = 1090,
     };
     uint8_t expected[FRAME_PAYLOAD];
     for (size_t i = 0; i < sizeof(expected); ++i)
@@ -943,11 +951,13 @@ static int test_frame_aware_pause_completes_large_frame(void)
 
     CHECK(send_all(client_fd, part1, sizeof(part1)) == 0);
 
-    struct gather_ctx g = {.expect = expected,
-                           .expect_len = sizeof(expected),
-                           .target_type = 1005u,
-                           .delivered = 0u,
-                           .payload_ok = false};
+    struct gather_ctx g = {
+        .expect = expected,
+        .expect_len = sizeof(expected),
+        .target_type = 1005u,
+        .delivered = 0u,
+        .payload_ok = false,
+    };
     struct timespec ts = {.tv_sec = 0, .tv_nsec = 5L * 1000 * 1000};
     for (int i = 0; i < 10; ++i)
     {
@@ -1102,21 +1112,21 @@ static int test_accept_eagain_when_idle(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_validation();
-    rc |= test_listen_and_fd();
-    rc |= test_listen_wildcard_conflict();
-    rc |= test_listen_backlog_param();
-    rc |= test_accept_read_frame();
-    rc |= test_partial_read();
-    rc |= test_wrapped_frame_heap_gather();
-    rc |= test_wrapped_frame_stack_gather();
-    rc |= test_close_stops_delivery();
-    rc |= test_oversize_header_rejected();
-    rc |= test_oversize_burst_classified_eproto();
-    rc |= test_frame_aware_pause_completes_large_frame();
-    rc |= test_enqueue_and_write();
-    rc |= test_conn_close_and_release();
-    rc |= test_accept_eagain_when_idle();
+    rc += test_create_validation() != 0;
+    rc += test_listen_and_fd() != 0;
+    rc += test_listen_wildcard_conflict() != 0;
+    rc += test_listen_backlog_param() != 0;
+    rc += test_accept_read_frame() != 0;
+    rc += test_partial_read() != 0;
+    rc += test_wrapped_frame_heap_gather() != 0;
+    rc += test_wrapped_frame_stack_gather() != 0;
+    rc += test_close_stops_delivery() != 0;
+    rc += test_oversize_header_rejected() != 0;
+    rc += test_oversize_burst_classified_eproto() != 0;
+    rc += test_frame_aware_pause_completes_large_frame() != 0;
+    rc += test_enqueue_and_write() != 0;
+    rc += test_conn_close_and_release() != 0;
+    rc += test_accept_eagain_when_idle() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "net transport tests FAILED\n");

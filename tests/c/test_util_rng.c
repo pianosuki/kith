@@ -18,7 +18,7 @@ static kith_rng_params_t valid_params(uint64_t seed)
     return (kith_rng_params_t)
     {
         .size = sizeof(kith_rng_params_t), .abi_version = KITH_ABI_VERSION
-        , .seed = seed
+        , .seed = seed,
     };
 }
 
@@ -64,7 +64,7 @@ static int test_creation_validation(void)
     if (params_rejected(
             (kith_rng_params_t) {
                 .size = sizeof(kith_rng_params_t), .abi_version = KITH_ABI_VERSION
-                +1U
+                +1U,
             },
             KITH_EABIVER))
     {
@@ -87,21 +87,27 @@ static int test_creation_validation(void)
 
 static int test_golden_root_and_streams(void)
 {
-    static const uint64_t root_want[] = {0xeb639e13b1a90fddULL,
-                                         0x54ccc6305e3ad5f0ULL,
-                                         0x1c5402dc4d2b844fULL,
-                                         0x5c416e3bc4216c70ULL,
-                                         0x5c94adbffe8197eeULL};
-    static const uint64_t seven_want[] = {0x37e61007e41a4e69ULL,
-                                          0xd4a36e2a05ef175aULL,
-                                          0x5baf1a79171dc23dULL,
-                                          0xa138fc38c694b152ULL,
-                                          0x2a86e59e64d3f773ULL};
-    static const uint64_t nine_want[] = {0xdce572a9cc47673cULL,
-                                         0x69f647be375d4765ULL,
-                                         0x91c27433b585b6c6ULL,
-                                         0xdbd3f6c70c7c889ULL,
-                                         0xbdffcea191def0daULL};
+    static const uint64_t root_want[] = {
+        0xeb639e13b1a90fddULL,
+        0x54ccc6305e3ad5f0ULL,
+        0x1c5402dc4d2b844fULL,
+        0x5c416e3bc4216c70ULL,
+        0x5c94adbffe8197eeULL,
+    };
+    static const uint64_t seven_want[] = {
+        0x37e61007e41a4e69ULL,
+        0xd4a36e2a05ef175aULL,
+        0x5baf1a79171dc23dULL,
+        0xa138fc38c694b152ULL,
+        0x2a86e59e64d3f773ULL,
+    };
+    static const uint64_t nine_want[] = {
+        0xdce572a9cc47673cULL,
+        0x69f647be375d4765ULL,
+        0x91c27433b585b6c6ULL,
+        0xdbd3f6c70c7c889ULL,
+        0xbdffcea191def0daULL,
+    };
 
     kith_rng_params_t params = valid_params(0x12345678);
     if (kith_rng_create(&params, nullptr, &root_handle) != 0)
@@ -137,16 +143,20 @@ static int test_golden_root_and_streams(void)
 
 static int test_stream_order_independence(void)
 {
-    static const uint64_t seven_want[] = {0x37e61007e41a4e69ULL,
-                                          0xd4a36e2a05ef175aULL,
-                                          0x5baf1a79171dc23dULL,
-                                          0xa138fc38c694b152ULL,
-                                          0x2a86e59e64d3f773ULL};
-    static const uint64_t nine_want[] = {0xdce572a9cc47673cULL,
-                                         0x69f647be375d4765ULL,
-                                         0x91c27433b585b6c6ULL,
-                                         0xdbd3f6c70c7c889ULL,
-                                         0xbdffcea191def0daULL};
+    static const uint64_t seven_want[] = {
+        0x37e61007e41a4e69ULL,
+        0xd4a36e2a05ef175aULL,
+        0x5baf1a79171dc23dULL,
+        0xa138fc38c694b152ULL,
+        0x2a86e59e64d3f773ULL,
+    };
+    static const uint64_t nine_want[] = {
+        0xdce572a9cc47673cULL,
+        0x69f647be375d4765ULL,
+        0x91c27433b585b6c6ULL,
+        0xdbd3f6c70c7c889ULL,
+        0xbdffcea191def0daULL,
+    };
 
     kith_rng_params_t params = valid_params(0x12345678);
     kith_rng_t *fresh = nullptr;
@@ -213,7 +223,10 @@ static int test_bounded_draws(kith_rng_t *seven)
 static int test_unit_doubles(void)
 {
     static const uint64_t unit_want[] = {
-        0x3fcbf30803f20d24ULL, 0x3fea946dc540bde2ULL, 0x3fd6ebc69e45c770ULL};
+        0x3fcbf30803f20d24ULL,
+        0x3fea946dc540bde2ULL,
+        0x3fd6ebc69e45c770ULL,
+    };
     kith_rng_t *unit_src = nullptr;
     if (kith_rng_create_stream(root_handle, 7U, nullptr, &unit_src) != 0)
     {

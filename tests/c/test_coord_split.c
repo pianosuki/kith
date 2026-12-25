@@ -364,12 +364,12 @@ static int test_density_driven_split_fires_on_bus_owner(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_report_density_and_tick();
-    rc |= test_on_rebalance();
-    rc |= test_tick_with_loopback_bus();
-    rc |= test_density_driven_split_fires_across_coords();
-    rc |= test_density_driven_merge_reverts_across_coords();
-    rc |= test_density_driven_split_fires_on_bus_owner();
+    rc += test_report_density_and_tick() != 0;
+    rc += test_on_rebalance() != 0;
+    rc += test_tick_with_loopback_bus() != 0;
+    rc += test_density_driven_split_fires_across_coords() != 0;
+    rc += test_density_driven_merge_reverts_across_coords() != 0;
+    rc += test_density_driven_split_fires_on_bus_owner() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "coord split tests FAILED\n");

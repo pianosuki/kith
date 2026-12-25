@@ -560,20 +560,20 @@ static int test_accessor_argument_guards(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_empty_source();
-    rc |= test_create_validation();
-    rc |= test_file_loading();
-    rc |= test_missing_file_is_not_error();
-    rc |= test_file_error_paths();
-    rc |= test_line_format_edges();
-    rc |= test_entry_table_growth();
-    rc |= test_env_overlay_and_prefix();
-    rc |= test_env_entry_without_equals();
-    rc |= test_bool_spelling_table();
-    rc |= test_typed_accessors_u16();
-    rc |= test_typed_accessors_wide_and_bool();
-    rc |= test_numeric_edge_cases();
-    rc |= test_accessor_argument_guards();
+    rc += test_empty_source() != 0;
+    rc += test_create_validation() != 0;
+    rc += test_file_loading() != 0;
+    rc += test_missing_file_is_not_error() != 0;
+    rc += test_file_error_paths() != 0;
+    rc += test_line_format_edges() != 0;
+    rc += test_entry_table_growth() != 0;
+    rc += test_env_overlay_and_prefix() != 0;
+    rc += test_env_entry_without_equals() != 0;
+    rc += test_bool_spelling_table() != 0;
+    rc += test_typed_accessors_u16() != 0;
+    rc += test_typed_accessors_wide_and_bool() != 0;
+    rc += test_numeric_edge_cases() != 0;
+    rc += test_accessor_argument_guards() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "config source tests FAILED\n");

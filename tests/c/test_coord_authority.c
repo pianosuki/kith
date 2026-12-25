@@ -220,10 +220,10 @@ static int test_snapshot_zone(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_authority_arg_validation();
-    rc |= test_set_clear_authority();
-    rc |= test_multiple_cells();
-    rc |= test_snapshot_zone();
+    rc += test_authority_arg_validation() != 0;
+    rc += test_set_clear_authority() != 0;
+    rc += test_multiple_cells() != 0;
+    rc += test_snapshot_zone() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "coord authority tests FAILED\n");

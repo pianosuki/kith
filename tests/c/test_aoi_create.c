@@ -179,11 +179,11 @@ static int test_public_arg_validation(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_arg_validation();
-    rc |= test_create_params_validation();
-    rc |= test_create_negative_cell_size();
-    rc |= test_create_small_bucket_count();
-    rc |= test_public_arg_validation();
+    rc += test_create_arg_validation() != 0;
+    rc += test_create_params_validation() != 0;
+    rc += test_create_negative_cell_size() != 0;
+    rc += test_create_small_bucket_count() != 0;
+    rc += test_public_arg_validation() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "aoi create tests FAILED\n");

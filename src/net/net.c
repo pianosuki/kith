@@ -268,7 +268,9 @@ static int make_listener(const char *host, uint16_t port, int backlog)
     for (struct addrinfo *ai = chosen != nullptr ? chosen : res; ai != nullptr;
          ai = wildcard ? nullptr : ai->ai_next)
     {
-        fd = socket(ai->ai_family, ai->ai_socktype | SOCK_NONBLOCK | SOCK_CLOEXEC, ai->ai_protocol);
+        fd = socket(ai->ai_family,
+                    (int)((unsigned int)ai->ai_socktype | SOCK_NONBLOCK | SOCK_CLOEXEC),
+                    ai->ai_protocol);
         if (fd < 0)
         {
             continue;

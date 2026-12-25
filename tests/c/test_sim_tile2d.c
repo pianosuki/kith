@@ -280,12 +280,12 @@ static int test_arg_validation(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_arg_validation();
-    rc |= test_create_step_apply_input();
-    rc |= test_step_no_input_holds();
-    rc |= test_load_behavior_and_collision();
-    rc |= test_load_behavior_clear();
-    rc |= test_load_behavior_errors();
+    rc += test_arg_validation() != 0;
+    rc += test_create_step_apply_input() != 0;
+    rc += test_step_no_input_holds() != 0;
+    rc += test_load_behavior_and_collision() != 0;
+    rc += test_load_behavior_clear() != 0;
+    rc += test_load_behavior_errors() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "sim tile2d tests FAILED\n");

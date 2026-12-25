@@ -226,7 +226,7 @@ static int test_write_drain_counter(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_write_drain_counter();
+    rc += test_write_drain_counter() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server wire write tests FAILED\n");

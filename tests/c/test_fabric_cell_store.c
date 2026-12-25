@@ -207,8 +207,8 @@ static int test_cell_store_recreate_after_remove(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_cell_store_churn_grow();
-    rc |= test_cell_store_recreate_after_remove();
+    rc += test_cell_store_churn_grow() != 0;
+    rc += test_cell_store_recreate_after_remove() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "fabric cell store tests FAILED\n");

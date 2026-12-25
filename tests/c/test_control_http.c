@@ -151,10 +151,10 @@ static int test_parse_bad_request_line(void)
 {
     int failures = 0;
     static const char *vectors[] = {
-        "BADLINE\r\n\r\n",           // no spaces at all
-        "GET\r\n\r\n",               // method only, no URL
-        "GET /x\r\n\r\n",            // no version segment
-        "GET /x HTTP/1.1\rX\r\n\r\n" // CR not followed by LF
+        "BADLINE\r\n\r\n",            // no spaces at all
+        "GET\r\n\r\n",                // method only, no URL
+        "GET /x\r\n\r\n",             // no version segment
+        "GET /x HTTP/1.1\rX\r\n\r\n", // CR not followed by LF
     };
     for (size_t i = 0u; i < sizeof(vectors) / sizeof(vectors[0]); i++)
     {

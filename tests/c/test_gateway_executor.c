@@ -49,8 +49,10 @@ static int check_cond(bool ok, int line)
 
 static void sleep_us(uint64_t us)
 {
-    struct timespec pause = {.tv_sec = (time_t)(us / 1000000u),
-                             .tv_nsec = (long)(us % 1000000u) * 1000L};
+    struct timespec pause = {
+        .tv_sec = (time_t)(us / 1000000u),
+        .tv_nsec = (long)(us % 1000000u) * 1000L,
+    };
     nanosleep(&pause, nullptr);
 }
 
@@ -107,14 +109,16 @@ struct tw_ctx
     kith_gateway_delivery_stats_t last_stats;
 };
 
-static struct tw_ctx g_tw = {.real = nullptr,
-                             .deliver_entered = 0,
-                             .completed = 0,
-                             .hold = false,
-                             .last_deliver_tid = 0,
-                             .probe_sleep_ms = 0u,
-                             .workers = 1u,
-                             .last_stats = {0}};
+static struct tw_ctx g_tw = {
+    .real = nullptr,
+    .deliver_entered = 0,
+    .completed = 0,
+    .hold = false,
+    .last_deliver_tid = 0,
+    .probe_sleep_ms = 0u,
+    .workers = 1u,
+    .last_stats = {0},
+};
 
 static void tw_reset(const kith_gateway_delivery_vtable_t *real, bool hold)
 {
@@ -909,7 +913,7 @@ static int capture_frame(kith_net_conn_t *conn, int client_fd, uint8_t *out_reco
         }
         got += (size_t)r;
     }
-    const uint16_t count = (uint16_t)((uint16_t)header[10] << 8u | header[11]);
+    const uint16_t count = (uint16_t)((unsigned int)header[10] << 8u | header[11]);
     const size_t rest = (size_t)count * GATEWAY_DELIVERY_PAYLOAD_SIZE;
     if (rest > out_cap)
     {
@@ -1236,18 +1240,18 @@ int main(void)
 {
     (void)signal(SIGPIPE, SIG_IGN);
     int rc = 0;
-    rc |= test_executor_off_thread();
-    rc |= test_executor_accounting_invariants();
-    rc |= test_executor_compose_wait_success();
-    rc |= test_executor_compose_wait_timeout();
-    rc |= test_executor_wait_idle_branches();
-    rc |= test_executor_budget_deferred_skips();
-    rc |= test_executor_wait_budget_amplification();
-    rc |= test_executor_ebusy_counted_skip();
-    rc |= test_executor_teardown_drains();
-    rc |= test_executor_deliver_ns_skew();
-    rc |= test_executor_concurrent_full_bytes();
-    rc |= test_executor_tiered_property();
+    rc += test_executor_off_thread() != 0;
+    rc += test_executor_accounting_invariants() != 0;
+    rc += test_executor_compose_wait_success() != 0;
+    rc += test_executor_compose_wait_timeout() != 0;
+    rc += test_executor_wait_idle_branches() != 0;
+    rc += test_executor_budget_deferred_skips() != 0;
+    rc += test_executor_wait_budget_amplification() != 0;
+    rc += test_executor_ebusy_counted_skip() != 0;
+    rc += test_executor_teardown_drains() != 0;
+    rc += test_executor_deliver_ns_skew() != 0;
+    rc += test_executor_concurrent_full_bytes() != 0;
+    rc += test_executor_tiered_property() != 0;
     if (rc == 0)
     {
         (void)printf("gateway executor: all tests passed\n");

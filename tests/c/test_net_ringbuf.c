@@ -200,12 +200,12 @@ static int test_consume_beyond_used_clamps(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_init_validation();
-    rc |= test_grow_and_shrink_ladder();
-    rc |= test_shrink_guard();
-    rc |= test_wrap_coherency_across_shrink();
-    rc |= test_ceiling_holds();
-    rc |= test_consume_beyond_used_clamps();
+    rc += test_init_validation() != 0;
+    rc += test_grow_and_shrink_ladder() != 0;
+    rc += test_shrink_guard() != 0;
+    rc += test_wrap_coherency_across_shrink() != 0;
+    rc += test_ceiling_holds() != 0;
+    rc += test_consume_beyond_used_clamps() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "net ringbuf tests FAILED\n");

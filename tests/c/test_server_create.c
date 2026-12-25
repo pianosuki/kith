@@ -596,25 +596,25 @@ static int test_tick_rate_legacy_range(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_tick_rate_legacy_range();
-    rc |= test_create_arg_validation();
-    rc |= test_create_params_validation();
-    rc |= test_create_topology();
-    rc |= test_status();
-    rc |= test_listen_port();
-    rc |= test_create_delivery_params();
-    rc |= test_listener_default_wildcard();
-    rc |= test_listener_pinned_numeric();
-    rc |= test_listener_hostname_loopback();
-    rc |= test_listener_unresolvable_host();
-    rc |= test_config_tick_hz_applied();
-    rc |= test_config_params_win();
-    rc |= test_config_listen_port_applied();
-    rc |= test_config_listen_host_applied();
-    rc |= test_config_listen_host_params_win();
-    rc |= test_config_listen_host_empty_is_wildcard();
-    rc |= test_config_bad_value_fails_create();
-    rc |= test_config_range_value_fails_create();
+    rc += test_tick_rate_legacy_range() != 0;
+    rc += test_create_arg_validation() != 0;
+    rc += test_create_params_validation() != 0;
+    rc += test_create_topology() != 0;
+    rc += test_status() != 0;
+    rc += test_listen_port() != 0;
+    rc += test_create_delivery_params() != 0;
+    rc += test_listener_default_wildcard() != 0;
+    rc += test_listener_pinned_numeric() != 0;
+    rc += test_listener_hostname_loopback() != 0;
+    rc += test_listener_unresolvable_host() != 0;
+    rc += test_config_tick_hz_applied() != 0;
+    rc += test_config_params_win() != 0;
+    rc += test_config_listen_port_applied() != 0;
+    rc += test_config_listen_host_applied() != 0;
+    rc += test_config_listen_host_params_win() != 0;
+    rc += test_config_listen_host_empty_is_wildcard() != 0;
+    rc += test_config_bad_value_fails_create() != 0;
+    rc += test_config_range_value_fails_create() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server create tests FAILED\n");

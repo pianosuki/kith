@@ -180,13 +180,13 @@ static int test_null_registry(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_prometheus_shape();
-    rc |= test_prometheus_measure_only();
-    rc |= test_prometheus_truncation();
-    rc |= test_prometheus_label_escape();
-    rc |= test_otlp_shape();
-    rc |= test_otlp_measure_only();
-    rc |= test_null_registry();
+    rc += test_prometheus_shape() != 0;
+    rc += test_prometheus_measure_only() != 0;
+    rc += test_prometheus_truncation() != 0;
+    rc += test_prometheus_label_escape() != 0;
+    rc += test_otlp_shape() != 0;
+    rc += test_otlp_measure_only() != 0;
+    rc += test_null_registry() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "metrics export tests FAILED\n");

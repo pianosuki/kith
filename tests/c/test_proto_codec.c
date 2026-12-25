@@ -512,20 +512,20 @@ static int test_decode_rejection_counter(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_validation();
-    rc |= test_roundtrip_no_correlation();
-    rc |= test_roundtrip_with_correlation();
-    rc |= test_encode_flags_passthrough();
-    rc |= test_empty_payload_roundtrip();
-    rc |= test_correlation_only_frame();
-    rc |= test_decode_incomplete();
-    rc |= test_decode_malformed();
-    rc |= test_decode_unknown_type();
-    rc |= test_decode_rejection_counter();
-    rc |= test_encode_measure_and_truncation();
-    rc |= test_correlation_hex();
-    rc |= test_decode_arg_validation();
-    rc |= test_declared_total();
+    rc += test_create_validation() != 0;
+    rc += test_roundtrip_no_correlation() != 0;
+    rc += test_roundtrip_with_correlation() != 0;
+    rc += test_encode_flags_passthrough() != 0;
+    rc += test_empty_payload_roundtrip() != 0;
+    rc += test_correlation_only_frame() != 0;
+    rc += test_decode_incomplete() != 0;
+    rc += test_decode_malformed() != 0;
+    rc += test_decode_unknown_type() != 0;
+    rc += test_decode_rejection_counter() != 0;
+    rc += test_encode_measure_and_truncation() != 0;
+    rc += test_correlation_hex() != 0;
+    rc += test_decode_arg_validation() != 0;
+    rc += test_declared_total() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "proto codec tests FAILED\n");

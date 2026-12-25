@@ -76,7 +76,7 @@ int control_listener_create(struct kith_control *ctrl)
     (void)setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
     int flags = fcntl(fd, F_GETFL, 0);
-    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
+    if (flags < 0 || fcntl(fd, F_SETFL, (int)((unsigned int)flags | O_NONBLOCK)) < 0)
     {
         close(fd);
         return -1;

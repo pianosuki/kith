@@ -28,7 +28,7 @@ static int check_cond(bool ok, int line)
 // the capacity boundary with room to spare.
 enum
 {
-    CAPACITY_PROBE_CELLS = 512
+    CAPACITY_PROBE_CELLS = 512,
 };
 
 struct fixture
@@ -398,12 +398,12 @@ static int test_cache_capacity_binds_after_churn(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_cache_arg_validation();
-    rc |= test_subscribe_refcount();
-    rc |= test_cache_refresh_updates();
-    rc |= test_cache_refresh_interval();
-    rc |= test_cache_refresh_clears_emptied_cell();
-    rc |= test_cache_capacity_binds_after_churn();
+    rc += test_cache_arg_validation() != 0;
+    rc += test_subscribe_refcount() != 0;
+    rc += test_cache_refresh_updates() != 0;
+    rc += test_cache_refresh_interval() != 0;
+    rc += test_cache_refresh_clears_emptied_cell() != 0;
+    rc += test_cache_capacity_binds_after_churn() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway cache tests FAILED\n");

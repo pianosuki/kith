@@ -78,10 +78,12 @@ static int init_server(struct kith_server *server, uint32_t workers, uint32_t ca
     {
         return rc;
     }
-    kith_worker_params_t params = {.size = sizeof(params),
-                                   .abi_version = KITH_ABI_VERSION,
-                                   .worker_count = workers,
-                                   .task_capacity = capacity};
+    kith_worker_params_t params = {
+        .size = sizeof(params),
+        .abi_version = KITH_ABI_VERSION,
+        .worker_count = workers,
+        .task_capacity = capacity,
+    };
     return kith_worker_create(&params, nullptr, &server->workers);
 }
 
@@ -203,7 +205,10 @@ static int test_native_queued_snapshot_survives_unregister(void)
 
 int main(void)
 {
-    return test_native_missing_pool_releases_slot() | test_native_full_pool_recovers() |
-           test_native_replacement_keeps_serial_slot() |
-           test_native_queued_snapshot_survives_unregister();
+    int failures = 0;
+    failures += test_native_missing_pool_releases_slot() != 0;
+    failures += test_native_full_pool_recovers() != 0;
+    failures += test_native_replacement_keeps_serial_slot() != 0;
+    failures += test_native_queued_snapshot_survives_unregister() != 0;
+    return failures;
 }

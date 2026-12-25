@@ -250,7 +250,7 @@ static int test_churn_reuses_slots(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_churn_reuses_slots();
+    rc += test_churn_reuses_slots() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server wire churn tests FAILED\n");

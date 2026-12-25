@@ -341,12 +341,14 @@ static int test_custom_strategy_binding(void)
     // subscriber's artifact from the cache populated by this refresh.
     CHECK(kith_gateway_session_bind_actor(s, 1u) == 0);
     CHECK(kith_gateway_session_window_add(s, &cell) == 0);
-    kith_sim_artifact_key_t sk = {.zone = cell.zone,
-                                  .cell_x = cell.cell_x,
-                                  .cell_y = cell.cell_y,
-                                  .cell_z = cell.cell_z,
-                                  .lod = cell.lod,
-                                  .authority_epoch = 1u};
+    kith_sim_artifact_key_t sk = {
+        .zone = cell.zone,
+        .cell_x = cell.cell_x,
+        .cell_y = cell.cell_y,
+        .cell_z = cell.cell_z,
+        .lod = cell.lod,
+        .authority_epoch = 1u,
+    };
     kith_sim_actor_t sub = make_actor(1u, 0, 0, 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);

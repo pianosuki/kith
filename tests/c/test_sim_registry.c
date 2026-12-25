@@ -246,12 +246,12 @@ static int test_create_validation(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_validation();
-    rc |= test_builtins_auto_registered();
-    rc |= test_register_then_create();
-    rc |= test_lookup_and_reject_empty();
-    rc |= test_register_rejects_invalid_vtable();
-    rc |= test_null_handle_rejected();
+    rc += test_create_validation() != 0;
+    rc += test_builtins_auto_registered() != 0;
+    rc += test_register_then_create() != 0;
+    rc += test_lookup_and_reject_empty() != 0;
+    rc += test_register_rejects_invalid_vtable() != 0;
+    rc += test_null_handle_rejected() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "sim registry tests FAILED\n");

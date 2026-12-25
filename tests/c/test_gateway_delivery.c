@@ -620,7 +620,7 @@ static int membership_frame_read(int client_fd, uint8_t *wire, size_t cap, uint1
     {
         return -1;
     }
-    const uint16_t count = (uint16_t)((uint16_t)wire[10] << 8u | wire[11]);
+    const uint16_t count = (uint16_t)((unsigned int)wire[10] << 8u | wire[11]);
     if (count != want_count || wire[12] != 0u || wire[13] != 0u)
     {
         return -1;
@@ -722,15 +722,15 @@ int main(void)
 {
     (void)signal(SIGPIPE, SIG_IGN);
     int rc = 0;
-    rc |= test_delivery_arg_validation();
-    rc |= test_delivery_disabled();
-    rc |= test_delivery_enqueues();
-    rc |= test_delivery_repeated();
-    rc |= test_delivery_batch();
-    rc |= test_delivery_batch_repeated();
-    rc |= test_delivery_serialize_big_endian();
-    rc |= test_delivery_serialize_event();
-    rc |= test_delivery_membership_events();
+    rc += test_delivery_arg_validation() != 0;
+    rc += test_delivery_disabled() != 0;
+    rc += test_delivery_enqueues() != 0;
+    rc += test_delivery_repeated() != 0;
+    rc += test_delivery_batch() != 0;
+    rc += test_delivery_batch_repeated() != 0;
+    rc += test_delivery_serialize_big_endian() != 0;
+    rc += test_delivery_serialize_event() != 0;
+    rc += test_delivery_membership_events() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway delivery tests FAILED\n");

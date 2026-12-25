@@ -819,18 +819,18 @@ static int test_pool_handler_deliver_closed_conn(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_handler_arg_validation();
-    rc |= test_dispatch_missing_lookup();
-    rc |= test_dispatch_invokes_handler();
-    rc |= test_register_pool_python_rejected();
-    rc |= test_dispatch_pool_flag_session_outlives_destroy(KITH_GATEWAY_HANDLER_PYTHON);
-    rc |= test_dispatch_pool_flag_session_outlives_destroy(KITH_GATEWAY_HANDLER_POOL);
-    rc |= test_dispatch_pool_flag_drops_on_pool_saturation(KITH_GATEWAY_HANDLER_PYTHON);
-    rc |= test_dispatch_pool_flag_drops_on_pool_saturation(KITH_GATEWAY_HANDLER_POOL);
-    rc |= test_dispatch_pool_flag_dropped_without_pool();
-    rc |= test_pool_handler_delivers_cross_thread();
-    rc |= test_pool_handler_deliver_backpressure();
-    rc |= test_pool_handler_deliver_closed_conn();
+    rc += test_handler_arg_validation() != 0;
+    rc += test_dispatch_missing_lookup() != 0;
+    rc += test_dispatch_invokes_handler() != 0;
+    rc += test_register_pool_python_rejected() != 0;
+    rc += test_dispatch_pool_flag_session_outlives_destroy(KITH_GATEWAY_HANDLER_PYTHON) != 0;
+    rc += test_dispatch_pool_flag_session_outlives_destroy(KITH_GATEWAY_HANDLER_POOL) != 0;
+    rc += test_dispatch_pool_flag_drops_on_pool_saturation(KITH_GATEWAY_HANDLER_PYTHON) != 0;
+    rc += test_dispatch_pool_flag_drops_on_pool_saturation(KITH_GATEWAY_HANDLER_POOL) != 0;
+    rc += test_dispatch_pool_flag_dropped_without_pool() != 0;
+    rc += test_pool_handler_delivers_cross_thread() != 0;
+    rc += test_pool_handler_deliver_backpressure() != 0;
+    rc += test_pool_handler_deliver_closed_conn() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway handler tests FAILED\n");

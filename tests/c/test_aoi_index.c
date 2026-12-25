@@ -20,7 +20,7 @@ static int check_cond(bool ok, int line)
 
 #define CHECK(cond) failures += check_cond((cond), __LINE__)
 
-#define CELL_SIZE ((int64_t)16 << KITH_AOI_FIX_SHIFT)
+#define CELL_SIZE ((int64_t)KITH_AOI_DEFAULT_CELL_SIZE)
 
 static kith_aoi_object_t make_obj(uint64_t id, int64_t x, int64_t y, int64_t z, int64_t r)
 {
@@ -229,12 +229,12 @@ static int test_size(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_insert_and_eexist();
-    rc |= test_update_enoent();
-    rc |= test_remove_idempotent_and_removes_from_cell();
-    rc |= test_lookup_enoent_and_fields();
-    rc |= test_rebucket_on_move();
-    rc |= test_size();
+    rc += test_insert_and_eexist() != 0;
+    rc += test_update_enoent() != 0;
+    rc += test_remove_idempotent_and_removes_from_cell() != 0;
+    rc += test_lookup_enoent_and_fields() != 0;
+    rc += test_rebucket_on_move() != 0;
+    rc += test_size() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "aoi index tests FAILED\n");

@@ -107,8 +107,8 @@ static int test_view_tuning_forward(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_wait_budget_resolution();
-    rc |= test_view_tuning_forward();
+    rc += test_wait_budget_resolution() != 0;
+    rc += test_view_tuning_forward() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server wiring tests FAILED\n");

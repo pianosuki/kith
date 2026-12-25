@@ -322,11 +322,11 @@ static int test_native_tick_busy_drops_and_drains(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_tick_hook_null_args();
-    rc |= test_native_tick_busy_drops_and_drains();
-    rc |= test_tick_hook_python_dispatches_to_worker();
-    rc |= test_tick_hook_c_handler_runs_inline();
-    rc |= test_tick_hook_unregister_roundtrip_not_dispatched();
+    rc += test_tick_hook_null_args() != 0;
+    rc += test_native_tick_busy_drops_and_drains() != 0;
+    rc += test_tick_hook_python_dispatches_to_worker() != 0;
+    rc += test_tick_hook_c_handler_runs_inline() != 0;
+    rc += test_tick_hook_unregister_roundtrip_not_dispatched() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server tick hook tests FAILED\n");

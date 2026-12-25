@@ -64,7 +64,7 @@
 /** Flush cadence in milliseconds: the embedded wiring's 20 Hz tick. */
 #define BENCH_TICK_MS 50
 /** One tile in Q16.16 fixed-point units; one cell spans one tile. */
-#define BENCH_TILE_FIX (1 << 16)
+#define BENCH_TILE_FIX ((int64_t)(1u << KITH_SIM_FIX_SHIFT))
 /** The harness movement scenario's input deflection. */
 #define BENCH_MOVE_MAGNITUDE 200
 /** Upper bound on the --threads sweep (bounds worker arrays). */
@@ -311,9 +311,16 @@ static uint64_t bench_splitmix64(uint64_t *state)
 {
     *state += 0x9E3779B97F4A7C15ULL;
     uint64_t z = *state;
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-    return z ^ (z >> 31);
+    z = (z ^ (z >> 30u)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27u)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31u);
+}
+
+static int32_t bench_coordinate(int64_t position)
+{
+    const int64_t unit = BENCH_TILE_FIX;
+    // Negative fractions belong to the tile below zero.
+    return (int32_t)(position / unit - (position % unit < 0));
 }
 
 /** Floor division of a Q16.16 position into cell coordinates (the handler
@@ -321,9 +328,9 @@ static uint64_t bench_splitmix64(uint64_t *state)
 static struct bench_cell bench_cell_of(const kith_sim_actor_t *actor)
 {
     const struct bench_cell cell = {
-        .x = (int32_t)(actor->pos_x >> KITH_SIM_FIX_SHIFT),
-        .y = (int32_t)(actor->pos_y >> KITH_SIM_FIX_SHIFT),
-        .z = (int32_t)(actor->pos_z >> KITH_SIM_FIX_SHIFT),
+        .x = bench_coordinate(actor->pos_x),
+        .y = bench_coordinate(actor->pos_y),
+        .z = bench_coordinate(actor->pos_z),
     };
     return cell;
 }
@@ -339,7 +346,7 @@ static uint64_t bench_cell_hash(const struct bench_cell *cell)
     h = (h << 21u) ^ (uint64_t)(uint32_t)cell->y;
     h = (h << 21u) ^ (uint64_t)(uint32_t)cell->z;
     h *= 0x9E3779B97F4A7C15ULL;
-    h ^= h >> 31;
+    h ^= h >> 31u;
     return h;
 }
 
@@ -386,9 +393,9 @@ static void bench_payload_encode(uint8_t out[BENCH_PAYLOAD_LEN],
     const uint16_t mx = (uint16_t)atomic_load_explicit(&heading->x, memory_order_relaxed);
     const uint16_t my = (uint16_t)atomic_load_explicit(&heading->y, memory_order_relaxed);
     out[12] = (uint8_t)(mx & 0xFFu);
-    out[13] = (uint8_t)(mx >> 8);
+    out[13] = (uint8_t)((unsigned int)mx >> 8u);
     out[14] = (uint8_t)(my & 0xFFu);
-    out[15] = (uint8_t)(my >> 8);
+    out[15] = (uint8_t)((unsigned int)my >> 8u);
     out[16] = 0u;
     out[17] = 0u;
     out[18] = 0u;
@@ -407,9 +414,9 @@ bench_payload_decode(const uint8_t *payload, uint64_t *out_actor_id, kith_sim_in
     {
         tick |= (uint32_t)payload[8u + i] << (8u * i);
     }
-    const uint16_t mx = (uint16_t)(payload[12] | ((uint16_t)payload[13] << 8));
-    const uint16_t my = (uint16_t)(payload[14] | ((uint16_t)payload[15] << 8));
-    const uint16_t mz = (uint16_t)(payload[16] | ((uint16_t)payload[17] << 8));
+    const uint16_t mx = (uint16_t)(payload[12] | ((unsigned int)payload[13] << 8u));
+    const uint16_t my = (uint16_t)(payload[14] | ((unsigned int)payload[15] << 8u));
+    const uint16_t mz = (uint16_t)(payload[16] | ((unsigned int)payload[17] << 8u));
     out_actor_id[0] = actor_id;
     out_input->input_tick = tick;
     out_input->move_x = (int16_t)mx;
@@ -519,7 +526,7 @@ static void bench_publish_and_mark(struct bench_world *world,
 static void
 bench_steer(struct bench_heading *heading, const kith_sim_actor_t *stepped, uint32_t tiles)
 {
-    const int64_t low = (int64_t)BENCH_TILE_FIX / 2;
+    const int64_t low = BENCH_TILE_FIX / 2;
     const int64_t high = (int64_t)tiles * BENCH_TILE_FIX - BENCH_TILE_FIX / 2;
     if (stepped->pos_x <= low)
     {
@@ -789,7 +796,7 @@ static void bench_population_create(struct bench_world *world, const struct benc
     uint64_t bind_slots = 16u;
     while (bind_slots < params->actors * 2u)
     {
-        bind_slots <<= 1;
+        bind_slots <<= 1u;
     }
     world->bind.session = calloc((size_t)bind_slots, sizeof(*world->bind.session));
     world->bind.actor = calloc((size_t)bind_slots, sizeof(*world->bind.actor));
@@ -816,7 +823,7 @@ static void bench_population_create(struct bench_world *world, const struct benc
         struct bench_heading *heading = &world->headings[id - 1u];
         atomic_init(&heading->x, (id % 2u != 0u) ? BENCH_MOVE_MAGNITUDE : -BENCH_MOVE_MAGNITUDE);
         atomic_init(&heading->y,
-                    ((id >> 1) % 2u != 0u) ? BENCH_MOVE_MAGNITUDE : -BENCH_MOVE_MAGNITUDE);
+                    ((id >> 1u) % 2u != 0u) ? BENCH_MOVE_MAGNITUDE : -BENCH_MOVE_MAGNITUDE);
     }
     for (size_t s = 0u; s < BENCH_STRIPE_COUNT; ++s)
     {
@@ -933,7 +940,7 @@ static void bench_reset_workers(struct bench_worker *workers,
         workers[i].world = world;
         workers[i].dt_ms = dt_ms;
         workers[i].deadline_ns = 0u;
-        workers[i].rng = (uint64_t)seed + ((uint64_t)i << 24);
+        workers[i].rng = (uint64_t)seed + ((uint64_t)i << 24u);
         workers[i].input_tick = 1u;
         workers[i].tally.applies = 0u;
         workers[i].tally.cpu_ns = 0u;

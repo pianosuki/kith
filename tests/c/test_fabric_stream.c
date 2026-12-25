@@ -281,12 +281,12 @@ static int test_remove_zone(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_publish_basic();
-    rc |= test_publish_refresh_same_epoch();
-    rc |= test_publish_epoch_guard();
-    rc |= test_snapshot_zone_cells();
-    rc |= test_remove_cell();
-    rc |= test_remove_zone();
+    rc += test_publish_basic() != 0;
+    rc += test_publish_refresh_same_epoch() != 0;
+    rc += test_publish_epoch_guard() != 0;
+    rc += test_snapshot_zone_cells() != 0;
+    rc += test_remove_cell() != 0;
+    rc += test_remove_zone() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "fabric stream tests FAILED\n");

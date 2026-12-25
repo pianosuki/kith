@@ -309,9 +309,9 @@ static int test_compose_stats_monotonic_across_ticks(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_compose_stats_arg_validation();
-    rc |= test_compose_stats_advance_outside_tick();
-    rc |= test_compose_stats_monotonic_across_ticks();
+    rc += test_compose_stats_arg_validation() != 0;
+    rc += test_compose_stats_advance_outside_tick() != 0;
+    rc += test_compose_stats_monotonic_across_ticks() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway compose stats tests FAILED\n");

@@ -43,11 +43,11 @@ KITH_LOCAL uint32_t aoi_resolve_buckets(uint32_t requested)
 static uint64_t aoi_obj_hash(uint64_t id)
 {
     uint64_t k = id;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xff51afd7ed558ccdULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xc4ceb9fe1a85ec53ULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     return k;
 }
 
@@ -57,9 +57,9 @@ static uint64_t aoi_cell_hash(int32_t cx, int32_t cy, int32_t cz)
     k = k * 131u + (uint64_t)(uint32_t)cx;
     k = k * 131u + (uint64_t)(uint32_t)cy;
     k = k * 131u + (uint64_t)(uint32_t)cz;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xff51afd7ed558ccdULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     return k;
 }
 

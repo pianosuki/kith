@@ -222,14 +222,14 @@ static int test_histogram(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_validation();
-    rc |= test_default_and_prefix();
-    rc |= test_arg_validation();
-    rc |= test_label_identity();
-    rc |= test_null_key_label_skipped();
-    rc |= test_name_kind_families_render_separately();
-    rc |= test_gauge_signed();
-    rc |= test_histogram();
+    rc += test_create_validation() != 0;
+    rc += test_default_and_prefix() != 0;
+    rc += test_arg_validation() != 0;
+    rc += test_label_identity() != 0;
+    rc += test_null_key_label_skipped() != 0;
+    rc += test_name_kind_families_render_separately() != 0;
+    rc += test_gauge_signed() != 0;
+    rc += test_histogram() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "metrics registry tests FAILED\n");

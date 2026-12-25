@@ -36,7 +36,7 @@ enum : uint64_t
 
 static uint64_t uring_encode_gen(uint32_t gen, int fd)
 {
-    return ((uint64_t)gen << 32) | (uint32_t)fd;
+    return ((uint64_t)gen << 32u) | (uint32_t)fd;
 }
 
 static int uring_decode_fd(uint64_t data)
@@ -46,7 +46,7 @@ static int uring_decode_fd(uint64_t data)
 
 static uint32_t uring_decode_gen(uint64_t data)
 {
-    return (uint32_t)(data >> 32);
+    return (uint32_t)(data >> 32u);
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ static unsigned int to_poll_mask(unsigned int events)
     return mask;
 }
 
-static unsigned int from_poll_mask(short revents)
+static unsigned int from_poll_mask(unsigned int revents)
 {
     unsigned int mask = 0;
     if (revents & POLLIN)
@@ -78,7 +78,7 @@ static unsigned int from_poll_mask(short revents)
     {
         mask |= KITH_REACTOR_OUT;
     }
-    if (revents & (POLLHUP | POLLRDHUP))
+    if (revents & ((unsigned int)POLLHUP | POLLRDHUP))
     {
         mask |= KITH_REACTOR_HUP;
     }
@@ -195,7 +195,7 @@ static bool uring_process_cqe(struct uring_backend *b,
         return false;
     }
 
-    unsigned int revents = from_poll_mask(cqe->res >= 0 ? (short)cqe->res : 0);
+    unsigned int revents = from_poll_mask(cqe->res >= 0 ? (unsigned int)cqe->res : 0u);
     if (revents != 0)
     {
         // The one-shot poll is consumed for the dispatch. A handler that
@@ -304,7 +304,7 @@ static int uring_init(const kith_allocator_t *alloc, void **out_data, unsigned i
     {
         struct io_uring_params p = {};
         p.flags |= IORING_SETUP_CLAMP;
-        rc = io_uring_queue_init_params((unsigned int)(max_fds + 16), &b->ring, &p);
+        rc = io_uring_queue_init_params(max_fds + 16u, &b->ring, &p);
         attempts++;
     } while (rc == -EINTR && attempts < URING_INIT_RETRY_ATTEMPTS);
     if (rc < 0)
@@ -338,7 +338,7 @@ static int uring_init(const kith_allocator_t *alloc, void **out_data, unsigned i
     }
     b->wake_fd = wake_fd;
 
-    b->fd_capacity = (unsigned int)(max_fds + 16);
+    b->fd_capacity = max_fds + 16u;
     b->fd_entries = kith_alloc_zero(alloc, b->fd_capacity, sizeof(struct uring_fd_entry));
     if (b->fd_entries == nullptr)
     {

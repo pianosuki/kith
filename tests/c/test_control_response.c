@@ -161,9 +161,9 @@ static int test_reject_overflow_shapes(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_builder_sequence();
-    rc |= test_header_validation();
-    rc |= test_reject_overflow_shapes();
+    rc += test_builder_sequence() != 0;
+    rc += test_header_validation() != 0;
+    rc += test_reject_overflow_shapes() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "control response tests FAILED\n");

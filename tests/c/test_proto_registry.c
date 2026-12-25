@@ -118,12 +118,12 @@ static int test_arg_validation(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_register_and_lookup();
-    rc |= test_register_idempotent();
-    rc |= test_register_name_conflict();
-    rc |= test_register_id_conflict();
-    rc |= test_lookup_missing();
-    rc |= test_arg_validation();
+    rc += test_register_and_lookup() != 0;
+    rc += test_register_idempotent() != 0;
+    rc += test_register_name_conflict() != 0;
+    rc += test_register_id_conflict() != 0;
+    rc += test_lookup_missing() != 0;
+    rc += test_arg_validation() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "proto registry tests FAILED\n");

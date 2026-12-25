@@ -101,13 +101,15 @@ static int test_storage_allocation(void)
 {
     int failures = 0;
     struct allocation_state state = {0};
-    kith_allocator_t alloc = {.size = sizeof(alloc),
-                              .abi_version = KITH_ABI_VERSION,
-                              .alloc = test_alloc,
-                              .alloc_zero = test_zero,
-                              .realloc = test_realloc,
-                              .free = test_free,
-                              .user_data = &state};
+    kith_allocator_t alloc = {
+        .size = sizeof(alloc),
+        .abi_version = KITH_ABI_VERSION,
+        .alloc = test_alloc,
+        .alloc_zero = test_zero,
+        .realloc = test_realloc,
+        .free = test_free,
+        .user_data = &state,
+    };
     kith_sim_model_t *model = nullptr;
     CHECK(kith_sim_model_storage_create(1, nullptr, nullptr) == kith_error_return(KITH_EINVAL));
     for (size_t fail_at = 1; fail_at <= 2; ++fail_at)
@@ -152,20 +154,24 @@ static int test_external_model(void)
 {
     int failures = 0;
     struct allocation_state state = {0};
-    kith_allocator_t alloc = {.size = sizeof(alloc),
-                              .abi_version = KITH_ABI_VERSION,
-                              .alloc = test_alloc,
-                              .alloc_zero = test_zero,
-                              .realloc = test_realloc,
-                              .free = test_free,
-                              .user_data = &state};
-    kith_sim_model_vtable_t vt = {.size = sizeof(vt),
-                                  .abi_version = KITH_ABI_VERSION,
-                                  .init = model_init,
-                                  .destroy = kith_sim_model_storage_destroy,
-                                  .step = model_step,
-                                  .apply_input = model_input,
-                                  .load_behavior = model_load};
+    kith_allocator_t alloc = {
+        .size = sizeof(alloc),
+        .abi_version = KITH_ABI_VERSION,
+        .alloc = test_alloc,
+        .alloc_zero = test_zero,
+        .realloc = test_realloc,
+        .free = test_free,
+        .user_data = &state,
+    };
+    kith_sim_model_vtable_t vt = {
+        .size = sizeof(vt),
+        .abi_version = KITH_ABI_VERSION,
+        .init = model_init,
+        .destroy = kith_sim_model_storage_destroy,
+        .step = model_step,
+        .apply_input = model_input,
+        .load_behavior = model_load,
+    };
     kith_sim_t *sim = nullptr;
     kith_sim_model_t *model = nullptr;
     CHECK(kith_sim_create(nullptr, nullptr, &sim) == 0);

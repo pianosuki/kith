@@ -43,8 +43,10 @@ static int check_cond(bool ok, int line)
 
 static void sleep_us(uint64_t us)
 {
-    struct timespec pause = {.tv_sec = (time_t)(us / 1000000u),
-                             .tv_nsec = (long)(us % 1000000u) * 1000L};
+    struct timespec pause = {
+        .tv_sec = (time_t)(us / 1000000u),
+        .tv_nsec = (long)(us % 1000000u) * 1000L,
+    };
     nanosleep(&pause, nullptr);
 }
 
@@ -521,11 +523,11 @@ int main(void)
 {
     (void)signal(SIGPIPE, SIG_IGN);
     int rc = 0;
-    rc |= test_totals_zero_and_guards();
-    rc |= test_delivery_totals_inline_fold();
-    rc |= test_delivery_totals_executor_fold();
-    rc |= test_session_delivery_totals_partition();
-    rc |= test_view_totals_visits();
+    rc += test_totals_zero_and_guards() != 0;
+    rc += test_delivery_totals_inline_fold() != 0;
+    rc += test_delivery_totals_executor_fold() != 0;
+    rc += test_session_delivery_totals_partition() != 0;
+    rc += test_view_totals_visits() != 0;
     if (rc == 0)
     {
         (void)printf("gateway totals: all tests passed\n");

@@ -267,13 +267,13 @@ static int test_bus_add_member(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_bus_create_arg_validation();
-    rc |= test_bus_membership();
-    rc |= test_bus_add_member();
-    rc |= test_bus_subscribe_refcount();
-    rc |= test_bus_publish_drain_roundtrip();
-    rc |= test_bus_drain_count_only();
-    rc |= test_bus_drain_small_buffer();
+    rc += test_bus_create_arg_validation() != 0;
+    rc += test_bus_membership() != 0;
+    rc += test_bus_add_member() != 0;
+    rc += test_bus_subscribe_refcount() != 0;
+    rc += test_bus_publish_drain_roundtrip() != 0;
+    rc += test_bus_drain_count_only() != 0;
+    rc += test_bus_drain_small_buffer() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "coord bus tests FAILED\n");

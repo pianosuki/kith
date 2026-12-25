@@ -116,9 +116,9 @@ static int32_t gateway_cell_chebyshev(const kith_fabric_cell_key_t *a,
 static uint64_t gateway_view_id_mix(uint64_t id)
 {
     uint64_t k = id;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xff51afd7ed558ccdULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     return k;
 }
 
@@ -442,7 +442,7 @@ static size_t gateway_crowd_exit_margin(const kith_gateway_t *gateway, size_t bu
     {
         return gateway->crowd_exit_margin;
     }
-    size_t margin = budget >> 3;
+    size_t margin = budget >> 3u;
     return margin < 2u ? 2u : margin;
 }
 

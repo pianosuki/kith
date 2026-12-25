@@ -22,11 +22,11 @@ static size_t sim_store_mask(size_t buckets)
 
 static size_t sim_hash_actor(uint64_t k)
 {
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xff51afd7ed558ccdULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xc4ceb9fe1a85ec53ULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     return (size_t)k;
 }
 
@@ -37,9 +37,9 @@ static uint64_t sim_cell_mix(uint32_t zone, int32_t cx, int32_t cy, int32_t cz, 
     k = k * 131u + (uint64_t)(uint32_t)cy;
     k = k * 131u + (uint64_t)(uint32_t)cz;
     k = k * 131u + (uint64_t)lod;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xff51afd7ed558ccdULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     return k;
 }
 

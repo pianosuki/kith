@@ -47,7 +47,7 @@ static bool set_nonblocking_cloexec(int fd)
     {
         return false;
     }
-    if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
+    if (fcntl(fd, F_SETFL, (int)((unsigned int)flags | O_NONBLOCK)) < 0)
     {
         return false;
     }
@@ -56,7 +56,7 @@ static bool set_nonblocking_cloexec(int fd)
     {
         return false;
     }
-    if (fcntl(fd, F_SETFD, fdflags | FD_CLOEXEC) < 0)
+    if (fcntl(fd, F_SETFD, (int)((unsigned int)fdflags | FD_CLOEXEC)) < 0)
     {
         return false;
     }

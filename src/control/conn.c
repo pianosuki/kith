@@ -40,7 +40,7 @@ static bool set_nonblocking(int fd)
     {
         return false;
     }
-    return fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0;
+    return fcntl(fd, F_SETFL, (int)((unsigned int)flags | O_NONBLOCK)) == 0;
 }
 
 static void
@@ -528,12 +528,9 @@ void control_conn_event_handler(int fd, unsigned int events, void *ctx)
         return;
     }
 
-    if ((events & KITH_REACTOR_IN) != 0u)
+    if ((events & KITH_REACTOR_IN) != 0u && conn->state == KITH_CONTROL_CONN_READING)
     {
-        if (conn->state == KITH_CONTROL_CONN_READING)
-        {
-            handle_read(ctrl, conn);
-        }
+        handle_read(ctrl, conn);
     }
 
     if (conn->fd < 0)

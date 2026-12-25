@@ -138,7 +138,7 @@ static int test_pool_recycle(void)
      * 1024 releases populate the cache and subsequent releases free directly. */
     enum
     {
-        N = 1100
+        N = 1100,
     };
     for (int i = 0; i < N; ++i)
     {
@@ -179,11 +179,11 @@ static int test_arg_validation(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_and_data();
-    rc |= test_refcount();
-    rc |= test_size_classes();
-    rc |= test_pool_recycle();
-    rc |= test_arg_validation();
+    rc += test_create_and_data() != 0;
+    rc += test_refcount() != 0;
+    rc += test_size_classes() != 0;
+    rc += test_pool_recycle() != 0;
+    rc += test_arg_validation() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "net frame tests FAILED\n");

@@ -249,12 +249,12 @@ static int test_destroy_while_run_aborts(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_null_handle();
-    rc |= test_shutdown_before_run();
-    rc |= test_shutdown_idempotent();
-    rc |= test_run_after_run();
-    rc |= test_run_loop_shutdown_from_thread();
-    rc |= test_destroy_while_run_aborts();
+    rc += test_null_handle() != 0;
+    rc += test_shutdown_before_run() != 0;
+    rc += test_shutdown_idempotent() != 0;
+    rc += test_run_after_run() != 0;
+    rc += test_run_loop_shutdown_from_thread() != 0;
+    rc += test_destroy_while_run_aborts() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server run tests FAILED\n");

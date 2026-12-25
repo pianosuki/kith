@@ -87,8 +87,8 @@ static int test_recorder_delta_folding(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_note_and_getter();
-    rc |= test_recorder_delta_folding();
+    rc += test_note_and_getter() != 0;
+    rc += test_recorder_delta_folding() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "python handler exception tests FAILED\n");

@@ -174,11 +174,11 @@ static int test_reconnect_due_arms_past_deadline(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_null_client();
-    rc |= test_ping_due_enqueues_once();
-    rc |= test_ping_disabled_without_type_or_interval();
-    rc |= test_full_queue_reports_estate();
-    rc |= test_reconnect_due_arms_past_deadline();
+    rc += test_null_client() != 0;
+    rc += test_ping_due_enqueues_once() != 0;
+    rc += test_ping_disabled_without_type_or_interval() != 0;
+    rc += test_full_queue_reports_estate() != 0;
+    rc += test_reconnect_due_arms_past_deadline() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "client tick tests FAILED\n");

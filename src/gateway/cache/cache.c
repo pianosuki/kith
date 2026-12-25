@@ -317,7 +317,7 @@ static void gateway_cache_evict(struct gateway_cache *c, struct gateway_cache_no
 // snapshot and reports -KITH_ERANGE rather than dropping actors.
 enum
 {
-    GATEWAY_CACHE_COPY_ATTEMPTS = 3
+    GATEWAY_CACHE_COPY_ATTEMPTS = 3,
 };
 
 // Grow the node's staging buffer to hold at least @p rows. Grow-only: a

@@ -309,10 +309,10 @@ static int test_dispatch_total_increments(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_phase_stats_arg_validation();
-    rc |= test_fabric_publish_total_increments();
-    rc |= test_phase_stats_monotonic_across_ticks();
-    rc |= test_dispatch_total_increments();
+    rc += test_phase_stats_arg_validation() != 0;
+    rc += test_fabric_publish_total_increments() != 0;
+    rc += test_phase_stats_monotonic_across_ticks() != 0;
+    rc += test_dispatch_total_increments() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway phase stats tests FAILED\n");

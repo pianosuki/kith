@@ -248,11 +248,11 @@ static int test_box_exact_compare(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_sphere_radius_wrap_excludes();
-    rc |= test_sphere_distance_wrap_includes();
-    rc |= test_sphere_sum_overflow_boundary();
-    rc |= test_sphere_sub_overflow_delta();
-    rc |= test_box_exact_compare();
+    rc += test_sphere_radius_wrap_excludes() != 0;
+    rc += test_sphere_distance_wrap_includes() != 0;
+    rc += test_sphere_sum_overflow_boundary() != 0;
+    rc += test_sphere_sub_overflow_delta() != 0;
+    rc += test_box_exact_compare() != 0;
 
     if (rc != 0)
     {

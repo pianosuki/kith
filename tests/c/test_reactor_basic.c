@@ -441,7 +441,7 @@ static int test_mod_dispatch_invariant(int mode)
     CHECK(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, fds) == 0);
     int flags = fcntl(fds[0], F_GETFL);
     CHECK(flags >= 0);
-    CHECK(fcntl(fds[0], F_SETFL, flags | O_NONBLOCK) == 0);
+    CHECK(fcntl(fds[0], F_SETFL, (int)((unsigned int)flags | O_NONBLOCK)) == 0);
 
     struct mod_stress_ctx st = {.reactor = reactor, .dispatches = 0, .mode = mode};
     atomic_init(&st.dispatches, 0);
@@ -453,7 +453,7 @@ static int test_mod_dispatch_invariant(int mode)
 
     enum
     {
-        MESSAGES = 32
+        MESSAGES = 32,
     };
     for (int i = 1; i <= MESSAGES; i++)
     {
@@ -729,28 +729,28 @@ static int test_multi_producer_submit(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_defaults();
-    rc |= test_create_params();
-    rc |= test_create_null_out();
-    rc |= test_create_bad_abi();
-    rc |= test_create_undersized();
-    rc |= test_destroy_null();
-    rc |= test_add_fd();
-    rc |= test_mod_del();
-    rc |= test_run_null();
-    rc |= test_run_empty_returns();
-    rc |= test_stop_null();
-    rc |= test_run_resumes_after_stop();
-    rc |= test_stop_before_run_stops_next_run();
-    rc |= test_now_ms_null();
-    rc |= test_create_destroy_cycle();
-    rc |= test_add_null_reactor();
-    rc |= test_add_negative_fd();
-    rc |= test_mod_del_null();
-    rc |= test_mod_dispatch_invariant(0);
-    rc |= test_mod_dispatch_invariant(1);
-    rc |= test_multi_producer_submit();
-    rc |= test_destroy_while_run_aborts();
+    rc += test_create_defaults() != 0;
+    rc += test_create_params() != 0;
+    rc += test_create_null_out() != 0;
+    rc += test_create_bad_abi() != 0;
+    rc += test_create_undersized() != 0;
+    rc += test_destroy_null() != 0;
+    rc += test_add_fd() != 0;
+    rc += test_mod_del() != 0;
+    rc += test_run_null() != 0;
+    rc += test_run_empty_returns() != 0;
+    rc += test_stop_null() != 0;
+    rc += test_run_resumes_after_stop() != 0;
+    rc += test_stop_before_run_stops_next_run() != 0;
+    rc += test_now_ms_null() != 0;
+    rc += test_create_destroy_cycle() != 0;
+    rc += test_add_null_reactor() != 0;
+    rc += test_add_negative_fd() != 0;
+    rc += test_mod_del_null() != 0;
+    rc += test_mod_dispatch_invariant(0) != 0;
+    rc += test_mod_dispatch_invariant(1) != 0;
+    rc += test_multi_producer_submit() != 0;
+    rc += test_destroy_while_run_aborts() != 0;
 
     if (rc != 0)
     {

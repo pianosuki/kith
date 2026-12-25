@@ -485,9 +485,9 @@ static bool spatial_decode_input(const void *payload, uint32_t len, struct spati
     }
     rec->actor_id = actor_id;
     rec->input_tick = tick;
-    rec->move_x = (int16_t)(uint16_t)((uint16_t)p[12] | ((uint16_t)p[13] << 8u));
-    rec->move_y = (int16_t)(uint16_t)((uint16_t)p[14] | ((uint16_t)p[15] << 8u));
-    rec->move_z = (int16_t)(uint16_t)((uint16_t)p[16] | ((uint16_t)p[17] << 8u));
+    rec->move_x = (int16_t)(uint16_t)((unsigned int)p[12] | ((unsigned int)p[13] << 8u));
+    rec->move_y = (int16_t)(uint16_t)((unsigned int)p[14] | ((unsigned int)p[15] << 8u));
+    rec->move_z = (int16_t)(uint16_t)((unsigned int)p[16] | ((unsigned int)p[17] << 8u));
     rec->flags = p[18];
     memset(rec->pad, 0, sizeof(rec->pad));
     return true;

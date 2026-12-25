@@ -382,13 +382,13 @@ static int test_drain_removed_cell(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_subscription_add_remove();
-    rc |= test_drain_fanout();
-    rc |= test_drain_seq_tie_order();
-    rc |= test_drain_counting_mode();
-    rc |= test_drain_truncated();
-    rc |= test_drain_multiple_subscriptions();
-    rc |= test_drain_removed_cell();
+    rc += test_subscription_add_remove() != 0;
+    rc += test_drain_fanout() != 0;
+    rc += test_drain_seq_tie_order() != 0;
+    rc += test_drain_counting_mode() != 0;
+    rc += test_drain_truncated() != 0;
+    rc += test_drain_multiple_subscriptions() != 0;
+    rc += test_drain_removed_cell() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "fabric subscription tests FAILED\n");

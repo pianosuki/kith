@@ -114,10 +114,10 @@ static int test_log_arg_validation(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_noop_logger();
-    rc |= test_create_validation();
-    rc |= test_level_get_set_enabled();
-    rc |= test_log_arg_validation();
+    rc += test_noop_logger() != 0;
+    rc += test_create_validation() != 0;
+    rc += test_level_get_set_enabled() != 0;
+    rc += test_log_arg_validation() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "logger create tests FAILED\n");

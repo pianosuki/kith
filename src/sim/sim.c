@@ -400,11 +400,11 @@ static size_t sim_pending_mask(const struct sim_pending_map *m)
 
 static size_t sim_hash_u64(uint64_t k)
 {
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xff51afd7ed558ccdULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     k *= 0xc4ceb9fe1a85ec53ULL;
-    k ^= k >> 33;
+    k ^= k >> 33u;
     return (size_t)k;
 }
 

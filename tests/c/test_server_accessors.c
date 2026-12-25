@@ -128,10 +128,10 @@ static int test_borrowed_proto_registers_type(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_null_server_accessors();
-    rc |= test_default_topology_exposes_planes();
-    rc |= test_embedded_topology_exposes_planes();
-    rc |= test_borrowed_proto_registers_type();
+    rc += test_null_server_accessors() != 0;
+    rc += test_default_topology_exposes_planes() != 0;
+    rc += test_embedded_topology_exposes_planes() != 0;
+    rc += test_borrowed_proto_registers_type() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server accessor tests FAILED\n");

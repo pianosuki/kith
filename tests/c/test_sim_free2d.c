@@ -159,10 +159,10 @@ static int test_step_no_input_holds(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_step_apply_input();
-    rc |= test_run_flag_uses_run_speed();
-    rc |= test_load_behavior_is_noop();
-    rc |= test_step_no_input_holds();
+    rc += test_create_step_apply_input() != 0;
+    rc += test_run_flag_uses_run_speed() != 0;
+    rc += test_load_behavior_is_noop() != 0;
+    rc += test_step_no_input_holds() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "sim free2d tests FAILED\n");

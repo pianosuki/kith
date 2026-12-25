@@ -165,9 +165,9 @@ static int test_create_handler_table_size(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_create_arg_validation();
-    rc |= test_create_params_validation();
-    rc |= test_create_handler_table_size();
+    rc += test_create_arg_validation() != 0;
+    rc += test_create_params_validation() != 0;
+    rc += test_create_handler_table_size() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "gateway create tests FAILED\n");

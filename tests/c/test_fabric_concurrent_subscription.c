@@ -205,8 +205,8 @@ static int test_concurrent_subscription_lifecycle(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_concurrent_add_drain_publish();
-    rc |= test_concurrent_subscription_lifecycle();
+    rc += test_concurrent_add_drain_publish() != 0;
+    rc += test_concurrent_subscription_lifecycle() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "fabric concurrent subscription tests FAILED\n");

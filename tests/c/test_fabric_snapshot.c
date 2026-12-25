@@ -344,12 +344,12 @@ static int test_snapshot_truncation_reports_needed_size(void)
 int main(void)
 {
     int rc = 0;
-    rc |= test_snapshot_full();
-    rc |= test_snapshot_reduced();
-    rc |= test_snapshot_update_seq_tiering();
-    rc |= test_snapshot_crowd();
-    rc |= test_snapshot_ordering();
-    rc |= test_snapshot_truncation_reports_needed_size();
+    rc += test_snapshot_full() != 0;
+    rc += test_snapshot_reduced() != 0;
+    rc += test_snapshot_update_seq_tiering() != 0;
+    rc += test_snapshot_crowd() != 0;
+    rc += test_snapshot_ordering() != 0;
+    rc += test_snapshot_truncation_reports_needed_size() != 0;
     if (rc != 0)
     {
         (void)fprintf(stderr, "fabric snapshot tests FAILED\n");

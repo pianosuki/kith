@@ -177,7 +177,7 @@ static int deliver_and_capture(struct fixture *fx,
     {
         return -1;
     }
-    const uint16_t count = (uint16_t)((uint16_t)header[10] << 8u | header[11]);
+    const uint16_t count = (uint16_t)((unsigned int)header[10] << 8u | header[11]);
     const size_t rest = (size_t)count * GATEWAY_DELIVERY_PAYLOAD_SIZE;
     if (rest > 0u)
     {
@@ -1064,13 +1064,15 @@ static int test_tiered_insert_preserves_order_and_suppression(void)
     CHECK(fx.client_fd >= 0);
     CHECK(kith_net_accept(fx.net, &fx.conn) == 0);
     struct moving_allocator state = {0};
-    const kith_allocator_t allocator = {.size = sizeof(allocator),
-                                        .abi_version = KITH_ABI_VERSION,
-                                        .user_data = &state,
-                                        .alloc = moving_alloc,
-                                        .alloc_zero = moving_alloc_zero,
-                                        .realloc = moving_realloc,
-                                        .free = moving_free};
+    const kith_allocator_t allocator = {
+        .size = sizeof(allocator),
+        .abi_version = KITH_ABI_VERSION,
+        .user_data = &state,
+        .alloc = moving_alloc,
+        .alloc_zero = moving_alloc_zero,
+        .realloc = moving_realloc,
+        .free = moving_free,
+    };
     kith_gateway_session_t *session = nullptr;
     CHECK(kith_gateway_session_create(
               fx.gw, fx.conn, KITH_GATEWAY_SESSION_SUBSCRIBER, 1u, &allocator, &session) == 0);
@@ -1113,15 +1115,15 @@ int main(void)
 {
     (void)signal(SIGPIPE, SIG_IGN);
     int rc = 0;
-    rc |= test_tiered_first_send_then_suppression();
-    rc |= test_tiered_reduced_cadence_and_max_gap();
-    rc |= test_tiered_config_validation();
-    rc |= test_tiered_max_gap_floor();
-    rc |= test_tiered_stationary_cellmate_stays_suppressed();
-    rc |= test_tiered_tier_upgrade_rediffers_unchanged_artifact();
-    rc |= test_tiered_rebind_sweeps_old_self_entry();
-    rc |= test_tiered_payload_equivalence_randomized();
-    rc |= test_tiered_insert_preserves_order_and_suppression();
+    rc += test_tiered_first_send_then_suppression() != 0;
+    rc += test_tiered_reduced_cadence_and_max_gap() != 0;
+    rc += test_tiered_config_validation() != 0;
+    rc += test_tiered_max_gap_floor() != 0;
+    rc += test_tiered_stationary_cellmate_stays_suppressed() != 0;
+    rc += test_tiered_tier_upgrade_rediffers_unchanged_artifact() != 0;
+    rc += test_tiered_rebind_sweeps_old_self_entry() != 0;
+    rc += test_tiered_payload_equivalence_randomized() != 0;
+    rc += test_tiered_insert_preserves_order_and_suppression() != 0;
     if (rc == 0)
     {
         (void)printf("gateway tiered: all tests passed\n");

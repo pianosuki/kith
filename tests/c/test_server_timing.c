@@ -49,9 +49,10 @@ static int test_jitter_and_stalls(void)
 
 int main(void)
 {
-    int rc = test_deadlines() | test_jitter_and_stalls();
-    rc |= server_tick_deadline(123u, 456u, 1001u) != 456u;
-    rc |= server_tick_deadline(123u, 456u, UINT16_MAX) != 456u;
+    int rc = test_deadlines() != 0;
+    rc += test_jitter_and_stalls() != 0;
+    rc += server_tick_deadline(123u, 456u, 1001u) != 456u;
+    rc += server_tick_deadline(123u, 456u, UINT16_MAX) != 456u;
     if (rc != 0)
     {
         (void)fprintf(stderr, "server rational timing tests failed\n");
