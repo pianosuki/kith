@@ -64,25 +64,18 @@ while IFS= read -r -d '' file; do
 done < <(git ls-files -z "*.md")
 
 echo "==> format.sh: trivial whitespace/line-ending/BOM fixers"
-# Apply the same four invariants check_trivial_fixers.py verifies. These are
-# cheap to do in shell and avoid a Python dependency for the fix path; the
-# checker remains the source of truth for what "compliant" means.
 fix_trivial() {
-    local file="$1"
-    [ -f "$file" ] || return 0
-    # Skip binary files (NUL byte in leading chunk).
-    if head -c 8192 "$file" | LC_ALL=C grep -q $'\x00'; then
+    local file="$1" prefix LC_ALL=C
+    [ -s "$file" ] || return 0
+    # A short successful read ends at a NUL within the checker's 8 KiB probe.
+    if IFS= read -r -d '' -n 8192 prefix < "$file" && [ "${#prefix}" -lt 8192 ]; then
         return 0
     fi
-    # Strip UTF-8 BOM, normalize CRLF/CR to LF, strip trailing whitespace,
-    # and ensure exactly one trailing newline. perl handles all four in one
-    # pass over the file content read as bytes.
     perl -0777 -pi -e '
-        s/^\xEF\xBB\xBF//;          # strip leading BOM
-        s/\r\n/\n/g;                # CRLF -> LF
-        s/\r/\n/g;                  # bare CR -> LF
-        s/[ \t]+\n/\n/g;            # trailing whitespace before newline
-        s/\n\z/\n/;                 # ensure exactly one trailing newline
+        s/^\xEF\xBB\xBF//;
+        s/\r\n?/\n/g;
+        s/[ \t]+$//mg;
+        s/\n*\z/\n/;
     ' "$file"
 }
 

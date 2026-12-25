@@ -321,22 +321,22 @@ if [ "$stage_build" -eq 1 ]; then
                     fi
                 else
                     out="$(checksec --file="$bin" 2>&1)"
-                    if ! printf '%s' "$out" | grep -q "Full RELRO"; then
+                    if ! grep -q "Full RELRO" <<< "$out"; then
                         echo "verify.sh: RELRO not full for $bin" >&2
                         hardening_failed=1
                     fi
-                    if ! printf '%s' "$out" | grep -qi "canary found"; then
+                    if ! grep -qi "canary found" <<< "$out"; then
                         echo "verify.sh: stack canary missing for $bin" >&2
                         hardening_failed=1
                     fi
-                    if ! printf '%s' "$out" | grep -q "NX enabled"; then
+                    if ! grep -q "NX enabled" <<< "$out"; then
                         echo "verify.sh: NX disabled for $bin" >&2
                         hardening_failed=1
                     fi
                     case "$bin" in
                         *.so | *.so.*) ;;
                         *)
-                            if ! printf '%s' "$out" | grep -qi "PIE enabled"; then
+                            if ! grep -qi "PIE enabled" <<< "$out"; then
                                 echo "verify.sh: PIE not enabled for $bin" >&2
                                 hardening_failed=1
                             fi
@@ -347,8 +347,8 @@ if [ "$stage_build" -eq 1 ]; then
                     # readelf. Fail closed when readelf is unavailable
                     # rather than silently skipping the CFI check.
                     if command -v readelf >/dev/null 2>&1; then
-                        if ! readelf -n "$bin" 2>/dev/null \
-                                | grep -qiE "IBT|SHSTK|BTI"; then
+                        if ! notes="$(readelf -n "$bin" 2>/dev/null)" ||
+                                ! grep -qiE "IBT|SHSTK|BTI" <<< "$notes"; then
                             echo "verify.sh: CFI markers not found for $bin" >&2
                             hardening_failed=1
                         fi
@@ -426,7 +426,7 @@ if [ "$stage_build" -eq 1 ]; then
     if command -v pkg-config >/dev/null 2>&1; then
         pc_modversion="$(PKG_CONFIG_PATH="$consumer_prefix/lib/pkgconfig" \
             pkg-config --modversion kith 2>&1)"
-        if ! printf '%s' "$pc_modversion" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+        if ! grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' <<< "$pc_modversion"; then
             echo "verify.sh: pkg-config --modversion kith = '$pc_modversion', expected a dotted triple" >&2
             fail "build (consumer pkg-config modversion)"
         fi
