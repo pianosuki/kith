@@ -164,11 +164,8 @@ def _snapshot(lib: ctypes.CDLL, reply_ptr: object) -> Reply:
     for r in range(n_rows):
         row: list[str | None] = []
         for c in range(n_cols):
-            length = ctypes.c_size_t(0)
-            cell = lib.kith_db_reply_value(reply_ptr, r, c, ctypes.byref(length))
-            row.append(
-                None if not cell else ctypes.string_at(cell, int(length.value)).decode("utf-8")
-            )
+            cell = lib.kith_db_reply_value(reply_ptr, r, c, None)
+            row.append(None if cell is None else cell.decode("utf-8"))
         rows.append(tuple(row))
     return Reply(tuple(rows))
 

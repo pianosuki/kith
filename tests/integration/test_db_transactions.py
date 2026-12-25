@@ -176,8 +176,8 @@ def test_query_rows_and_nulls(pg_env: dict[str, Any], pg_schema: str) -> None:
             assert reply.rows == (("42",),)
             assert reply.value(0, 0) == "42"
 
-            reply = await db.query("SELECT NULL::int AS n, 7::int AS v")
-            assert reply.rows == ((None, "7"),)
+            reply = await db.query("SELECT NULL::int AS n, 7::int AS v, $1::text AS empty", [""])
+            assert reply.rows == ((None, "7", ""),)
             assert reply.value(0, 0) is None
         finally:
             db.close()
