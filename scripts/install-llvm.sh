@@ -2,8 +2,8 @@
 # Install the stable native toolchain into a private, checksummed prefix.
 set -euo pipefail
 
-version=23.1.5
-sha256=f72edb0b36580ece7f52e23858f00c18fad4e87395ea7ad05d7e55c39f8fc78a
+version=23.1.8
+sha256=086f7f95f2273575072ad9adaabb5336eaa81ea3a9636543c08ef956de4e3d9e
 prefix="$(realpath -m "${1:?usage: install-llvm.sh PREFIX CACHE}")"
 cache="$(realpath -m "${2:?usage: install-llvm.sh PREFIX CACHE}")"
 archive="LLVM-${version}-Linux-X64.tar.xz"
@@ -15,6 +15,7 @@ if [ "$(uname -s)" != Linux ] || [ "$(uname -m)" != x86_64 ]; then
 fi
 if [ -f "$prefix/.source-sha256" ] && [ "$(cat "$prefix/.source-sha256")" = "$sha256" ]; then
     test -x "$prefix/native-bin/clang"
+    test -x "$prefix/bin/llvm-symbolizer"
     "$prefix/bin/clang" --version
     exit 0
 fi
@@ -32,20 +33,18 @@ else
 fi
 stage="$(mktemp -d "${prefix}.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
-tar -xJf "$cache/$archive" -C "$stage" --strip-components=1
-for tool in clang clang++ ld.lld clang-tidy llvm-cov llvm-profdata; do
+# Keep development tools and compiler runtimes within the hosted runner's disk budget.
+tar -xJf "$cache/$archive" -C "$stage" --strip-components=1 --wildcards \
+    '*/bin/clang' '*/bin/clang-23' '*/bin/clang++' '*/bin/clangd' '*/bin/clang-tidy' \
+    '*/bin/run-clang-tidy' '*/bin/llvm-symbolizer' '*/bin/llvm-cov' '*/bin/llvm-profdata' \
+    '*/bin/llvm-ar' '*/bin/llvm-nm' '*/bin/llvm-ranlib' '*/bin/llvm-objcopy' \
+    '*/bin/ld.lld' '*/bin/lld' '*/share/clang*' '*/lib/clang/*'
+for tool in clang clang++ ld.lld clang-tidy run-clang-tidy llvm-cov llvm-profdata llvm-symbolizer; do
     test -x "$stage/bin/$tool"
 done
-if [ ! -x "$stage/bin/run-clang-tidy" ]; then
-    test -f "$stage/share/clang/run-clang-tidy.py"
-    ln -s ../share/clang/run-clang-tidy.py "$stage/bin/run-clang-tidy"
-fi
-# Keep the separately pinned formatter on PATH; compiler archives may ship a
-# newer formatter than the Python/pre-commit distribution channel.
 mkdir "$stage/native-bin"
 for binary in "$stage/bin/"*; do
     name="$(basename "$binary")"
-    case "$name" in clang-format*) continue ;; esac
     if [ -x "$binary" ] && [ ! -d "$binary" ]; then
         ln -s "../bin/$name" "$stage/native-bin/$name"
     fi

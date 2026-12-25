@@ -1,5 +1,5 @@
-# One-click development environment for kith: Clang 23.1.5, clangd, lld, CMake
-# 4.4, Ninja, Python 3.14/3.15, uv, pre-commit, plus the native build dependencies
+# One-click development environment for kith: Clang 23.1.8, clangd, lld, CMake
+# 4.5, Ninja, Python 3.14/3.15, uv, pre-commit, plus the native build dependencies
 # (liburing for the io_uring reactor backend, libpq and libhiredis for the db
 # and state libraries, libabigail for local ABI diffs). Built on the
 # devcontainers base image so Codespaces and VS Code Dev Containers get a
@@ -12,69 +12,31 @@
 
 # The digest pins the image bytes; the tag documents the intended version.
 # Bumping is deliberate: re-resolve the tag's digest and update both.
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae
+FROM mcr.microsoft.com/devcontainers/base:ubuntu26.04@sha256:e15941f70f26542ef9b0ef4bb64f88b8ecdfe8c3372e730ab6e405792805e742
 
 ARG BINDINGS_LLVM_VERSION=22
 ARG NINJA_VERSION=1.13.2
 ARG LIBURING_VERSION=2.15
 
-# --- Base packages -------------------------------------------------------
-# ca-certificates/curl/wget/gnupg/unzip/xz-utils: key and asset fetching and
-# source-tarball extraction. build-essential/pkg-config: compiling the C core
-# and probing liburing. software-properties-common: add-apt-repository for the
-# deadsnakes PPA (Python 3.14). libpq-dev/libhiredis-dev: the db and state
-# libraries' pkg-config probes (lib_db.cmake, lib_state.cmake) require the
-# matching dev headers. libabigail-dev/abigail-tools: local ABI diffs.
+# Ubuntu supplies the binding parser. The verified archive supplies native tools.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-        ca-certificates curl wget gnupg unzip xz-utils \
-        build-essential pkg-config \
-        software-properties-common \
-        libpq-dev libhiredis-dev \
-        libabigail-dev abigail-tools \
- && rm -rf /var/lib/apt/lists/*
-
-# --- Third-party APT repositories + their packages ------------------------
-# LLVM apt supplies the matching binding parser and headers. The stable
-# native compiler and analysis tools come from the verified archive below.
-# Kitware apt: recent CMake (>= 4.4); noble's stock cmake is too old.
-# GitHub CLI apt: recent gh; noble's stock gh is older.
-# deadsnakes PPA: Python 3.14 (noble ships 3.12).
-#
-# The binding parser is selected explicitly; PATH selects the native tools.
-RUN wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key \
-    | gpg --dearmor -o /usr/share/keyrings/llvm-snapshot.gpg \
- && echo "deb [signed-by=/usr/share/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/noble/ llvm-toolchain-noble-${BINDINGS_LLVM_VERSION} main" \
-    > /etc/apt/sources.list.d/llvm.list \
- && wget -qO- https://apt.kitware.com/keys/kitware-archive-latest.asc \
-    | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg \
- && echo "deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main" \
-    > /etc/apt/sources.list.d/kitware.list \
- && wget -qO /usr/share/keyrings/githubcli-archive-keyring.gpg \
-    https://cli.github.com/packages/githubcli-archive-keyring.gpg \
- && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
- && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-    > /etc/apt/sources.list.d/github-cli.list \
- && add-apt-repository -y ppa:deadsnakes/ppa \
- && apt-get update \
- && apt-get install -y --no-install-recommends \
-        clang-${BINDINGS_LLVM_VERSION} clang-tidy-${BINDINGS_LLVM_VERSION} libclang-${BINDINGS_LLVM_VERSION}-dev \
-        cmake \
-        python3.14 python3.14-dev python3.14-venv \
-        gh libzstd1 zlib1g libtinfo6 libedit2 libxml2 \
+        ca-certificates curl wget xz-utils unzip build-essential pkg-config \
+        libpq-dev libhiredis-dev libabigail-dev abigail-tools checksec \
+        clang-${BINDINGS_LLVM_VERSION} libclang-${BINDINGS_LLVM_VERSION}-dev \
+        gh libzstd1 zlib1g libtinfo6 libedit2 libxml2-16 \
  && rm -rf /var/lib/apt/lists/*
 
 # Stable compiler/tools use the same verified archive as CI. The parser stays
 # on LLVM 22 to match the supported clang2 package.
 COPY scripts/install-llvm.sh /tmp/install-llvm.sh
-RUN bash /tmp/install-llvm.sh /opt/kith/llvm-23.1.5 /tmp/llvm-cache \
+RUN bash /tmp/install-llvm.sh /opt/kith/llvm-23.1.8 /tmp/llvm-cache \
  && rm -rf /tmp/llvm-cache /tmp/install-llvm.sh
-ENV PATH="/opt/kith/llvm-23.1.5/native-bin:${PATH}" \
+ENV PATH="/opt/kith/llvm-23.1.8/native-bin:${PATH}" \
     KITH_BINDINGS_CLANG=/usr/bin/clang-22 \
     LIBCLANG_LIBRARY_FILE=/usr/lib/llvm-22/lib/libclang.so
 
 # --- Ninja (pinned, checksummed) ------------------------------------------
-# noble's ninja-build is 1.11, below the 1.12 floor; pull the official binary.
 # The checksum belongs to the pinned version: bump NINJA_VERSION and the
 # hash together.
 RUN curl -fsSL "https://github.com/ninja-build/ninja/releases/download/v${NINJA_VERSION}/ninja-linux.zip" \
@@ -85,11 +47,7 @@ RUN curl -fsSL "https://github.com/ninja-build/ninja/releases/download/v${NINJA_
  && rm /tmp/ninja.zip
 
 # --- liburing (pinned, checksummed, from source) ---------------------------
-# noble's liburing2 is 2.5, below the 2.7 floor the io_uring reactor backend
-# requires. The checksum belongs to the pinned version: bump LIBURING_VERSION
-# and the hash together. Installed to /usr/local so pkg-config (its default
-# search path includes /usr/local/lib/pkgconfig) and ldconfig (/usr/local/lib)
-# find it.
+# The source archive and checksum match CI.
 RUN curl -fsSL "https://github.com/axboe/liburing/archive/refs/tags/liburing-${LIBURING_VERSION}.tar.gz" \
     -o /tmp/liburing.tar.gz \
  && echo "8d052f2622dcb3678cbaee5ff582a87572672a6c0a56533cdda5b65cb636120a  /tmp/liburing.tar.gz" | sha256sum -c - \
@@ -109,7 +67,7 @@ RUN curl -fsSL "https://github.com/axboe/liburing/archive/refs/tags/liburing-${L
 # the tag's digest and update both. Installed to /usr/local/bin so it is
 # available to every user; postCreateCommand runs as the non-root "vscode"
 # user.
-COPY --from=ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 \
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f \
      /uv /uvx /usr/local/bin/
 
 # Exact compatibility runtimes are shared read-only; project environments stay
@@ -129,7 +87,9 @@ RUN uv python install --no-bin 3.14.10 3.15.2 3.14.10t 3.15.2t \
 RUN UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
     uv tool install --python python3.14 pre-commit==4.7.0 \
  && UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
-    uv tool install --python python3.14 clang-format==23.1.5 \
+    uv tool install --python python3.14 clang-format==23.1.8 \
+ && UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
+    uv tool install --python python3.14 cmake==4.5.1 \
  && ln -s /usr/local/bin/clang-format /usr/local/bin/clang-format-23 \
  && chmod -R a+rX /opt/uv-tools
 

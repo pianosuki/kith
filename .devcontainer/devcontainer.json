@@ -4,6 +4,9 @@
   "service": "dev",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "remoteUser": "vscode",
+  "remoteEnv": {
+    "PATH": "${containerWorkspaceFolder}/.venv/bin:${containerEnv:PATH}"
+  },
   "customizations": {
     "vscode": {
       "extensions": [
@@ -24,5 +27,5 @@
       }
     }
   },
-  "postCreateCommand": "uv sync && pre-commit install --install-hooks -t pre-commit -t pre-push -t commit-msg"
+  "postCreateCommand": "uv sync --frozen && pre-commit install --install-hooks -t pre-commit -t pre-push -t commit-msg"
 }

@@ -5,7 +5,7 @@ default_install_hook_types: [pre-commit, pre-push, commit-msg]
 # environment: each hook installs its declared additional_dependencies into an
 # isolated, version-pinned virtualenv, independent of the developer's project
 # venv or system python. Only clang-tidy stays language: system because it
-# needs the full host clang 22 C toolchain and compile database. The ctypes
+# needs the full host clang 23 C toolchain and compile database. The ctypes
 # drift hook runs under language: python with the clang2 pip wheel (LLVM 22
 # python bindings) but still loads the system libclang1-22 C library and
 # invokes the clang-22 driver for system-include discovery.
@@ -24,7 +24,7 @@ repos:
       - id: check-shebang-scripts-are-executable
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: v23.1.5
+    rev: v23.1.8
     hooks:
       - id: clang-format
         types_or: [c]
@@ -35,7 +35,7 @@ repos:
         args: [--dry-run, --Werror]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       # Shell scripts join the gate at warning severity; notes stay
       # informational. The platform wheels bundle the shellcheck binary,
@@ -64,7 +64,7 @@ repos:
         name: runtime-plane invariant enforcement
         entry: python tools/check_runtime_planes.py
         language: python
-        additional_dependencies: [pyyaml, clang2==22.1.8.post0]
+        additional_dependencies: [pyyaml==6.0.5, clang2==22.1.8.post0]
         pass_filenames: false
         files: '\.(c|h)$'
 
@@ -125,7 +125,7 @@ repos:
         # `ruff format` and `ruff check --fix` before comparing against the
         # checked-in bindings; without it the generated files are unformatted
         # and every header change looks like a spurious drift.
-        additional_dependencies: [clang2==22.1.8.post0, ruff==0.17.4]
+        additional_dependencies: [clang2==22.1.8.post0, ruff==0.17.8]
         pass_filenames: false
         files: 'include/kith/.*\.(h)$'
 
@@ -165,10 +165,10 @@ repos:
         additional_dependencies:
           - mdformat==1.0.0
           - mdformat-gfm==1.0.0
-          - markdown-it-py==4.2.0
-          - mdit-py-plugins==0.6.1
+          - markdown-it-py==4.4.0
+          - mdit-py-plugins==0.8.0
           - mdurl==0.1.2
-          - wcwidth==0.9.4
+          - wcwidth==0.9.6
         types: [markdown]
         exclude: '^third_party/|^tools/fixtures/'
 
@@ -181,14 +181,14 @@ repos:
 
       - id: vermin
         name: vermin (minimum python version)
-        entry: vermin --target=3.14- --no-tips .
+        entry: vermin --target=3.14- --no-tips --exclude-regex /build$ .
         language: python
-        additional_dependencies: [vermin]
+        additional_dependencies: [vermin==1.9.3]
         pass_filenames: false
         types_or: [python]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.4
+    rev: v0.17.8
     hooks:
       # Verify-only: neither hook fixes. `ruff check` reports lint
       # violations and exits non-zero; `ruff format --check` reports
@@ -207,7 +207,7 @@ repos:
         language: python
         types: [python]
         require_serial: true
-        additional_dependencies: [mypy==2.4.1, pytest==9.2.0, hatchling==1.33.0]
+        additional_dependencies: [mypy==2.5.0, pytest==9.2.0, hatchling==1.33.0]
         stages: [pre-push]
         exclude: '^tools/fixtures/'
 
@@ -255,7 +255,7 @@ repos:
         stages: [commit-msg]
 
   - repo: https://github.com/fsfe/reuse-tool
-    rev: v6.2.0
+    rev: v6.3.0
     hooks:
       - id: reuse
         stages: [manual]

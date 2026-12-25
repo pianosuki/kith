@@ -44,12 +44,12 @@ cd "$(dirname "$0")/.."
 # absent so a contributor knows exactly what to install before re-running.
 required_tools=(
     "clang|clang 22+ (apt: clang-22, brew: llvm@22, or https://releases.llvm.org)"
-    "clang-tidy-22|qualified LLVM 22 analyzer (apt: clang-tidy-22, or the development container)"
-    "clang-format-23|clang-format 23 (uv tool install clang-format==23.1.5, then ln -s ~/.local/bin/clang-format ~/.local/bin/clang-format-23; or apt.llvm.org: clang-format-23)"
-    "cmake|cmake 4.4+ (pip install cmake==4.4.4, or https://cmake.org/download)"
-    "ninja|ninja 1.13+ (apt: ninja-build, brew: ninja, pip: ninja==1.13.2)"
+    "clang-tidy|LLVM 23 analyzer (apt: clang-tidy, or the development container)"
+    "clang-format-23|clang-format 23 (uv tool install clang-format==23.1.8, then ln -s ~/.local/bin/clang-format ~/.local/bin/clang-format-23; or apt.llvm.org: clang-format-23)"
+    "cmake|CMake 4.4+ for native builds, 4.4.4+ for Python builds (pip install cmake==4.5.1)"
+    "ninja|Ninja 1.13+ for native builds, 1.13.2+ for Python builds (pip install ninja==1.13.2)"
     "python3|python 3.14+ (https://www.python.org, or uv: uv python install 3.14)"
-    "uv|uv 0.13.7+ (pip install uv, or https://docs.astral.sh/uv/getting-started/installation/)"
+    "uv|uv 0.12.0+ (CI uses uv==0.14.0, or https://docs.astral.sh/uv/getting-started/installation/)"
     "pre-commit|pre-commit 3.0+ (pip install pre-commit, or brew: pre-commit)"
 )
 
@@ -79,8 +79,8 @@ gc_args=()
 
 # --- python dev environment -----------------------------------------------
 
-printf '\n==> setup.sh: uv sync\n'
-uv sync
+printf '\n==> setup.sh: uv sync --locked\n'
+uv sync --locked
 
 # --- free-threaded interpreter --------------------------------------------
 

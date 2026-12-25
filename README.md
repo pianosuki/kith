@@ -148,7 +148,7 @@ in CI.
   `liburing`, `libpq` and `libhiredis` ABI; install their development packages
   before building. See the [release guide](docs/guides/releases.md).
 - Source path: Clang 22+ (or GCC 14+), clang-format-23 (the pinned formatter:
-  `uv tool install clang-format==23.1.5`, then symlink
+  `uv tool install clang-format==23.1.8`, then symlink
   `~/.local/bin/clang-format` as `clang-format-23`), CMake 4.4+, Ninja 1.13+,
   `uv`, `pre-commit`.
 

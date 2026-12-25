@@ -74,14 +74,14 @@ Changelog = "https://github.com/pianosuki/kith/blob/main/CHANGELOG.md"
 # with exclude-newer for reproducible installs across machines and CI.
 dev = [
     "clang2>=22.1.8",
-    "ruff>=0.17.4",
-    "mypy>=2.4.1",
+    "ruff>=0.17.8",
+    "mypy>=2.5.0",
     "mdformat==1.0.0",
     "mdformat-gfm==1.0.0",
     "pytest>=9.2.0",
-    "pytest-xdist>=3.8.0",
-    "pyyaml>=6.0",
-    "vermin>=1.9.2",
+    "pytest-xdist>=3.9.0",
+    "pyyaml>=6.0.5",
+    "vermin>=1.9.3",
 ]
 # Dev opt-in for the visual example's integration surface (the same pin
 # as the runtime extra): `uv sync --group visual` makes the client
@@ -94,19 +94,19 @@ visual = ["arcade==4.0.0.dev8"]
 # generated. Keeps CI and local installs bit-identical for a given lock.
 # Pinned in UTC so the cutoff is independent of the local machine timezone;
 # bump deliberately when pulling in newer dependency releases.
-exclude-newer = "2026-11-06T04:04:48Z"
+exclude-newer = "2026-12-24T10:00:00Z"
 # Require a uv version that understands exclude-newer and PEP 735 groups.
 required-version = ">=0.12.0"
 # Managed venv targets the project's requires-python.
 python-preference = "managed"
 # ---------------------------------------------------------------------------
-# Ruff: formatter + linter (pre-commit hook rev v0.17.4)
+# Ruff: formatter + linter (pre-commit hook rev v0.17.8)
 # ---------------------------------------------------------------------------
 
 [tool.ruff]
 line-length = 100
 indent-width = 4
-    target-version = "py314"
+target-version = "py314"
 src = ["tools", "python", "tests"]
 extend-exclude = [
     "tools/fixtures",
@@ -156,7 +156,7 @@ line-ending = "lf"
 docstring-code-format = true
 
 # ---------------------------------------------------------------------------
-# mypy: static type checking (isolated pre-commit hook pins 2.4.1)
+# mypy: static type checking (isolated pre-commit hook pins 2.5.0)
 # ---------------------------------------------------------------------------
 
 [tool.mypy]
@@ -220,9 +220,8 @@ pythonpath = [".", "python", "tests/integration", "tests/python"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-# Registered so --strict-markers stays green in environments without
-# pytest-xdist installed: the postgres integration modules carry the mark
-# to serialize their shared live table, and it is inert without xdist.
+# PostgreSQL tests share a worker under loadgroup. Each test owns a private
+# schema. Registration also permits strict marker checks without xdist.
 markers = [
     "xdist_group(name): keep all tests marked with one name in the same xdist worker (--dist loadgroup)",
 ]

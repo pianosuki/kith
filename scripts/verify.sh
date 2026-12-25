@@ -220,8 +220,9 @@ if [ "$stage_build" -eq 1 ]; then
     # to the system python3 where no venv is provisioned (a fresh CI runner
     # drives pytest via the system interpreter provision-ci installs).
     pytest_python=""
-    if [ -x ".venv/bin/python" ] && ".venv/bin/python" -c "import pytest" >/dev/null 2>&1; then
-        pytest_python=".venv/bin/python"
+    project_python="${UV_PROJECT_ENVIRONMENT:-.venv}/bin/python"
+    if [ -x "$project_python" ] && "$project_python" -c "import pytest" >/dev/null 2>&1; then
+        pytest_python="$project_python"
     elif python3 -c "import pytest" >/dev/null 2>&1; then
         pytest_python="python3"
         echo "verify.sh: no .venv with pytest; using system python3 (run 'uv sync' to pin it)." >&2
@@ -516,15 +517,13 @@ if [ "$stage_ft" -eq 1 ]; then
                 fail "free-threaded (uv missing)"
             fi
             if [ ! -x "$ft_venv/bin/python" ]; then
-                uv venv --python "$ft_python" "$ft_venv" >/dev/null 2>&1 \
+                uv venv --python "$ft_python" "$ft_venv" \
                     || fail "free-threaded (venv create)"
             fi
             # Existing environments retain extra tools, while the gate's tools
             # stay at the exact versions used by the other verification paths.
             uv pip install --python "$ft_venv" \
-                pytest==9.2.0 pytest-xdist==3.8.0 ruff==0.17.4 clang2==22.1.8.post0 pyyaml==6.0.3 \
-                mdformat==1.0.0 mdformat-gfm==1.0.0 \
-                markdown-it-py==4.2.0 mdit-py-plugins==0.6.1 mdurl==0.1.2 wcwidth==0.9.4 >/dev/null 2>&1 \
+                -r scripts/test-requirements.txt \
                 || fail "free-threaded (test toolchain install)"
 
             # Confirm the interpreter really runs GIL-free before driving the suite.

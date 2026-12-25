@@ -13,7 +13,7 @@
 #                  (vermin, PyYAML, ruff, and clang2 python bindings are
 #                  provisioned by pre-commit into each hook's own env; only
 #                  the C library and driver are needed from apt here)
-#   build          stable LLVM 23 compiler/runtimes, LLVM 22 analyzer + dev libs
+#   build          stable LLVM 23 compiler/runtimes, LLVM 22 parser + dev libs
 #                  + liburing built from source, pip:
 #                  cmake, ninja, pytest, pytest-xdist, PyYAML, ruff,
 #                  clang-format 23; abigail-tools + checksec (best effort)
@@ -110,7 +110,7 @@ setup_llvm_apt() {
         fi
         gpg --dearmor < "$key_tmp" | run_priv tee "$LLVM_KEY" >/dev/null
         rm -f "$key_tmp"
-        echo "deb [signed-by=$LLVM_KEY] http://apt.llvm.org/noble/ llvm-toolchain-noble-22 main" \
+        echo "deb [signed-by=$LLVM_KEY] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main" \
             | run_priv tee "$LLVM_LIST" >/dev/null
         run_priv apt-get update
     fi
@@ -119,16 +119,27 @@ setup_llvm_apt() {
 setup_native_llvm() {
     # Stable compiler tools are separate from the LLVM 22 binding parser.
     run_priv apt-get install -y --no-install-recommends \
-        xz-utils libstdc++6 libzstd1 zlib1g libtinfo6 libedit2 libxml2
-    export KITH_LLVM_PREFIX="${KITH_LLVM_PREFIX:-$HOME/.local/share/kith/llvm-23.1.5}"
+        xz-utils libstdc++6 libzstd1 zlib1g libtinfo6 libedit2
+    export KITH_LLVM_PREFIX="${KITH_LLVM_PREFIX:-$HOME/.local/share/kith/llvm-23.1.8}"
     bash "$(dirname "$0")/install-llvm.sh" "$KITH_LLVM_PREFIX" \
         "${KITH_LLVM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/kith/llvm}"
     export PATH="$KITH_LLVM_PREFIX/native-bin:$PATH"
+    local symbolizer="$KITH_LLVM_PREFIX/bin/llvm-symbolizer"
+    local probe address version
+    version="$(clang -dumpversion)"
+    "$symbolizer" --version | awk '$1 == "LLVM" && $2 == "version" {print $3}' | grep -Fx "$version"
+    probe="$(mktemp)"
+    printf 'int main(void) { return 0; }\n' | clang -g -x c - -o "$probe"
+    address="$(llvm-nm "$probe" | awk '$3 == "main" {print "0x" $1}')"
+    "$symbolizer" --obj="$probe" "$address" | grep -F '<stdin>:1:'
+    rm -f "$probe"
+    if [ -n "${GITHUB_ENV:-}" ]; then
+        printf '%s=%s\n' ASAN_SYMBOLIZER_PATH "$symbolizer" TSAN_SYMBOLIZER_PATH "$symbolizer" \
+            UBSAN_SYMBOLIZER_PATH "$symbolizer" >> "$GITHUB_ENV"
+        echo "KITH_LLVM_PREFIX=$KITH_LLVM_PREFIX" >> "$GITHUB_ENV"
+    fi
     if [ -n "${GITHUB_PATH:-}" ]; then
         echo "$KITH_LLVM_PREFIX/native-bin" >> "$GITHUB_PATH"
-    fi
-    if [ -n "${GITHUB_ENV:-}" ]; then
-        echo "KITH_LLVM_PREFIX=$KITH_LLVM_PREFIX" >> "$GITHUB_ENV"
     fi
 }
 
@@ -147,13 +158,13 @@ LIBURING_SHA256=8d052f2622dcb3678cbaee5ff582a87572672a6c0a56533cdda5b65cb636120a
 build_liburing() {
     # /usr/local precedes /usr in pkg-config's default search path, so the
     # source-built installation wins over any archive copy without extra
-    # environment. Idempotent: a host already at >= 2.7 (the rig, or a
-    # second `all` section) skips the build.
+    # environment. Idempotent: CI requires the reviewed release even when a system copy
+    # satisfies the lower source-build floor.
     if pkg-config --modversion liburing >/dev/null 2>&1; then
         local found
         found="$(pkg-config --modversion liburing)"
-        if dpkg --compare-versions "$found" ge 2.7; then
-            echo "==> provision-ci.sh: liburing ${found} >= 2.7 present; source build skipped"
+        if [ "$found" = "$LIBURING_VERSION" ]; then
+            echo "==> provision-ci.sh: liburing ${found} present; source build skipped"
             return 0
         fi
     fi
@@ -174,7 +185,7 @@ build_liburing() {
     run_priv make -C "$srcdir" install >/dev/null
     run_priv ldconfig
     rm -rf "$tarball" "$srcdir"
-    pkg-config --modversion liburing
+    pkg-config --modversion liburing | grep -Fx "$LIBURING_VERSION"
 }
 
 setup_libclang_env() {
@@ -206,7 +217,7 @@ provision_lint() {
     # python3-clang-22 is not installed system-wide.
     # python3-pip provisions the system interpreter's pip for the --user install.
     run_priv apt-get install -y --no-install-recommends \
-        clang-22 libclang1-22 python3-pip
+        clang-22 libclang1-22 python3-pip libc6-dev binutils
     setup_native_llvm
     # Only pre-commit is pip-installed here: the lint hooks (vermin, PyYAML,
     # ruff, mypy, codespell, clang2) each provision their own isolated env
@@ -229,20 +240,17 @@ provision_build() {
     # The stable LLVM archive supplies compiler-rt, libFuzzer, and coverage
     # runtimes alongside the compiler that consumes them.
     run_priv apt-get install -y --no-install-recommends \
-        clang-22 clang-tidy-22 ninja-build \
+        clang-22 ninja-build \
         libclang1-22 libhiredis-dev libpq-dev \
         python3-pip pkg-config
     setup_native_llvm
     build_liburing
-    pip_user cmake==4.4.4 ninja==1.13.2 PyYAML==6.0.3 pytest==9.2.0 pytest-xdist==3.8.0 \
-        ruff==0.17.4 clang2==22.1.8.post0 clang-format==23.1.5 \
-        mdformat==1.0.0 mdformat-gfm==1.0.0 \
-        markdown-it-py==4.2.0 mdit-py-plugins==0.6.1 mdurl==0.1.2 wcwidth==0.9.4
+    pip_user cmake==4.5.1 ninja==1.13.2 clang-format==23.1.8 -r scripts/test-requirements.txt
     # The formatter ships as the clang-format PyPI wheel; expose it under the
     # versioned name the CMake check and scripts/format.sh resolve.
     ln -sf "$HOME/.local/bin/clang-format" "$HOME/.local/bin/clang-format-23"
     clang --version
-    clang-tidy-22 --version
+    clang-tidy --version
     setup_libclang_env
     # ABI and hardening audit tools: required by verify.sh's build stage,
     # which fails closed when either is missing (no silent skip). A failed
@@ -261,7 +269,7 @@ provision_build_gcc() {
 provision_coverage() {
     # Coverage readers and compiler-rt come from the same stable archive.
     provision_build
-    pip_user coverage==7.17.2
+    pip_user coverage==7.18.0
 }
 
 provision_free_threaded() {
@@ -276,14 +284,14 @@ provision_free_threaded() {
         python3-pip pkg-config
     setup_native_llvm
     build_liburing
-    # uv provisions the free-threaded interpreter (cpython-3.14+freethreaded)
+    # uv provisions the selected free-threaded interpreter
     # so verify.sh can drive each selected free-threaded minor without a separate
     # install step. Both the GitHub Actions free-threaded job and the Docker
     # CI image (via `provision-ci.sh all`) call this, so the interpreter is
     # present in both environments. The pip wheel is the official
     # distribution, pinned like every other tool above; the interpreter pin
     # names the exact CPython build uv must resolve.
-    pip_user cmake==4.4.4 ninja==1.13.2 uv==0.13.7
+    pip_user cmake==4.5.1 ninja==1.13.2 uv==0.14.0
     clang --version
     setup_libclang_env
     uv python install "cpython-${KITH_PYTHON_VERSION:-3.14.10}+freethreaded-linux-x86_64-gnu"
@@ -298,7 +306,7 @@ provision_sdist() {
     # sdist configure path runs exactly as a from-source user sees it: no
     # clang-tidy, no clang-format, no ruff.
     run_priv apt-get install -y --no-install-recommends \
-        clang-22 clang++-22 lld-22 libhiredis-dev libpq-dev pkg-config
+        clang-22 lld-22 libhiredis-dev libpq-dev pkg-config
     # This leg deliberately checks the supported compiler floor.
     export PATH="/usr/lib/llvm-22/bin:$PATH"
     if [ -n "${GITHUB_PATH:-}" ]; then

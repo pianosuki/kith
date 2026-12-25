@@ -95,6 +95,8 @@ def test_markdown_hook_is_pinned_and_verify_only() -> None:
         if package["name"] in pins
     }
     assert pins == {name: versions[name] for name in pins}
+    requirements = (REPO / "scripts/test-requirements.txt").read_text().splitlines()
+    assert all(f"{name}=={version}" in requirements for name, version in pins.items())
     for script in ("scripts/provision-ci.sh", "scripts/verify.sh"):
         source = (REPO / script).read_text(encoding="utf-8")
-        assert all(f"{name}=={version}" in source for name, version in pins.items())
+        assert "-r scripts/test-requirements.txt" in source

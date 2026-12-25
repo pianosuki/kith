@@ -59,11 +59,9 @@ if ! grep -q '"' "$db"; then
     exit 0
 fi
 
-# The analyzer is qualified separately from the compiler. LLVM 23 introduces
-# new C style checks; the existing policy remains pinned to the validated 22 lane.
-tidy="${KITH_CLANG_TIDY:-clang-tidy-22}"
+tidy="${KITH_CLANG_TIDY:-clang-tidy}"
 if ! command -v "$tidy" >/dev/null 2>&1; then
-    echo "error: $tidy not found; install the qualified LLVM 22 analyzer" >&2
+    echo "error: $tidy not found; install the LLVM 23 analyzer" >&2
     exit 2
 fi
 exec run-clang-tidy -clang-tidy-binary "$(command -v "$tidy")" \
