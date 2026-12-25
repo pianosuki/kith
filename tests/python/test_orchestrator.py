@@ -10,7 +10,7 @@ from typing import cast
 
 import pytest
 from tools.agent.ahc import ClientEvent, ClientStatus, WindowEvidence
-from tools.agent.event_correlator import EventCorrelator, EventKind
+from tools.agent.event_correlator import EventKind
 from tools.agent.orchestrator import Orchestrator
 from tools.agent.scenario import ScenarioHost
 from tools.agent.server_control import ServerControlError
@@ -166,11 +166,7 @@ def _new_orchestrator(
     window: int = 256,
     ingest_interval_s: float = 0.005,
 ) -> Orchestrator:
-    # A large eviction window so the test's artificial small timestamps
-    # (used only for ordering) are not dropped between ingest calls.
-    correlator = EventCorrelator(window_s=1_000_000.0)
     return Orchestrator(
-        correlator=correlator,
         server_control=server,
         server_events_path=server_events_path,
         ahc_factory=_fake_factory(window=window),
@@ -423,8 +419,8 @@ def test_ingest_loop_feeds_client_events() -> None:
         orch = _new_orchestrator()
         await orch.register_client("a", host="h", port=1)
         client = _client(orch, "a")
-        client.push(_event(8, b"one", correlation_id=11, ts_mono_ns=1))
-        client.push(_event(8, b"two", correlation_id=11, ts_mono_ns=2))
+        client.push(_event(8, b"one", correlation_id=11))
+        client.push(_event(8, b"two", correlation_id=11))
         orch.start()
         await asyncio.sleep(0.03)
         await orch.shutdown()
@@ -440,12 +436,12 @@ def test_ingest_loop_dedup_tail_follow() -> None:
         orch = _new_orchestrator()
         await orch.register_client("a", host="h", port=1)
         client = _client(orch, "a")
-        client.push(_event(8, b"one", ts_mono_ns=1))
+        client.push(_event(8, b"one"))
         orch.start()
         await asyncio.sleep(0.02)
         first = orch.correlator.event_count()
-        client.push(_event(8, b"two", ts_mono_ns=2))
-        client.push(_event(8, b"three", ts_mono_ns=3))
+        client.push(_event(8, b"two"))
+        client.push(_event(8, b"three"))
         await asyncio.sleep(0.03)
         await orch.shutdown()
         # Only the two new events are ingested after the first poll; the
@@ -463,14 +459,14 @@ def test_ingest_loop_handles_rotation() -> None:
         orch = _new_orchestrator(window=2)
         await orch.register_client("a", host="h", port=1)
         client = _client(orch, "a")
-        client.push(_event(8, b"e0", ts_mono_ns=1))
-        client.push(_event(8, b"e1", ts_mono_ns=2))
+        client.push(_event(8, b"e0"))
+        client.push(_event(8, b"e1"))
         orch.start()
         await asyncio.sleep(0.02)
         # Push enough to rotate e1 out of the maxlen=2 window.
-        client.push(_event(8, b"e2", ts_mono_ns=3))
-        client.push(_event(8, b"e3", ts_mono_ns=4))
-        client.push(_event(8, b"e4", ts_mono_ns=5))
+        client.push(_event(8, b"e2"))
+        client.push(_event(8, b"e3"))
+        client.push(_event(8, b"e4"))
         await asyncio.sleep(0.03)
         await orch.shutdown()
         payloads = {c.payload for c in orch.correlator.find_by_type(8)}
