@@ -27,11 +27,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import gc
 import itertools
 import json
 import os
 import random
 import struct
+import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import replace
@@ -209,8 +211,23 @@ def _summary_ahc() -> AgenticHeadlessClient:
     )
 
 
+@pytest.fixture
+def _shared_interpreter_smoke() -> Iterator[None]:
+    """Keep the driver runnable alongside embedded Python handlers."""
+    # A full collection of cycles from other tests can span several input slots.
+    gc.collect()
+    interval = sys.getswitchinterval()
+    try:
+        if sys._is_gil_enabled():
+            sys.setswitchinterval(min(interval, 0.001))
+        yield
+    finally:
+        sys.setswitchinterval(interval)
+
+
 @needs_build
 class TestScalingGateHarness:
+    @pytest.mark.usefixtures("_shared_interpreter_smoke")
     def test_smoke_dense_profile_passes(self) -> None:
         """The reduced dense profile passes the smoke thresholds.
 
@@ -231,6 +248,7 @@ class TestScalingGateHarness:
         assert report.passed, _format_failure(report)
         assert report.metrics.session_ok_ratio >= SMOKE_THRESHOLDS.session_ok_min
 
+    @pytest.mark.usefixtures("_shared_interpreter_smoke")
     def test_distributed_smoke_profile_passes(self) -> None:
         """The reduced distributed profile passes the smoke thresholds.
 
@@ -304,6 +322,7 @@ class TestScalingGateHarness:
         assert factory_pids, "the factory appended no server pids"
         assert sampled == set(factory_pids)
 
+    @pytest.mark.usefixtures("_shared_interpreter_smoke")
     def test_smoke_distributed_tiered_strategy_passes(self) -> None:
         """The reduced distributed profile passes with the tiered strategy.
 
@@ -5594,6 +5613,7 @@ def _format_failure(report: GateReport) -> str:
         f"  publish_rate_skew={m.publish_rate_skew:.2f}x "
         f"(<= {t.publish_rate_skew_max:.2f}x)\n"
         f"  duration={report.duration_s:.3f}s\n"
+        f"  offered_load={report.offered_load!r}\n"
         f"{report.to_markdown()}"
     )
 
