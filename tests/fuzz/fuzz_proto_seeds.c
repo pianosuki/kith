@@ -114,14 +114,20 @@ static int emit_simple_seeds(const kith_proto_t *proto, const char *dir)
     } seeds[] = {
         {"valid_plain.bin", {42u, 0u, 0ull, (const uint8_t *)payload_text, 32u}},
         {"valid_empty.bin", {42u, 0u, 0ull, nullptr, 0u}},
-        {"valid_corr_only.bin",
-         {42u, (uint8_t)KITH_PROTO_FLAG_CORRELATION, 0x0102030405060708ull, nullptr, 0u}},
-        {"valid_corr_payload.bin",
-         {42u,
-          (uint8_t)KITH_PROTO_FLAG_CORRELATION,
-          0x0102030405060708ull,
-          (const uint8_t *)payload_text,
-          16u}},
+        {
+            "valid_corr_only.bin",
+            {42u, (uint8_t)KITH_PROTO_FLAG_CORRELATION, 0x0102030405060708ull, nullptr, 0u},
+        },
+        {
+            "valid_corr_payload.bin",
+            {
+                42u,
+                (uint8_t)KITH_PROTO_FLAG_CORRELATION,
+                0x0102030405060708ull,
+                (const uint8_t *)payload_text,
+                16u,
+            },
+        },
         {"valid_type_zero.bin", {0u, 0u, 0ull, (const uint8_t *)payload_text, 8u}},
         {"valid_type_max.bin", {65535u, 0u, 0ull, (const uint8_t *)payload_text, 8u}},
     };
@@ -139,11 +145,13 @@ static int emit_simple_seeds(const kith_proto_t *proto, const char *dir)
 static int emit_special_seeds(const kith_proto_t *proto, const char *dir)
 {
     const struct seed_frame_spec plain = {42u, 0u, 0ull, (const uint8_t *)payload_text, 32u};
-    const struct seed_frame_spec corr = {42u,
-                                         (uint8_t)KITH_PROTO_FLAG_CORRELATION,
-                                         0x0102030405060708ull,
-                                         (const uint8_t *)payload_text,
-                                         16u};
+    const struct seed_frame_spec corr = {
+        42u,
+        (uint8_t)KITH_PROTO_FLAG_CORRELATION,
+        0x0102030405060708ull,
+        (const uint8_t *)payload_text,
+        16u,
+    };
     uint8_t buf[128];
     int failures = 0;
 
@@ -176,13 +184,22 @@ static int emit_special_seeds(const kith_proto_t *proto, const char *dir)
     failures += write_seed(dir, "oversize_declared.bin", buf, n);
 
     n = build_frame(proto, &plain, buf, sizeof(buf));
+    if (n <= 7u)
+    {
+        return failures + 1;
+    }
     failures += write_seed(dir, "truncated_header.bin", buf, 7u);
 
     uint8_t long_payload[48];
     memset(long_payload, 0xa5u, sizeof(long_payload));
     const struct seed_frame_spec longspec = {42u, 0u, 0ull, long_payload, 48u};
     n = build_frame(proto, &longspec, buf, sizeof(buf));
-    failures += write_seed(dir, "truncated_payload.bin", buf, KITH_PROTO_HDR_SIZE + 20u);
+    const size_t truncated = KITH_PROTO_HDR_SIZE + 20u;
+    if (n <= truncated)
+    {
+        return failures + 1;
+    }
+    failures += write_seed(dir, "truncated_payload.bin", buf, truncated);
 
     return failures;
 }
@@ -191,28 +208,28 @@ int main(int argc, char **argv)
 {
     if (argc != 2)
     {
-        fprintf(stderr, "usage: fuzz_proto_seeds <output-dir>\n");
+        (void)fprintf(stderr, "usage: fuzz_proto_seeds <output-dir>\n");
         return EXIT_FAILURE;
     }
 
     kith_proto_t *proto = nullptr;
     if (kith_proto_create(nullptr, nullptr, &proto) != 0)
     {
-        fprintf(stderr, "fuzz_proto_seeds: proto create failed\n");
+        (void)fprintf(stderr, "fuzz_proto_seeds: proto create failed\n");
         return EXIT_FAILURE;
     }
     for (size_t i = 0; i < sizeof(fuzz_types) / sizeof(fuzz_types[0]); ++i)
     {
         if (kith_proto_register_type_id(proto, fuzz_types[i].name, fuzz_types[i].id) != 0)
         {
-            fprintf(stderr, "fuzz_proto_seeds: register %s failed\n", fuzz_types[i].name);
+            (void)fprintf(stderr, "fuzz_proto_seeds: register %s failed\n", fuzz_types[i].name);
             kith_proto_destroy(proto);
             return EXIT_FAILURE;
         }
     }
     if (ensure_output_dir(argv[1]) != 0)
     {
-        fprintf(stderr, "fuzz_proto_seeds: cannot create %s\n", argv[1]);
+        (void)fprintf(stderr, "fuzz_proto_seeds: cannot create %s\n", argv[1]);
         kith_proto_destroy(proto);
         return EXIT_FAILURE;
     }
@@ -221,7 +238,7 @@ int main(int argc, char **argv)
     kith_proto_destroy(proto);
     if (failures != 0)
     {
-        fprintf(stderr, "fuzz_proto_seeds: %d seed(s) failed to write\n", failures);
+        (void)fprintf(stderr, "fuzz_proto_seeds: %d seed(s) failed to write\n", failures);
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;

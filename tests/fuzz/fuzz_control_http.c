@@ -20,10 +20,7 @@
 #include <string.h>
 
 #include "control/control_internal.h"
-
-/* Entry points the libFuzzer runtime resolves by symbol name. */
-int LLVMFuzzerInitialize(int *argc, char ***argv);
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
+#include "fuzzer.h"
 
 /* Inputs above this cap are dropped; invocations pass a matching -max_len.
  * The read buffer is allocated at exactly this size, so an input that
@@ -43,11 +40,8 @@ static void fuzz_destroy_buffers(void)
     free(fuzz_conn.header_scratch);
 }
 
-int LLVMFuzzerInitialize(int *argc, char ***argv)
+int LLVMFuzzerInitialize([[maybe_unused]] int *argc, [[maybe_unused]] char ***argv)
 {
-    (void)argc;
-    (void)argv;
-
     fuzz_conn.read_buf = malloc(FUZZ_MAX_INPUT);
     fuzz_conn.header_scratch = malloc(FUZZ_SCRATCH_CAP);
     if (fuzz_conn.read_buf == nullptr || fuzz_conn.header_scratch == nullptr)

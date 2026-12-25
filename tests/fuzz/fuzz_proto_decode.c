@@ -13,16 +13,13 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include "fuzzer.h"
 #include "kith/proto/proto.h"
-
-/* Entry points the libFuzzer runtime resolves by symbol name. */
-int LLVMFuzzerInitialize(int *argc, char ***argv);
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
 
 /* Inputs above this cap are dropped; invocations pass a matching -max_len. */
 enum
 {
-    FUZZ_MAX_INPUT = 65'536
+    FUZZ_MAX_INPUT = 65'536,
 };
 
 static volatile uint64_t fuzz_fold_sink;
@@ -41,7 +38,7 @@ static void fuzz_register_or_die(const char *name, uint16_t type_id)
     }
 }
 
-int LLVMFuzzerInitialize(int *argc, char ***argv)
+int LLVMFuzzerInitialize([[maybe_unused]] int *argc, [[maybe_unused]] char ***argv)
 {
     /* Registered ids sit on the registry boundaries: the low edge, an
      * ordinary id, the user floor, and the high edge. The corpus generator
@@ -56,9 +53,6 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
         {"user", 1000},
         {"max", 65535},
     };
-    (void)argc;
-    (void)argv;
-
     if (kith_proto_create(nullptr, nullptr, &fuzz_proto) != 0)
     {
         abort();

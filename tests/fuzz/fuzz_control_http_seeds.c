@@ -106,14 +106,14 @@ static int emit_oversize_url(const char *dir)
 {
     uint8_t buf[CONTROL_MAX_URL + 32];
     memset(buf, 0, sizeof(buf));
-    const char *prefix = "GET /";
-    const size_t prefix_len = strlen(prefix);
+    static const char prefix[] = "GET /";
+    const size_t prefix_len = sizeof(prefix) - 1u;
     memcpy(buf, prefix, prefix_len);
     memset(buf + prefix_len, 'a', CONTROL_MAX_URL);
-    const char *suffix = " HTTP/1.1\r\n\r\n";
-    memcpy(buf + prefix_len + CONTROL_MAX_URL, suffix, strlen(suffix));
+    static const char suffix[] = " HTTP/1.1\r\n\r\n";
+    memcpy(buf + prefix_len + CONTROL_MAX_URL, suffix, sizeof(suffix) - 1u);
     return write_seed(
-        dir, "oversize_url.bin", buf, prefix_len + (size_t)CONTROL_MAX_URL + strlen(suffix));
+        dir, "oversize_url.bin", buf, prefix_len + (size_t)CONTROL_MAX_URL + sizeof(suffix) - 1u);
 }
 
 /* Header fields at exactly the accepted maxima: a 63-byte name and a
@@ -122,8 +122,8 @@ static int emit_boundary_header(const char *dir)
 {
     uint8_t buf[512];
     memset(buf, 0, sizeof(buf));
-    const char *prefix = "GET / HTTP/1.1\r\n";
-    size_t n = strlen(prefix);
+    static const char prefix[] = "GET / HTTP/1.1\r\n";
+    size_t n = sizeof(prefix) - 1u;
     memcpy(buf, prefix, n);
     memset(buf + n, 'n', CONTROL_MAX_HEADER_NAME - 1u);
     n += CONTROL_MAX_HEADER_NAME - 1u;
@@ -161,12 +161,12 @@ int main(int argc, char **argv)
 {
     if (argc != 2)
     {
-        fprintf(stderr, "usage: fuzz_control_http_seeds <output-dir>\n");
+        (void)fprintf(stderr, "usage: fuzz_control_http_seeds <output-dir>\n");
         return EXIT_FAILURE;
     }
     if (ensure_output_dir(argv[1]) != 0)
     {
-        fprintf(stderr, "fuzz_control_http_seeds: cannot create %s\n", argv[1]);
+        (void)fprintf(stderr, "fuzz_control_http_seeds: cannot create %s\n", argv[1]);
         return EXIT_FAILURE;
     }
 
@@ -175,7 +175,7 @@ int main(int argc, char **argv)
                          emit_buffer_exhausted(argv[1]);
     if (failures != 0)
     {
-        fprintf(stderr, "fuzz_control_http_seeds: %d seed(s) failed to write\n", failures);
+        (void)fprintf(stderr, "fuzz_control_http_seeds: %d seed(s) failed to write\n", failures);
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;
