@@ -8,10 +8,10 @@ build-package versions appear in the release's CycloneDX SBOM.
 
 Portable wheels retain each bundled Ubuntu package's complete copyright file,
 its referenced common-license texts, and a manifest under the distribution's
-`.dist-info/licenses/native/` directory. The source-built liburing dependency
-uses the MIT text below; the release-only PostgreSQL client retains the
+`.dist-info/licenses/native/` directory. The source-built liburing 2.15
+dependency uses the MIT text below. The bundled libpq 19.0 client retains the
 `COPYRIGHT` file from its verified upstream source archive. The release-only
-hiredis 1.5.0 client retains its verified upstream `COPYING` file. Missing
+hiredis 1.5.1 client retains its verified upstream `COPYING` file. Missing
 dependency ownership or redistribution notices fail the release build. These
 artifact-specific notices cover transitive libraries; the table lists the
 framework's direct dependencies. Verbatim direct-dependency license texts also

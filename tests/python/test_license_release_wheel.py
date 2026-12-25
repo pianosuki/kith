@@ -20,7 +20,7 @@ def _repaired_wheel(tmp_path: Path) -> Path:
         wheel.writestr('kith_fw-1.0.1.dist-info/METADATA', 'Name: kith-fw\nVersion: 1.0.1\n')
         wheel.writestr('kith_fw-1.0.1.dist-info/RECORD', 'stale')
         wheel.writestr('kith/', b'')
-        wheel.writestr('kith_fw.libs/libssl-12345678.so.3', b'\x7fELFsample')
+        wheel.writestr('kith_fw.libs/libssl-0682c5f2.so.3', b'\x7fELFsample')
     return wheel_path
 
 
@@ -36,7 +36,7 @@ def test_notices_cover_grafts_and_rebuild_record(
     with zipfile.ZipFile(wheel_path) as archive:
         manifest_path = next(name for name in archive.namelist() if name.endswith('manifest.json'))
         manifest = json.loads(archive.read(manifest_path))
-        details = manifest['kith_fw.libs/libssl-12345678.so.3']
+        details = manifest['kith_fw.libs/libssl-0682c5f2.so.3']
         assert archive.read(details['copyright']) == b'copyright'
         assert details['version'] == '3.0.13'
         record = archive.read('kith_fw-1.0.1.dist-info/RECORD').decode()
@@ -68,7 +68,7 @@ def test_graft_real_filename_resolves_to_original_soname(
     wheel_path = tmp_path / 'versioned.whl'
     with zipfile.ZipFile(wheel_path, 'w') as wheel:
         wheel.writestr('kith_fw-1.0.1.dist-info/METADATA', 'Name: kith-fw\nVersion: 1.0.1\n')
-        wheel.writestr('kith_fw.libs/liburing-12345678.so.2.15', b'\x7fELFsample')
+        wheel.writestr('kith_fw.libs/liburing-0682c5f2.so.2.15', b'\x7fELFsample')
     real_library = tmp_path / 'liburing.so.2.15'
     real_library.write_bytes(b'original')
     soname_link = tmp_path / 'liburing.so.2'
@@ -79,4 +79,17 @@ def test_graft_real_filename_resolves_to_original_soname(
     with zipfile.ZipFile(wheel_path) as wheel:
         manifest_path = next(name for name in wheel.namelist() if name.endswith('manifest.json'))
         manifest = json.loads(wheel.read(manifest_path))
-        assert manifest['kith_fw.libs/liburing-12345678.so.2.15']['soname'] == 'liburing.so.2'
+        assert manifest['kith_fw.libs/liburing-0682c5f2.so.2.15']['soname'] == 'liburing.so.2'
+
+
+def test_notice_must_match_the_library_used_by_auditwheel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wheel_path = _repaired_wheel(tmp_path)
+    other = tmp_path / 'libssl.so.3'
+    other.write_bytes(b'different build')
+    monkeypatch.setattr(notices, '_linked_paths', lambda _: {'libssl.so.3': other})
+    before = wheel_path.read_bytes()
+    with pytest.raises(ValueError, match='graft does not match'):
+        notices.attach_notices(tmp_path / 'raw.whl', wheel_path, tmp_path)
+    assert wheel_path.read_bytes() == before

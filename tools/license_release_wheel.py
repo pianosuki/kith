@@ -102,6 +102,10 @@ def attach_notices(raw_wheel: Path, repaired_wheel: Path, source_root: Path) -> 
         }
         if soname not in allowed:
             raise ValueError(f'unreviewed release dependency: {soname}')
+        # auditwheel names the graft with the original file's SHA-256 prefix.
+        source_hash = hashlib.sha256(original.read_bytes()).hexdigest()
+        if f'-{source_hash[:8]}.so' not in Path(member).name:
+            raise ValueError(f'{member}: graft does not match resolved dependency {original}')
         if soname in {'libpq.so.5', 'libhiredis.so.1.5.0'}:
             is_postgres = soname == 'libpq.so.5'
             prefix_variable = (
@@ -130,7 +134,7 @@ def attach_notices(raw_wheel: Path, repaired_wheel: Path, source_root: Path) -> 
             'package': package,
             'version': version,
             'copyright': notice_path,
-            'source_sha256': hashlib.sha256(original.read_bytes()).hexdigest(),
+            'source_sha256': source_hash,
         }
         if soname in {'libpq.so.5', 'libhiredis.so.1.5.0'}:
             details = manifest[member]

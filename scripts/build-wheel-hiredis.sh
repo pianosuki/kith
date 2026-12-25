@@ -4,8 +4,8 @@ set -euo pipefail
 
 prefix="$(realpath -m "${1:?usage: build-wheel-hiredis.sh PREFIX SCRATCH}")"
 scratch="$(realpath -m "${2:?usage: build-wheel-hiredis.sh PREFIX SCRATCH}")"
-version=1.5.0
-sha256=eec7ef8641d221e144a58d5ef8d733c8c75c7fd487097a233aacb4fa33981cfb
+version=1.5.1
+sha256=f5ec19151c0f4f15ca018c22b17b6f6739a672a4fc0c085b692aef69a154ebef
 url="https://github.com/redis/hiredis/archive/refs/tags/v${version}.tar.gz"
 hardening_cflags="-O2 -fPIC -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=3"
 if [ "$(uname -m)" = x86_64 ]; then

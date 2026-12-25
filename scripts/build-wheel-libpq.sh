@@ -4,8 +4,8 @@ set -euo pipefail
 
 prefix="$(realpath -m "${1:?usage: build-wheel-libpq.sh PREFIX SCRATCH}")"
 scratch="$(realpath -m "${2:?usage: build-wheel-libpq.sh PREFIX SCRATCH}")"
-version=18.6
-sha256=555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f
+version=19.0
+sha256=a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d
 url="https://ftp.postgresql.org/pub/source/v${version}/postgresql-${version}.tar.bz2"
 hardening_cflags="-O2 -fPIC -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=3"
 if [ "$(uname -m)" = x86_64 ]; then

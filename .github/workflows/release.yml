@@ -192,7 +192,7 @@ jobs:
           auditwheel repair --plat manylinux_2_38_x86_64 --only-plat raw-dist/*.whl --wheel-dir dist
           python tools/license_release_wheel.py raw-dist/*.whl dist/*.whl
           auditwheel show dist/*.whl
-          python tools/check_wheel_elf_paths.py dist/*.whl
+          python tools/check_wheel_elf_paths.py --portable dist/*.whl
       - name: Smoke the wheel in a clean environment
         run: |
           python -m venv /tmp/wheel-smoke
@@ -323,7 +323,11 @@ jobs:
           docker run --rm --security-opt seccomp=unconfined \
             -v "$PWD/dist:/wheels:ro" -v "$PWD/scripts:/smoke:ro" \
             ${{ matrix.image }} sh -ec '
-              test ! -e /usr/lib/x86_64-linux-gnu/libhiredis.so.1.1.0
+              libraries="$(ldconfig -p)"
+              if echo "$libraries" | grep -E "lib(pq|hiredis|uring)\.so"; then
+                echo "Portable smoke requires a runtime without host native clients" >&2
+                exit 1
+              fi
               python -m venv /tmp/runtime
               /tmp/runtime/bin/pip install --no-index /wheels/*.whl
               cd /tmp
