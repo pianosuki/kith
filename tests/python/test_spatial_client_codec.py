@@ -14,15 +14,21 @@ import pytest
 from examples.spatial import messages as spatial_messages
 from examples.spatial.client import (
     ACTOR_STATE_PAYLOAD_SIZE,
+    MEMBERSHIP_EVENT_ENTER,
+    MEMBERSHIP_EVENT_EXIT,
     MEMBERSHIP_EVENT_MARKER,
+    MEMBERSHIP_EVENT_VANISH,
     ActorStateView,
+    actor_state_for,
     decode_actor_state,
     decode_actor_state_batch,
     encode_actor_state,
     is_membership_record,
     iter_actor_state_ids,
     iter_actor_states_for,
+    membership_event_for,
 )
+from tools.agent.ahc import ClientEvent
 
 
 def _view(**overrides: int) -> ActorStateView:
@@ -216,3 +222,67 @@ def test_actor_selector_matches_full_decoding_at_record_boundaries() -> None:
                 if view.actor_id == actor_id and not is_membership_record(view)
             ]
             assert list(iter_actor_states_for(type_id, payload, actor_id)) == expected
+
+
+def _event(type_id: int, payload: bytes) -> ClientEvent:
+    return ClientEvent(ts_mono_ns=1, type_id=type_id, correlation_id=0, payload=payload)
+
+
+def _batch(views: list[ActorStateView]) -> bytes:
+    return struct.pack(">HH", len(views), 0) + b"".join(encode_actor_state(v) for v in views)
+
+
+def test_actor_state_for_excludes_membership_records_in_both_forms() -> None:
+    state = encode_actor_state(_view(actor_id=7))
+    membership = encode_actor_state(
+        _view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER | MEMBERSHIP_EVENT_EXIT)
+    )
+    batch = _batch([_view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER), _view(actor_id=7)])
+    predicate = actor_state_for(7)
+    assert predicate(_event(spatial_messages.ACTOR_STATE_TYPE, state))
+    assert not predicate(_event(spatial_messages.ACTOR_STATE_TYPE, membership))
+    assert predicate(_event(spatial_messages.ACTOR_STATE_BATCH_TYPE, batch))
+    assert not predicate(
+        _event(
+            spatial_messages.ACTOR_STATE_BATCH_TYPE,
+            _batch([_view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER | 1)]),
+        )
+    )
+    assert not predicate(_event(0, state))
+    assert not predicate(_event(spatial_messages.ACTOR_STATE_TYPE, b"\x00"))
+
+
+def test_membership_event_for_matches_withdrawal_kinds_and_forms() -> None:
+    predicate = membership_event_for(7)
+    exit_record = encode_actor_state(
+        _view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER | MEMBERSHIP_EVENT_EXIT)
+    )
+    vanish_record = encode_actor_state(
+        _view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER | MEMBERSHIP_EVENT_VANISH)
+    )
+    enter_record = encode_actor_state(
+        _view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER | MEMBERSHIP_EVENT_ENTER)
+    )
+    state_record = encode_actor_state(_view(actor_id=7))
+    assert predicate(_event(spatial_messages.ACTOR_STATE_TYPE, exit_record))
+    assert predicate(_event(spatial_messages.ACTOR_STATE_TYPE, vanish_record))
+    assert not predicate(_event(spatial_messages.ACTOR_STATE_TYPE, enter_record))
+    assert not predicate(_event(spatial_messages.ACTOR_STATE_TYPE, state_record))
+    assert not predicate(
+        _event(
+            spatial_messages.ACTOR_STATE_TYPE,
+            encode_actor_state(
+                _view(actor_id=8, product_level=MEMBERSHIP_EVENT_MARKER | MEMBERSHIP_EVENT_VANISH)
+            ),
+        )
+    )
+    assert predicate(
+        _event(
+            spatial_messages.ACTOR_STATE_BATCH_TYPE,
+            _batch(
+                [_view(actor_id=7, product_level=MEMBERSHIP_EVENT_MARKER | MEMBERSHIP_EVENT_VANISH)]
+            ),
+        )
+    )
+    assert not predicate(_event(0, vanish_record))
+    assert not predicate(_event(spatial_messages.ACTOR_STATE_TYPE, b"\x00"))

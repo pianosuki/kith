@@ -70,6 +70,15 @@ class TestScenariosEmbedded:
         for result in results:
             assert result.passed, _format_failure(result)
 
+    def test_presence_window_embedded_cycle_both_apply_paths(self) -> None:
+        # The mover's control-plane teleport relocates its subscription
+        # window on both the Python and native apply paths: both views
+        # withdraw and restore each other over the real wire.
+        for native_apply in (False, True):
+            factory = embedded_host_factory(native_apply=native_apply)
+            (result,) = asyncio.run(run_scenarios([PresenceWindow], factory))
+            assert result.passed, _format_failure(result)
+
 
 @needs_build
 class TestScenarioDiagnosisEmbedded:

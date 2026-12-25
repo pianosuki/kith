@@ -318,10 +318,11 @@ The five built-ins live in `tools/agent/scenarios/` and exercise the
   withdraws the far actor, then teleports it back and asserts the view restores
   it. Exercises the cell-scoped publish boundary (ADR-0002).
 - **`presence_window`**: two clients start co-located, confirm mutual
-  visibility, then one is teleported across a cell boundary and back. Asserts
-  the staying client's view withdraws the moved actor while it sits outside the
-  subscription window and restores it on return, pinning the cell-scoped publish
-  boundary from both directions (ADR-0002).
+  visibility, then one is teleported across a cell boundary and back. Each
+  client observes the withdrawal event before a common absence window asserts
+  neither sees the other's state while apart, and both assert a new state event
+  on return, pinning the cell-scoped publish boundary in both directions
+  (ADR-0002).
 - **`movement_quality`**: two clients connect; one drives continuous movement
   input at a fixed cadence while the scenario samples the mover's replicated
   position and asserts the movement is smooth (no rubber-banding, no jitter,

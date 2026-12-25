@@ -48,6 +48,7 @@ __all__ = [
     "iter_actor_states_for",
     "login_bootstrap_step",
     "make_ahc",
+    "membership_event_for",
 ]
 
 
@@ -375,17 +376,20 @@ def make_ahc(
 
 
 def actor_state_for(actor_id: int) -> Callable[[ClientEvent], bool]:
-    """Return a predicate matching ``actor_state`` events for ``actor_id``.
+    """Return a predicate matching ``actor_state`` state records for ``actor_id``.
 
-    For use with ~tools.agent.assertions.assert_event: the predicate
-    decodes the event payload and returns ``True`` when the carried actor id
-    matches. Events whose payload is too short to decode return ``False``
-    rather than raising, so a malformed frame does not abort the step.
+    For use with ~tools.agent.assertions.assert_event: the predicate decodes
+    the event payload and returns ``True`` when a non-membership record
+    carries ``actor_id``. Membership records share the replication type and
+    name the subject in their actor-id field, so they are excluded in both
+    the single-record and batch forms. Events whose payload is too short to
+    decode return ``False`` rather than raising, so a malformed frame does
+    not abort the step.
 
     Handles both the per-subject ``actor_state`` form (a single 68-byte
     record) and the multi-subject ``actor_state_batch`` form (a 4-byte
     header + N records): for a batch frame, the predicate returns ``True``
-    when any record in the batch carries ``actor_id``.
+    when any state record in the batch carries ``actor_id``.
     """
 
     def predicate(event: ClientEvent) -> bool:
@@ -395,8 +399,45 @@ def actor_state_for(actor_id: int) -> Callable[[ClientEvent], bool]:
                     v.actor_id == actor_id and not is_membership_record(v)
                     for v in decode_actor_state_batch(event.payload)
                 )
-            return decode_actor_state(event.payload).actor_id == actor_id
+            if event.type_id != messages.ACTOR_STATE_TYPE:
+                return False
+            view = decode_actor_state(event.payload)
+            return view.actor_id == actor_id and not is_membership_record(view)
         except ValueError:
             return False
+
+    return predicate
+
+
+def membership_event_for(
+    actor_id: int,
+    *,
+    kinds: frozenset[int] = frozenset({MEMBERSHIP_EVENT_EXIT, MEMBERSHIP_EVENT_VANISH}),
+) -> Callable[[ClientEvent], bool]:
+    """Return a predicate matching membership events about ``actor_id``.
+
+    Membership events share the replication type and mark the record with
+    ``MEMBERSHIP_EVENT_MARKER``; the actor-id field names the subject and
+    the low bits of the marker word carry the event kind. The predicate
+    accepts both replication forms and matches only marked records for
+    ``actor_id`` whose kind is in ``kinds`` (exit or vanish by default).
+    """
+
+    def predicate(event: ClientEvent) -> bool:
+        try:
+            if event.type_id == messages.ACTOR_STATE_BATCH_TYPE:
+                views = decode_actor_state_batch(event.payload)
+            elif event.type_id == messages.ACTOR_STATE_TYPE:
+                views = [decode_actor_state(event.payload)]
+            else:
+                return False
+        except ValueError:
+            return False
+        return any(
+            is_membership_record(view)
+            and view.actor_id == actor_id
+            and (view.product_level & ~MEMBERSHIP_EVENT_MARKER) in kinds
+            for view in views
+        )
 
     return predicate

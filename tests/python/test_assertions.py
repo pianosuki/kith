@@ -285,6 +285,24 @@ def test_assert_no_event_type_mismatch_does_not_raise() -> None:
     asyncio.run(assert_no_event(ctx, "alice", 8, lambda e: True, window_s=0.05))
 
 
+def test_assert_no_event_honors_supplied_baseline() -> None:
+    ctx, host = _ctx()
+    host.set_events("alice", [_event(8, b"arrived-before-call", ts_mono_ns=1)])
+    with pytest.raises(ScenarioAssertionError, match="unexpected 8 event"):
+        asyncio.run(assert_no_event(ctx, "alice", 8, lambda e: True, window_s=0.05, baseline=set()))
+
+    asyncio.run(
+        assert_no_event(
+            ctx,
+            "alice",
+            8,
+            lambda e: True,
+            window_s=0.05,
+            baseline=set(host._events["alice"]),
+        )
+    )
+
+
 # ---------------------------------------------------------------------------
 # assert_state_predicate
 # ---------------------------------------------------------------------------

@@ -16,6 +16,8 @@ from typing import Any
 
 from examples.spatial import handlers, messages
 from examples.spatial.client import (
+    MEMBERSHIP_EVENT_MARKER,
+    MEMBERSHIP_EVENT_VANISH,
     ActorStateView,
     encode_actor_state,
 )
@@ -267,6 +269,22 @@ def _actor_state_payload(actor_id: int, pos_x: int = 0, pos_y: int = 0) -> bytes
     )
 
 
+def _membership_payload(actor_id: int, kind: int) -> bytes:
+    return encode_actor_state(
+        ActorStateView(
+            actor_id=actor_id,
+            pos_x=0,
+            pos_y=0,
+            pos_z=0,
+            vel_x=0,
+            vel_y=0,
+            vel_z=0,
+            input_tick=0,
+            product_level=MEMBERSHIP_EVENT_MARKER | kind,
+        )
+    )
+
+
 def _to_int(value: object) -> int:
     if isinstance(value, bool | int | float):
         return int(value)
@@ -441,26 +459,161 @@ def test_aoi_boundary_fails_when_not_restored() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_presence_window_passes_full_cycle() -> None:
-    host = _ReactiveHost()
+class _LateEventHost(_ReactiveHost):
+    """A host that injects one event after the presence baselines are taken."""
+
+    def __init__(self, target: str, type_id: int, payload: bytes) -> None:
+        super().__init__()
+        self._target = target
+        self._late_type = type_id
+        self._late_payload = payload
+        self._recent_calls: dict[str, int] = {}
+
+    async def recent_events(self, client: str, count: int = 64) -> list[ClientEvent]:
+        if client == self._target:
+            calls = self._recent_calls.get(client, 0) + 1
+            self._recent_calls[client] = calls
+            if calls == 2:
+                self._emit(client, self._late_type, self._late_payload, 0)
+        return await super().recent_events(client, count)
+
+
+def _presence_host(
+    host: _ReactiveHost | None = None,
+    *,
+    restore_alpha: bool = True,
+    restore_beta: bool = True,
+    beta_sees_alpha: bool = True,
+) -> _ReactiveHost:
+    """Program the complete mutual presence cycle onto ``host``."""
+    if host is None:
+        host = _ReactiveHost()
     host.seed("alpha", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_BETA))
+    if beta_sees_alpha:
+        host.seed("beta", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_ALPHA))
     host.command_react(
         "/teleport",
-        _is_near,
-        emit=[("alpha", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_BETA))],
+        _is_far,
+        emit=[
+            (
+                "alpha",
+                messages.ACTOR_STATE_TYPE,
+                _membership_payload(_ACTOR_BETA, MEMBERSHIP_EVENT_VANISH),
+            ),
+            (
+                "beta",
+                messages.ACTOR_STATE_TYPE,
+                _membership_payload(_ACTOR_ALPHA, MEMBERSHIP_EVENT_VANISH),
+            ),
+        ],
     )
+    restored: list[tuple[str, int, bytes]] = []
+    if restore_alpha:
+        restored.append(("alpha", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_BETA)))
+    if restore_beta:
+        restored.append(("beta", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_ALPHA)))
+    if restored:
+        host.command_react("/teleport", _is_near, emit=restored)
+    return host
+
+
+def test_presence_window_passes_full_cycle() -> None:
+    host = _presence_host()
     scenario = PresenceWindow()
     _shrink_timeouts(scenario)
     result = asyncio.run(run_scenario(scenario, host))
-    assert result.status is ScenarioStatus.PASSED
+    assert result.status is ScenarioStatus.PASSED, [
+        (s.name, s.status, s.error) for s in result.steps
+    ]
+    assert [s.name for s in result.steps] == [
+        "assert_both_connected",
+        "assert_bound_actors",
+        "assert_initial_presence",
+        "teleport_apart",
+        "assert_no_presence_while_apart",
+        "teleport_together",
+        "assert_presence_restored",
+    ]
 
 
 def test_presence_window_fails_when_not_restored() -> None:
-    host = _ReactiveHost()
+    host = _presence_host(restore_alpha=False, restore_beta=False)
     scenario = PresenceWindow()
     _shrink_timeouts(scenario)
     result = asyncio.run(run_scenario(scenario, host))
     assert result.status is ScenarioStatus.FAILED
+    failed = [s for s in result.steps if s.status is StepStatus.FAILED]
+    assert [s.name for s in failed] == ["assert_presence_restored"]
+    assert failed[0].details is not None
+    assert failed[0].details["client"] == "alpha"
+
+
+def test_presence_window_fails_when_only_beta_restore_missing() -> None:
+    host = _presence_host(restore_alpha=True, restore_beta=False)
+    scenario = PresenceWindow()
+    _shrink_timeouts(scenario)
+    result = asyncio.run(run_scenario(scenario, host))
+    assert result.status is ScenarioStatus.FAILED
+    failed = [s for s in result.steps if s.status is StepStatus.FAILED]
+    assert [s.name for s in failed] == ["assert_presence_restored"]
+    assert failed[0].details is not None
+    assert failed[0].details["client"] == "beta"
+
+
+def test_presence_window_fails_when_beta_never_sees_alpha() -> None:
+    host = _presence_host(beta_sees_alpha=False)
+    scenario = PresenceWindow()
+    _shrink_timeouts(scenario)
+    result = asyncio.run(run_scenario(scenario, host))
+    assert result.status is ScenarioStatus.FAILED
+    failed = [s for s in result.steps if s.status is StepStatus.FAILED]
+    assert [s.name for s in failed] == ["assert_initial_presence"]
+    assert failed[0].details is not None
+    assert failed[0].details["client"] == "beta"
+
+
+def test_presence_window_detects_alpha_visibility_during_absence() -> None:
+    host = _presence_host(
+        _LateEventHost("alpha", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_BETA))
+    )
+    scenario = PresenceWindow()
+    _shrink_timeouts(scenario)
+    result = asyncio.run(run_scenario(scenario, host))
+    assert result.status is ScenarioStatus.FAILED
+    failed = [s for s in result.steps if s.status is StepStatus.FAILED]
+    assert [s.name for s in failed] == ["assert_no_presence_while_apart"]
+    assert failed[0].details is not None
+    assert failed[0].details["client"] == "alpha"
+
+
+def test_presence_window_detects_beta_visibility_during_absence() -> None:
+    host = _presence_host(
+        _LateEventHost("beta", messages.ACTOR_STATE_TYPE, _actor_state_payload(_ACTOR_ALPHA))
+    )
+    scenario = PresenceWindow()
+    _shrink_timeouts(scenario)
+    result = asyncio.run(run_scenario(scenario, host))
+    assert result.status is ScenarioStatus.FAILED
+    failed = [s for s in result.steps if s.status is StepStatus.FAILED]
+    assert [s.name for s in failed] == ["assert_no_presence_while_apart"]
+    assert failed[0].details is not None
+    assert failed[0].details["client"] == "beta"
+
+
+def test_presence_window_ignores_membership_events_during_absence() -> None:
+    host = _presence_host(
+        _LateEventHost(
+            "alpha",
+            messages.ACTOR_STATE_TYPE,
+            _membership_payload(_ACTOR_BETA, MEMBERSHIP_EVENT_VANISH),
+        )
+    )
+    scenario = PresenceWindow()
+    _shrink_timeouts(scenario)
+    result = asyncio.run(run_scenario(scenario, host))
+    assert result.status is ScenarioStatus.PASSED, [
+        (s.name, s.status, s.error) for s in result.steps
+    ]
 
 
 def test_binding_guard_fails_when_server_allocated_other_ids() -> None:

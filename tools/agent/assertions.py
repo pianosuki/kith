@@ -139,15 +139,19 @@ async def assert_no_event(
     predicate: Callable[[ClientEvent], bool],
     *,
     window_s: float = 5.0,
+    baseline: set[ClientEvent] | None = None,
 ) -> None:
     """Assert that no matching event arrives within ``window_s`` seconds.
 
-    Snapshots the current event history at call time, then polls for the
-    window duration. Raises immediately if a new event of ``type_id``
-    satisfying ``predicate`` arrives; passes (returns ``None``) if the
-    window elapses with no match.
+    Snapshots the current event history at call time unless ``baseline`` is
+    supplied, then polls for the window duration. A caller observing more
+    than one client can snapshot every baseline first and pass them in, so
+    all streams share one observation boundary. Raises immediately if a new
+    event of ``type_id`` satisfying ``predicate`` arrives; passes (returns
+    ``None``) if the window elapses with no match.
     """
-    baseline = set(await ctx.events(client))
+    if baseline is None:
+        baseline = set(await ctx.events(client))
     deadline = time.monotonic() + window_s
     while time.monotonic() < deadline:
         current = await ctx.events(client)
