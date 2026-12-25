@@ -1,0 +1,35 @@
+# Independently reviewed external artifacts. Python package versions come from uv.lock.
+[actions]
+"actions/attest@v4.2.2" = "1e69f48acb82d1966a394da916b4c1698aa569d6"
+"actions/cache@v6.1.0" = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+"actions/checkout@v7.0.1" = "3d3c42e5aac5ba805825da76410c181273ba90b1"
+"actions/deploy-pages@v5.0.1" = "368f82528645a54fb793d4d04e342629a3f51346"
+"actions/download-artifact@v8.0.2" = "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+"actions/setup-python@v7.1.0" = "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+"actions/upload-artifact@v7.0.2" = "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+"actions/upload-pages-artifact@v5.0.1" = "184611a949513b20f61dfa428290541c8711cfdf"
+"pypa/gh-action-pypi-publish@v1.14.3" = "7245906fb61fa33a13554f9d5fb856fe61758086"
+
+[images]
+"gcc:16.2.0" = "e2338072078aed0635b9e06de17d9fe2692adbd6d86515523e9f7cb635dc2e34"
+"ghcr.io/astral-sh/uv:0.14.0" = "63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f"
+"mcr.microsoft.com/devcontainers/base:ubuntu26.04" = "e15941f70f26542ef9b0ef4bb64f88b8ecdfe8c3372e730ab6e405792805e742"
+"postgres:18.7" = "5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+"postgres:19.0" = "a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
+"python:3.14.11-slim-trixie" = "6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0"
+"python:3.15.3-slim-trixie" = "0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a"
+"ubuntu:24.04" = "541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09"
+"ubuntu:26.04" = "a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
+
+[hooks]
+"pre-commit/pre-commit-hooks" = "v6.0.0"
+"shellcheck-py/shellcheck-py" = "v0.12.0.1"
+"codespell-project/codespell" = "v2.4.3"
+"compilerla/conventional-pre-commit" = "v4.5.0"
+"fsfe/reuse-tool" = "v6.3.0"
+
+[archives]
+"llvm-23.1.8" = "086f7f95f2273575072ad9adaabb5336eaa81ea3a9636543c08ef956de4e3d9e"
+"libpq-19.0" = "a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d"
+"hiredis-1.5.1" = "f5ec19151c0f4f15ca018c22b17b6f6739a672a4fc0c085b692aef69a154ebef"
+"liburing-2.15" = "8d052f2622dcb3678cbaee5ff582a87572672a6c0a56533cdda5b65cb636120a"

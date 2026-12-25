@@ -53,6 +53,14 @@ repos:
         pass_filenames: false
         stages: [manual]
 
+      - id: check-dependency-pins
+        name: offline dependency consistency
+        entry: python tools/check_dependency_pins.py
+        language: python
+        additional_dependencies: [pyyaml==6.0.5, packaging==26.4]
+        pass_filenames: false
+        always_run: true
+
       - id: check-module-layers
         name: dependency-layer enforcement
         entry: python tools/check_module_layers.py include src

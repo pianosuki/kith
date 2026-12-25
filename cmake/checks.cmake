@@ -125,9 +125,19 @@ add_custom_target(check-clang-tidy
     USES_TERMINAL
 )
 
+add_custom_target(check-dependency-pins
+    COMMAND ${KITH_PYTHON3_EXECUTABLE}
+            ${CMAKE_SOURCE_DIR}/tools/check_dependency_pins.py
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "Checking dependency pins offline"
+    VERBATIM
+    USES_TERMINAL
+)
+
 # --- aggregate -----------------------------------------------------------
 add_custom_target(check-all
     DEPENDS
+        check-dependency-pins
         check-layout-consistency
         check-module-layers
         check-runtime-planes
