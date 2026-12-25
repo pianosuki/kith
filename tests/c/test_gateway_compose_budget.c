@@ -21,6 +21,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -167,12 +168,12 @@ static int populate_cell(struct fixture *fx, uint32_t i)
     {
         return -1;
     }
-    kith_sim_actor_t a = make_actor(10u + i, 1LL << KITH_SIM_FIX_SHIFT, 0u);
+    kith_sim_actor_t a = make_actor(10u + i, test_scaled(1, KITH_SIM_FIX_SHIFT), 0u);
     if (kith_sim_publish_artifact(fx->sim, &sk, &a, nullptr) != 0)
     {
         return -1;
     }
-    kith_sim_actor_t b = make_actor(20u + i, 2LL << KITH_SIM_FIX_SHIFT, 0u);
+    kith_sim_actor_t b = make_actor(20u + i, test_scaled(2, KITH_SIM_FIX_SHIFT), 0u);
     if (kith_sim_publish_artifact(fx->sim, &sk, &b, nullptr) != 0)
     {
         return -1;
@@ -234,7 +235,7 @@ static int dirty_every_cell(struct fixture *fx)
         sk.cell_x = cell.cell_x;
         sk.lod = cell.lod;
         sk.authority_epoch = 1u;
-        kith_sim_actor_t moved = make_actor(20u + i, 9LL << KITH_SIM_FIX_SHIFT, 300u);
+        kith_sim_actor_t moved = make_actor(20u + i, test_scaled(9, KITH_SIM_FIX_SHIFT), 300u);
         if (kith_sim_publish_artifact(fx->sim, &sk, &moved, nullptr) != 0)
         {
             return -1;

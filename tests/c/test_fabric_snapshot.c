@@ -6,6 +6,7 @@
 #include "kith/fabric/fabric.h"
 #include "kith/sim/sim.h"
 #include "kith/types.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -101,7 +102,8 @@ static int test_snapshot_full(void)
     CHECK(kith_fabric_create(nullptr, sim, nullptr, &f) == 0);
 
     kith_sim_artifact_key_t sk = make_skey(1u, 0, 0, 0, 0u, 1u);
-    kith_sim_actor_t a = make_actor(7u, 1LL << KITH_SIM_FIX_SHIFT, 2LL << KITH_SIM_FIX_SHIFT, 11u);
+    kith_sim_actor_t a =
+        make_actor(7u, test_scaled(1, KITH_SIM_FIX_SHIFT), test_scaled(2, KITH_SIM_FIX_SHIFT), 11u);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a, nullptr) == 0);
 
     // The fabric cell must exist for cell_product, but snapshot_cell queries
@@ -137,7 +139,8 @@ static int test_snapshot_reduced(void)
     CHECK(kith_fabric_create(nullptr, sim, nullptr, &f) == 0);
 
     kith_sim_artifact_key_t sk = make_skey(2u, 0, 0, 0, 0u, 1u);
-    kith_sim_actor_t a = make_actor(11u, 3LL << KITH_SIM_FIX_SHIFT, 4LL << KITH_SIM_FIX_SHIFT, 42u);
+    kith_sim_actor_t a = make_actor(
+        11u, test_scaled(3, KITH_SIM_FIX_SHIFT), test_scaled(4, KITH_SIM_FIX_SHIFT), 42u);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a, nullptr) == 0);
 
     kith_fabric_cell_key_t fk = make_fkey(2u, 0, 0, 0, 0u);
@@ -181,9 +184,9 @@ static int test_snapshot_crowd(void)
     // Three actors at positions 10, 20, 30 (in Q16.16 units). The centroid
     // is 20 (sum 60 / count 3), not 19 (sum of per-actor truncated means).
     kith_sim_artifact_key_t sk = make_skey(3u, 0, 0, 0, 0u, 1u);
-    kith_sim_actor_t a1 = make_actor(1u, 10LL << KITH_SIM_FIX_SHIFT, 0, 0u);
-    kith_sim_actor_t a2 = make_actor(2u, 20LL << KITH_SIM_FIX_SHIFT, 0, 0u);
-    kith_sim_actor_t a3 = make_actor(3u, 30LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a1 = make_actor(1u, test_scaled(10, KITH_SIM_FIX_SHIFT), 0, 0u);
+    kith_sim_actor_t a2 = make_actor(2u, test_scaled(20, KITH_SIM_FIX_SHIFT), 0, 0u);
+    kith_sim_actor_t a3 = make_actor(3u, test_scaled(30, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a1, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a2, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a3, nullptr) == 0);
@@ -196,7 +199,7 @@ static int test_snapshot_crowd(void)
     CHECK(kith_fabric_snapshot_cell(f, &fk, KITH_FABRIC_LEVEL_CROWD, out, 4u, &n) == 0);
     CHECK(n == 1u);
     CHECK(out[0].actor_id == 0u);
-    CHECK(out[0].pos_x == 20LL << KITH_SIM_FIX_SHIFT);
+    CHECK(out[0].pos_x == test_scaled(20, KITH_SIM_FIX_SHIFT));
     CHECK(out[0].product_level == KITH_FABRIC_LEVEL_CROWD);
 
     // Counting mode (out=NULL, max=0) reports 1 for a non-empty cell and does
@@ -248,7 +251,7 @@ static int test_snapshot_ordering(void)
     kith_sim_artifact_key_t sk = make_skey(4u, 0, 0, 0, 0u, 1u);
     for (uint64_t id = 1u; id <= 3u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(sim, &sk, &a, nullptr) == 0);
     }
 
@@ -306,7 +309,7 @@ static int test_snapshot_truncation_reports_needed_size(void)
     kith_sim_artifact_key_t sk = make_skey(9u, 0, 0, 0, 0u, 1u);
     for (uint64_t id = 1u; id <= 5u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(sim, &sk, &a, nullptr) == 0);
     }
     kith_fabric_cell_key_t fk = make_fkey(9u, 0, 0, 0, 0u);

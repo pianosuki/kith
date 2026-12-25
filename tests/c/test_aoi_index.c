@@ -6,6 +6,7 @@
 #include "kith/aoi/aoi.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -25,10 +26,10 @@ static kith_aoi_object_t make_obj(uint64_t id, int64_t x, int64_t y, int64_t z, 
 {
     kith_aoi_object_t o = {0};
     o.id = id;
-    o.pos_x = x << KITH_AOI_FIX_SHIFT;
-    o.pos_y = y << KITH_AOI_FIX_SHIFT;
-    o.pos_z = z << KITH_AOI_FIX_SHIFT;
-    o.radius = r << KITH_AOI_FIX_SHIFT;
+    o.pos_x = test_scaled(x, KITH_AOI_FIX_SHIFT);
+    o.pos_y = test_scaled(y, KITH_AOI_FIX_SHIFT);
+    o.pos_z = test_scaled(z, KITH_AOI_FIX_SHIFT);
+    o.radius = test_scaled(r, KITH_AOI_FIX_SHIFT);
     return o;
 }
 
@@ -149,8 +150,8 @@ static int test_lookup_enoent_and_fields(void)
 
     CHECK(kith_aoi_lookup(a, 7u, &out) == 0);
     CHECK(out.id == 7u);
-    CHECK(out.pos_x == (int64_t)24 << KITH_AOI_FIX_SHIFT);
-    CHECK(out.radius == (int64_t)3 << KITH_AOI_FIX_SHIFT);
+    CHECK(out.pos_x == test_scaled(24, KITH_AOI_FIX_SHIFT));
+    CHECK(out.radius == test_scaled(3, KITH_AOI_FIX_SHIFT));
     CHECK(out.user_ptr == (void *)0xdeadbeefu);
 
     kith_aoi_destroy(a);
@@ -180,7 +181,7 @@ static int test_rebucket_on_move(void)
 
     kith_aoi_object_t out = {0};
     CHECK(kith_aoi_lookup(a, 1u, &out) == 0);
-    CHECK(out.pos_x == (int64_t)24 << KITH_AOI_FIX_SHIFT);
+    CHECK(out.pos_x == test_scaled(24, KITH_AOI_FIX_SHIFT));
 
     // Same-cell move: (3,3,3) -> (12,12,12), both in cell (0,0,0). The object
     // stays in the cell and the stored position updates.
@@ -190,7 +191,7 @@ static int test_rebucket_on_move(void)
     CHECK(kith_aoi_update(a, &same) == 0);
     CHECK(count_in_cell(a, 0, 0, 0) == 1u);
     CHECK(kith_aoi_lookup(a, 2u, &out) == 0);
-    CHECK(out.pos_x == (int64_t)12 << KITH_AOI_FIX_SHIFT);
+    CHECK(out.pos_x == test_scaled(12, KITH_AOI_FIX_SHIFT));
 
     kith_aoi_destroy(a);
     return failures;

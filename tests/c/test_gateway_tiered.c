@@ -21,6 +21,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -307,7 +308,7 @@ static int test_tiered_first_send_then_suppression(void)
     kith_sim_artifact_key_t sk_near = make_skey(&near, 1u);
     kith_sim_actor_t sub = make_actor(1u, 0, 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &sub, nullptr) == 0);
-    kith_sim_actor_t neighbor = make_actor(2u, 7LL << 16, 5u);
+    kith_sim_actor_t neighbor = make_actor(2u, test_scaled(7, 16u), 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_near, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &near, 1u, nullptr) == 0);
@@ -337,7 +338,7 @@ static int test_tiered_first_send_then_suppression(void)
 
     // Moving the neighbor changes its record: exactly it becomes due
     // alongside the always-delivered self.
-    neighbor.pos_x = 9LL << 16;
+    neighbor.pos_x = test_scaled(9, 16u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_near, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &near, 1u, nullptr) == 0);
     CHECK(tiered_step(&fx, s, 100u, &now_ms, &events, &suppressed, &count) == 0);
@@ -392,7 +393,7 @@ static int test_tiered_reduced_cadence_and_max_gap(void)
     kith_sim_artifact_key_t sk_far = make_skey(&far_cell, 1u);
     kith_sim_actor_t sub = make_actor(1u, 0, 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &sub, nullptr) == 0);
-    kith_sim_actor_t neighbor = make_actor(2u, 30LL << 16, 5u);
+    kith_sim_actor_t neighbor = make_actor(2u, test_scaled(30, 16u), 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_far, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &far_cell, 1u, nullptr) == 0);
@@ -411,7 +412,7 @@ static int test_tiered_reduced_cadence_and_max_gap(void)
     CHECK(events == 0u);
 
     // Changed well inside the 500ms cadence: suppressed despite the move.
-    neighbor.pos_x = 31LL << 16;
+    neighbor.pos_x = test_scaled(31, 16u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_far, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &far_cell, 1u, nullptr) == 0);
     CHECK(tiered_step(&fx, s, 200u, &now_ms, &events, &suppressed, &count) == 0);
@@ -419,7 +420,7 @@ static int test_tiered_reduced_cadence_and_max_gap(void)
     CHECK(suppressed == 1u);
 
     // The same change after the cadence window delivers.
-    neighbor.pos_x = 32LL << 16;
+    neighbor.pos_x = test_scaled(32, 16u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_far, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &far_cell, 1u, nullptr) == 0);
     CHECK(tiered_step(&fx, s, 400u, &now_ms, &events, &suppressed, &count) == 0);
@@ -500,7 +501,7 @@ static int test_tiered_max_gap_floor(void)
     kith_sim_artifact_key_t sk_far = make_skey(&far_cell, 1u);
     kith_sim_actor_t sub = make_actor(1u, 0, 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &sub, nullptr) == 0);
-    kith_sim_actor_t neighbor = make_actor(2u, 30LL << 16, 5u);
+    kith_sim_actor_t neighbor = make_actor(2u, test_scaled(30, 16u), 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_far, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &far_cell, 1u, nullptr) == 0);
@@ -561,8 +562,8 @@ static int test_tiered_stationary_cellmate_stays_suppressed(void)
     kith_sim_artifact_key_t sk_home = make_skey(&home, 1u);
     kith_sim_artifact_key_t sk_near = make_skey(&near, 1u);
     kith_sim_actor_t sub = make_actor(1u, 0, 5u);
-    kith_sim_actor_t cellmate = make_actor(2u, 3LL << 16, 5u);
-    kith_sim_actor_t mover = make_actor(3u, 7LL << 16, 5u);
+    kith_sim_actor_t cellmate = make_actor(2u, test_scaled(3, 16u), 5u);
+    kith_sim_actor_t mover = make_actor(3u, test_scaled(7, 16u), 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &sub, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &cellmate, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_near, &mover, nullptr) == 0);
@@ -582,7 +583,7 @@ static int test_tiered_stationary_cellmate_stays_suppressed(void)
 
     // The mover changes; the cellmate's own payload does not. Only the
     // mover and the self subject deliver.
-    mover.pos_x = 9LL << 16;
+    mover.pos_x = test_scaled(9, 16u);
     mover.input_tick = 6u;
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_near, &mover, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &near, 1u, nullptr) == 0);
@@ -630,7 +631,7 @@ static int test_tiered_tier_upgrade_rediffers_unchanged_artifact(void)
     kith_sim_artifact_key_t sk_mid = make_skey(&mid, 1u);
     kith_sim_artifact_key_t sk_far = make_skey(&far_cell, 1u);
     kith_sim_actor_t sub = make_actor(1u, 0, 5u);
-    kith_sim_actor_t neighbor = make_actor(2u, 30LL << 16, 5u);
+    kith_sim_actor_t neighbor = make_actor(2u, test_scaled(30, 16u), 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &sub, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_far, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
@@ -651,7 +652,7 @@ static int test_tiered_tier_upgrade_rediffers_unchanged_artifact(void)
     // untouched but its tier upgrades REDUCED→FULL, which re-widens the
     // serialized input_tick — the record must re-deliver.
     CHECK(kith_sim_remove_artifact(fx.sim, 1u) == 0);
-    sub.pos_x = 20LL << 16;
+    sub.pos_x = test_scaled(20, 16u);
     sub.input_tick = 9u;
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_mid, &sub, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
@@ -692,7 +693,7 @@ static int test_tiered_rebind_sweeps_old_self_entry(void)
     kith_sim_artifact_key_t sk_home = make_skey(&home, 1u);
     kith_sim_artifact_key_t sk_near = make_skey(&near, 1u);
     kith_sim_actor_t sub = make_actor(1u, 0, 5u);
-    kith_sim_actor_t neighbor = make_actor(2u, 7LL << 16, 5u);
+    kith_sim_actor_t neighbor = make_actor(2u, test_scaled(7, 16u), 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &sub, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_near, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
@@ -712,7 +713,7 @@ static int test_tiered_rebind_sweeps_old_self_entry(void)
     // Rebind to a new actor published in the home cell; the old self id
     // leaves the world first so the rebuilt view holds exactly the new
     // self and the unchanged neighbor (which stays suppressed).
-    kith_sim_actor_t fresh = make_actor(3u, 2LL << 16, 6u);
+    kith_sim_actor_t fresh = make_actor(3u, test_scaled(2, 16u), 6u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_home, &fresh, nullptr) == 0);
     CHECK(kith_sim_remove_artifact(fx.sim, 1u) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);
@@ -832,7 +833,7 @@ static int property_round(struct fixture *fx,
             c = 2;
         }
         actors[a - 2u].pos_x = (int64_t)(tiered_test_next_random(rng) & 0xFFFFu);
-        actors[a - 2u].pos_y = (int64_t)(tiered_test_next_random(rng) & 0xFFu) << 8;
+        actors[a - 2u].pos_y = test_scaled((int64_t)(tiered_test_next_random(rng) & 0xFFu), 8u);
         actors[a - 2u].vel_x = (int64_t)(tiered_test_next_random(rng) & 0x3FFu) - 512;
         actors[a - 2u].input_tick = (uint32_t)(*io_now / 100u);
         kith_sim_artifact_key_t sk = make_skey(cells[c], 1u);
@@ -908,8 +909,8 @@ static int test_tiered_payload_equivalence_randomized(void)
     {
         for (int n = 0; n < per_cell[c]; ++n)
         {
-            actors[actor_id - 2u] = make_actor(actor_id, (int64_t)(n + 1) << 15, 5u);
-            actors[actor_id - 2u].pos_y = (int64_t)((unsigned)(n * 11)) << 16;
+            actors[actor_id - 2u] = make_actor(actor_id, test_scaled(n + 1, 15u), 5u);
+            actors[actor_id - 2u].pos_y = test_scaled((int64_t)n * 11, 16u);
             kith_sim_artifact_key_t sk = make_skey(cells[c], 1u);
             CHECK(kith_sim_publish_artifact(fx.sim, &sk, &actors[actor_id - 2u], nullptr) == 0);
             actor_id += 1u;
@@ -1080,7 +1081,7 @@ static int test_tiered_insert_preserves_order_and_suppression(void)
     kith_sim_actor_t actors[17u];
     for (size_t i = 0u; i < 16u; ++i)
     {
-        actors[i] = make_actor((i + 1u) * 100u, (int64_t)i << 15, 5u);
+        actors[i] = make_actor((i + 1u) * 100u, test_scaled((int64_t)i, 15u), 5u);
         CHECK(kith_sim_publish_artifact(fx.sim, &key, &actors[i], nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &home, 1u, nullptr) == 0);

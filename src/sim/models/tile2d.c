@@ -23,7 +23,6 @@
 #define TILE2D_DEFAULT_MOVE_EPS    0.25f
 #define TILE2D_DEFAULT_COLLISION_R 1u
 
-/** Tile is one model unit; tile coordinate = pos >> KITH_SIM_FIX_SHIFT. */
 #define TILE2D_GRID_ALLOC 256u
 
 struct tile2d_state
@@ -173,6 +172,13 @@ tile2d_grid_load(const kith_allocator_t *alloc, struct tile2d_state *st, const c
  * axis-separated circle-vs-tile collision
  *-------------------------------------------------------------------------*/
 
+static int32_t tile2d_coordinate(int64_t position)
+{
+    const int64_t unit = (int64_t)(1u << KITH_SIM_FIX_SHIFT);
+    // Negative fractions belong to the tile below zero.
+    return (int32_t)(position / unit - (position % unit < 0));
+}
+
 static bool tile2d_blocked(const struct tile2d_state *st, int64_t px, int64_t py)
 {
     if (!st->grid)
@@ -180,10 +186,10 @@ static bool tile2d_blocked(const struct tile2d_state *st, int64_t px, int64_t py
         return false;
     }
     int64_t r = st->collision_radius_fix;
-    int32_t min_tx = (int32_t)((px - r) >> KITH_SIM_FIX_SHIFT);
-    int32_t max_tx = (int32_t)((px + r) >> KITH_SIM_FIX_SHIFT);
-    int32_t min_ty = (int32_t)((py - r) >> KITH_SIM_FIX_SHIFT);
-    int32_t max_ty = (int32_t)((py + r) >> KITH_SIM_FIX_SHIFT);
+    int32_t min_tx = tile2d_coordinate(px - r);
+    int32_t max_tx = tile2d_coordinate(px + r);
+    int32_t min_ty = tile2d_coordinate(py - r);
+    int32_t max_ty = tile2d_coordinate(py + r);
     for (int32_t ty = min_ty; ty <= max_ty; ++ty)
     {
         if (ty < 0 || ty >= st->grid_h)

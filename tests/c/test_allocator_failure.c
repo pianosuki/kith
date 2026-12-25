@@ -45,6 +45,7 @@
 #include "kith/util/tick_clock.h"
 #include "kith/version.h"
 #include "kith/worker/worker.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -280,7 +281,7 @@ static kith_aoi_object_t valid_aoi_object(uint64_t id, int64_t x_units)
 {
     return (kith_aoi_object_t){
         .id = id,
-        .pos_x = x_units << KITH_AOI_FIX_SHIFT,
+        .pos_x = test_scaled(x_units, KITH_AOI_FIX_SHIFT),
     };
 }
 

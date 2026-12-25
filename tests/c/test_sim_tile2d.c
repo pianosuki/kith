@@ -9,6 +9,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -147,8 +148,8 @@ static int test_load_behavior_and_collision(void)
     // but tile 2 + 1 = tile 3 is solid).
     kith_sim_actor_t actor = {0};
     actor.id = 7u;
-    actor.pos_x = 1LL << KITH_SIM_FIX_SHIFT;
-    actor.pos_y = 1LL << KITH_SIM_FIX_SHIFT;
+    actor.pos_x = test_scaled(1, KITH_SIM_FIX_SHIFT);
+    actor.pos_y = test_scaled(1, KITH_SIM_FIX_SHIFT);
 
     kith_sim_input_t east = {
         .input_tick = 1u,
@@ -162,9 +163,9 @@ static int test_load_behavior_and_collision(void)
         CHECK(kith_sim_model_step(m, &actor, 1u, 50u) == 0);
     }
     // The actor must not have reached the wall tile (x=3).
-    CHECK(actor.pos_x < (3LL << KITH_SIM_FIX_SHIFT));
+    CHECK(actor.pos_x < (test_scaled(3, KITH_SIM_FIX_SHIFT)));
     // The actor must have advanced (not stuck at the start).
-    CHECK(actor.pos_x > (1LL << KITH_SIM_FIX_SHIFT));
+    CHECK(actor.pos_x > (test_scaled(1, KITH_SIM_FIX_SHIFT)));
 
     // Now push north (positive Y). Y is open at the actor's X, so the actor
     // moves.
@@ -220,8 +221,8 @@ static int test_load_behavior_clear(void)
     // Now the actor can move freely in any direction.
     kith_sim_actor_t actor = {0};
     actor.id = 3u;
-    actor.pos_x = 1LL << KITH_SIM_FIX_SHIFT;
-    actor.pos_y = 1LL << KITH_SIM_FIX_SHIFT;
+    actor.pos_x = test_scaled(1, KITH_SIM_FIX_SHIFT);
+    actor.pos_y = test_scaled(1, KITH_SIM_FIX_SHIFT);
     kith_sim_input_t east = {
         .input_tick = 1u,
         .move_x = 32767,

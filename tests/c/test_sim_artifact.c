@@ -12,6 +12,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -72,7 +73,8 @@ static int test_publish_basic(void)
     CHECK(kith_sim_create(nullptr, nullptr, &sim) == 0);
 
     kith_sim_artifact_key_t k = make_key(1u, 0, 0, 0, 0u, 1u);
-    kith_sim_actor_t a = make_actor(7u, 1LL << KITH_SIM_FIX_SHIFT, 2LL << KITH_SIM_FIX_SHIFT);
+    kith_sim_actor_t a =
+        make_actor(7u, test_scaled(1, KITH_SIM_FIX_SHIFT), test_scaled(2, KITH_SIM_FIX_SHIFT));
 
     uint64_t seq = 999u;
     CHECK(kith_sim_publish_artifact(sim, &k, &a, &seq) == 0);
@@ -146,8 +148,8 @@ static int test_publish_supersession_in_place(void)
     CHECK(seq1 == 1u);
 
     // Move the actor to a new position and republish into the same cell.
-    a.pos_x = 5LL << KITH_SIM_FIX_SHIFT;
-    a.pos_y = 6LL << KITH_SIM_FIX_SHIFT;
+    a.pos_x = test_scaled(5, KITH_SIM_FIX_SHIFT);
+    a.pos_y = test_scaled(6, KITH_SIM_FIX_SHIFT);
     uint64_t seq2 = 0u;
     CHECK(kith_sim_publish_artifact(sim, &k, &a, &seq2) == 0);
     CHECK(seq2 == 2u);
@@ -284,7 +286,7 @@ static int test_snapshot_cell_ordering(void)
     kith_sim_artifact_key_t k = make_key(5u, 0, 0, 0, 0u, 1u);
     for (uint64_t id = 1u; id <= 3u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0);
         CHECK(kith_sim_publish_artifact(sim, &k, &a, nullptr) == 0);
     }
     CHECK(kith_sim_artifact_count(sim) == 3u);
@@ -338,7 +340,7 @@ static int test_snapshot_truncation_reports_needed_size(void)
     kith_sim_artifact_key_t k = make_key(7u, 0, 0, 0, 0u, 1u);
     for (uint64_t id = 1u; id <= 5u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0);
         CHECK(kith_sim_publish_artifact(sim, &k, &a, nullptr) == 0);
     }
 
@@ -524,7 +526,8 @@ static int test_grow_rehash(void)
     for (size_t i = 0u; i < n; ++i)
     {
         kith_sim_artifact_key_t k = make_key(zone, (int32_t)i, 0, 0, 0u, 1u);
-        kith_sim_actor_t a = make_actor((uint64_t)(i + 1u), (int64_t)i << KITH_SIM_FIX_SHIFT, 0);
+        kith_sim_actor_t a =
+            make_actor((uint64_t)(i + 1u), test_scaled((int64_t)i, KITH_SIM_FIX_SHIFT), 0);
         CHECK(kith_sim_publish_artifact(sim, &k, &a, nullptr) == 0);
     }
     CHECK(kith_sim_artifact_count(sim) == n);
@@ -587,7 +590,7 @@ static int test_remove_republish_no_leak(void)
     for (size_t i = 0u; i < cycles; ++i)
     {
         kith_sim_artifact_key_t k = make_key(zone, (int32_t)(i % 32), 0, 0, 0u, 1u);
-        kith_sim_actor_t a = make_actor(actor, (int64_t)i << KITH_SIM_FIX_SHIFT, 0);
+        kith_sim_actor_t a = make_actor(actor, test_scaled((int64_t)i, KITH_SIM_FIX_SHIFT), 0);
         CHECK(kith_sim_publish_artifact(sim, &k, &a, nullptr) == 0);
         CHECK(kith_sim_remove_artifact(sim, actor) == 0);
     }

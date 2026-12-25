@@ -14,6 +14,7 @@
 #include "kith/aoi/aoi.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -91,7 +92,7 @@ static kith_aoi_t *make_wide_index(int64_t cell_size)
 static int test_sphere_radius_wrap_excludes(void)
 {
     int failures = 0;
-    kith_aoi_t *aoi = make_wide_index(1LL << 40);
+    kith_aoi_t *aoi = make_wide_index(test_scaled(1, 40u));
     CHECK(aoi != nullptr);
 
     kith_aoi_object_t obj = make_raw_obj(1u, 1'000'000'000, 0, 0, 0);
@@ -116,7 +117,7 @@ static int test_sphere_radius_wrap_excludes(void)
 static int test_sphere_distance_wrap_includes(void)
 {
     int failures = 0;
-    kith_aoi_t *aoi = make_wide_index(1LL << 40);
+    kith_aoi_t *aoi = make_wide_index(test_scaled(1, 40u));
     CHECK(aoi != nullptr);
 
     kith_aoi_object_t obj = make_raw_obj(2u, 1'760'000'000, 1'760'000'000, 1'760'000'000, 0);
@@ -141,7 +142,7 @@ static int test_sphere_distance_wrap_includes(void)
 static int test_sphere_sum_overflow_boundary(void)
 {
     int failures = 0;
-    kith_aoi_t *aoi = make_wide_index(1LL << 40);
+    kith_aoi_t *aoi = make_wide_index(test_scaled(1, 40u));
     CHECK(aoi != nullptr);
 
     kith_aoi_object_t obj = make_raw_obj(3u, 2'000'000'000, 2'000'000'000, 2'000'000'000, 0);
@@ -177,19 +178,19 @@ static int test_sphere_sub_overflow_delta(void)
     // The saturated reach spans thousands of cells at the 2^40 cell size;
     // a 2^62 cell keeps the region at a handful of cells while the object
     // positions stay representable.
-    kith_aoi_t *aoi = make_wide_index(1LL << 62);
+    kith_aoi_t *aoi = make_wide_index(test_scaled(1, 62u));
     CHECK(aoi != nullptr);
 
-    kith_aoi_object_t far_obj = make_raw_obj(4u, 1LL << 62, 0, 0, 0);
+    kith_aoi_object_t far_obj = make_raw_obj(4u, test_scaled(1, 62u), 0, 0, 0);
     CHECK(kith_aoi_insert(aoi, &far_obj) == 0);
-    kith_aoi_object_t big_obj = make_raw_obj(5u, 1LL << 62, 0, 0, 1LL << 62);
+    kith_aoi_object_t big_obj = make_raw_obj(5u, test_scaled(1, 62u), 0, 0, test_scaled(1, 62u));
     CHECK(kith_aoi_insert(aoi, &big_obj) == 0);
 
     kith_aoi_sphere_t s = {0};
-    s.cx = -(1LL << 62);
+    s.cx = -test_scaled(1, 62u);
     s.cy = 0;
     s.cz = 0;
-    s.radius = 1LL << 62;
+    s.radius = test_scaled(1, 62u);
     struct collector c = {0};
     CHECK(kith_aoi_query_sphere(aoi, &s, collect_visit, &c) == 0);
     CHECK(c.n == 1u);
@@ -207,14 +208,14 @@ static int test_sphere_sub_overflow_delta(void)
 static int test_box_exact_compare(void)
 {
     int failures = 0;
-    kith_aoi_t *aoi = make_wide_index(1LL << 40);
+    kith_aoi_t *aoi = make_wide_index(test_scaled(1, 40u));
     CHECK(aoi != nullptr);
 
     kith_aoi_object_t near_obj =
         make_raw_obj(6u, 2'000'000'000, 2'000'000'000, 2'000'000'000, 3'500'000'000);
     CHECK(kith_aoi_insert(aoi, &near_obj) == 0);
-    kith_aoi_object_t far_obj =
-        make_raw_obj(7u, -(9LL << 40), -(9LL << 40), -(9LL << 40), 3'500'000'000);
+    kith_aoi_object_t far_obj = make_raw_obj(
+        7u, -test_scaled(9, 40u), -test_scaled(9, 40u), -test_scaled(9, 40u), 3'500'000'000);
     CHECK(kith_aoi_insert(aoi, &far_obj) == 0);
 
     kith_aoi_box_t box = {0};
@@ -230,12 +231,12 @@ static int test_box_exact_compare(void)
     CHECK(collector_has(&c, 6u));
     CHECK(!collector_has(&c, 7u));
 
-    box.min_x = -(8LL << 40);
-    box.min_y = -(8LL << 40);
-    box.min_z = -(8LL << 40);
-    box.max_x = -(6LL << 40);
-    box.max_y = -(6LL << 40);
-    box.max_z = -(6LL << 40);
+    box.min_x = -test_scaled(8, 40u);
+    box.min_y = -test_scaled(8, 40u);
+    box.min_z = -test_scaled(8, 40u);
+    box.max_x = -test_scaled(6, 40u);
+    box.max_y = -test_scaled(6, 40u);
+    box.max_z = -test_scaled(6, 40u);
     struct collector c2 = {0};
     CHECK(kith_aoi_query_box(aoi, &box, collect_visit, &c2) == 0);
     CHECK(c2.n == 0u);

@@ -10,6 +10,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -218,7 +219,8 @@ static int test_cache_refresh_updates(void)
     // Publish an actor into the cell on the sim, then publish the cell on the
     // fabric so the gateway's subscription is marked pending.
     kith_sim_artifact_key_t sk = make_skey(&k, 1u);
-    kith_sim_actor_t a = make_actor(7u, 1LL << KITH_SIM_FIX_SHIFT, 2LL << KITH_SIM_FIX_SHIFT, 11u);
+    kith_sim_actor_t a =
+        make_actor(7u, test_scaled(1, KITH_SIM_FIX_SHIFT), test_scaled(2, KITH_SIM_FIX_SHIFT), 11u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     uint64_t seq = 0u;
     CHECK(kith_fabric_publish(fx.fabric, &k, 1u, &seq) == 0);
@@ -300,7 +302,7 @@ static int test_cache_refresh_clears_emptied_cell(void)
 
     // Populate the cell, then refresh so the cache holds one artifact.
     kith_sim_artifact_key_t sk = make_skey(&k, 1u);
-    kith_sim_actor_t a = make_actor(9u, 1LL << KITH_SIM_FIX_SHIFT, 0, 7u);
+    kith_sim_actor_t a = make_actor(9u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 7u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &k, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);

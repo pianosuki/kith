@@ -22,6 +22,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -552,7 +553,7 @@ static int test_broadcast_precedes_composed(void)
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &self_actor, nullptr) == 0);
     kith_sim_actor_t other = {0};
     other.id = 7u;
-    other.pos_x = 1LL << KITH_SIM_FIX_SHIFT;
+    other.pos_x = test_scaled(1, KITH_SIM_FIX_SHIFT);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &other, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_tick(fx.gw, 100u) == 0);
@@ -577,7 +578,7 @@ static int test_broadcast_precedes_composed(void)
     // artifact key's authority epoch rides the cell product's epoch, so
     // the re-publish steps both.
     kith_sim_actor_t moved = other;
-    moved.pos_x = 2LL << KITH_SIM_FIX_SHIFT;
+    moved.pos_x = test_scaled(2, KITH_SIM_FIX_SHIFT);
     kith_sim_artifact_key_t sk_next = sk;
     sk_next.authority_epoch = 2u;
     CHECK(kith_sim_publish_artifact(fx.sim, &sk_next, &moved, nullptr) == 0);

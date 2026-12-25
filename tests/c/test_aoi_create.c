@@ -6,6 +6,7 @@
 #include "kith/aoi/aoi.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -86,13 +87,13 @@ static int test_create_negative_cell_size(void)
     CHECK(a == nullptr);
 
     // A 4-world-unit cell grid buckets a position at 5.0 into cell 1.
-    params.cell_size = (int64_t)4 << KITH_AOI_FIX_SHIFT;
+    params.cell_size = test_scaled(4, KITH_AOI_FIX_SHIFT);
     CHECK(kith_aoi_create(&params, nullptr, &a) == 0);
     CHECK(a != nullptr);
 
     kith_aoi_object_t obj = {0};
     obj.id = 1u;
-    obj.pos_x = (int64_t)5 << KITH_AOI_FIX_SHIFT;
+    obj.pos_x = test_scaled(5, KITH_AOI_FIX_SHIFT);
     obj.pos_y = 0;
     obj.pos_z = 0;
     obj.radius = 0;
@@ -101,7 +102,7 @@ static int test_create_negative_cell_size(void)
 
     kith_aoi_object_t out = {0};
     CHECK(kith_aoi_lookup(a, 1u, &out) == 0);
-    CHECK(out.pos_x == (int64_t)5 << KITH_AOI_FIX_SHIFT);
+    CHECK(out.pos_x == test_scaled(5, KITH_AOI_FIX_SHIFT));
 
     kith_aoi_destroy(a);
     return failures;
@@ -126,7 +127,7 @@ static int test_create_small_bucket_count(void)
     {
         kith_aoi_object_t obj = {0};
         obj.id = i;
-        obj.pos_x = (int64_t)i << KITH_AOI_FIX_SHIFT;
+        obj.pos_x = test_scaled((int64_t)i, KITH_AOI_FIX_SHIFT);
         CHECK(kith_aoi_insert(a, &obj) == 0);
     }
     CHECK(kith_aoi_size(a) == 8u);

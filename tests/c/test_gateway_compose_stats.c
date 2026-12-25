@@ -11,6 +11,7 @@
 #include "kith/proto/proto.h"
 #include "kith/sim/sim.h"
 #include "kith/types.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -178,9 +179,9 @@ compose_setup(struct fixture *fx, kith_net_conn_t **out_conn, kith_gateway_sessi
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(100u, 0, 0, 7u);
     CHECK(kith_sim_publish_artifact(fx->sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t near_a = make_actor(1u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t near_a = make_actor(1u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx->sim, &sk, &near_a, nullptr) == 0);
-    kith_sim_actor_t near_b = make_actor(2u, 2LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t near_b = make_actor(2u, test_scaled(2, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx->sim, &sk, &near_b, nullptr) == 0);
     CHECK(kith_fabric_publish(fx->fabric, &cell, 1u, nullptr) == 0);
 

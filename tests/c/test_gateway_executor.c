@@ -30,6 +30,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -1096,8 +1097,8 @@ static int ex_property_world(struct fixture *fx,
     {
         for (int n = 0; n < 2; ++n)
         {
-            actors[actor_id - 2u] = make_actor(actor_id, (int64_t)(n + 1) << 15, 0u);
-            actors[actor_id - 2u].pos_y = (int64_t)((unsigned)(n * 11)) << 16;
+            actors[actor_id - 2u] = make_actor(actor_id, test_scaled(n + 1, 15u), 0u);
+            actors[actor_id - 2u].pos_y = test_scaled((int64_t)n * 11, 16u);
             kith_sim_artifact_key_t sk = make_skey(cells[c], 1u);
             if (kith_sim_publish_artifact(fx->sim, &sk, &actors[actor_id - 2u], nullptr) != 0)
             {
@@ -1145,7 +1146,7 @@ static int ex_round_moves(struct fixture *fx,
             c = 2;
         }
         actors[a - 2u].pos_x = (int64_t)(ex_next_random(rng) & 0xFFFFu);
-        actors[a - 2u].pos_y = (int64_t)(ex_next_random(rng) & 0xFFu) << 8;
+        actors[a - 2u].pos_y = test_scaled((int64_t)(ex_next_random(rng) & 0xFFu), 8u);
         actors[a - 2u].vel_x = (int64_t)(ex_next_random(rng) & 0x3FFu) - 512;
         actors[a - 2u].input_tick = (uint32_t)(now_ms / 100u);
         kith_sim_artifact_key_t sk = make_skey(cells[c], 1u);

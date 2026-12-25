@@ -14,6 +14,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -207,11 +208,11 @@ static int test_view_self_and_nearby(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(100u, 0, 0, 7u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t near = make_actor(1u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t near = make_actor(1u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &near, nullptr) == 0);
-    kith_sim_actor_t mid = make_actor(2u, 2LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t mid = make_actor(2u, test_scaled(2, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &mid, nullptr) == 0);
-    kith_sim_actor_t far = make_actor(3u, 4LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t far = make_actor(3u, test_scaled(4, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &far, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);
@@ -338,7 +339,7 @@ static int test_view_self_echo_stamping(void)
     CHECK(stats.self_echo_stamps_total == 1u);
 
     // A session bound to an actor that never minted is a fallback.
-    kith_sim_actor_t unminted = make_actor(101u, 3LL << KITH_SIM_FIX_SHIFT, 0, 9u);
+    kith_sim_actor_t unminted = make_actor(101u, test_scaled(3, KITH_SIM_FIX_SHIFT), 0, 9u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &unminted, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 400u) == 0);
@@ -485,7 +486,7 @@ static int test_view_budget_bound(void)
     // Five candidates at increasing distance.
     for (uint64_t id = 1u; id <= 5u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -535,11 +536,11 @@ static int test_view_window_bounds_candidates(void)
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
     kith_fabric_cell_key_t excluded = make_key(2u, 1, 0, 0, 0u);
     kith_sim_artifact_key_t excluded_key = make_skey(&excluded, 1u);
-    kith_sim_actor_t important = make_actor(99u, 100LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t important = make_actor(99u, test_scaled(100, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &important, nullptr) == 0);
     for (uint64_t id = 1u; id <= 5u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &excluded_key, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -776,7 +777,7 @@ static int test_view_crowd_aggregate(void)
     kith_sim_artifact_key_t sk_dense = make_skey(&dense, 1u);
     for (uint64_t id = 1u; id <= 13u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk_dense, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &dense, 1u, nullptr) == 0);
@@ -804,7 +805,7 @@ static int test_view_crowd_aggregate(void)
     int64_t expected_crowd_x = 0;
     for (uint64_t id = 4u; id <= 13u; ++id)
     {
-        expected_crowd_x += (int64_t)id << KITH_SIM_FIX_SHIFT;
+        expected_crowd_x += test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT);
     }
     expected_crowd_x /= 10;
     CHECK(out[4].pos_x == expected_crowd_x);
@@ -846,7 +847,7 @@ static int test_view_dense_cell_within_budget(void)
     // 23 other actors in the same cell.
     for (uint64_t id = 1u; id <= 23u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -903,9 +904,9 @@ static int test_view_sticky_continuity(void)
     kith_sim_actor_t sub = make_actor(700u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
     // Two near actors (selected first).
-    kith_sim_actor_t a1 = make_actor(10u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a1 = make_actor(10u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a1, nullptr) == 0);
-    kith_sim_actor_t a2 = make_actor(20u, 2LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a2 = make_actor(20u, test_scaled(2, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a2, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);
@@ -970,7 +971,7 @@ static int test_view_refresh_interval(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(800u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t a1 = make_actor(1u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a1 = make_actor(1u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a1, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);
@@ -1018,7 +1019,7 @@ static int test_view_skip_when_unchanged(void)
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
     for (uint64_t id = 1u; id <= 3u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -1082,7 +1083,7 @@ static int test_view_skip_invalidated_by_publish(void)
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
     for (uint64_t id = 1u; id <= 3u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -1092,7 +1093,7 @@ static int test_view_skip_invalidated_by_publish(void)
     uint64_t skips0 = 0u;
     CHECK(kith_gateway_compose_skips(fx.gw, &skips0) == 0);
 
-    kith_sim_actor_t late = make_actor(4u, 4LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t late = make_actor(4u, test_scaled(4, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &late, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 300u) == 0);
@@ -1199,9 +1200,9 @@ static int test_view_skip_invalidated_by_rebind(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t a = make_actor(1300u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
-    kith_sim_actor_t b = make_actor(1301u, 5LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t b = make_actor(1301u, test_scaled(5, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &b, nullptr) == 0);
-    kith_sim_actor_t c = make_actor(1u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t c = make_actor(1u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &c, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);
@@ -1260,7 +1261,7 @@ static int test_view_skip_after_evict_recreate(void)
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
     for (uint64_t id = 1u; id <= 2u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)id << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a = make_actor(id, test_scaled((int64_t)id, KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -1339,7 +1340,8 @@ static int test_view_crowd_hysteresis(void)
     kith_sim_artifact_key_t sk_dense = make_skey(&dense, 1u);
     for (uint64_t id = 1u; id <= 8u; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)(id + 10u) << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a =
+            make_actor(id, test_scaled((int64_t)(id + 10u), KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk_dense, &a, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &dense, 1u, nullptr) == 0);
@@ -1398,7 +1400,8 @@ crowd_publish_range(struct fixture *fx, const kith_sim_artifact_key_t *sk, uint6
 {
     for (uint64_t id = lo; id <= hi; ++id)
     {
-        kith_sim_actor_t a = make_actor(id, (int64_t)(id + 10u) << KITH_SIM_FIX_SHIFT, 0, 0u);
+        kith_sim_actor_t a =
+            make_actor(id, test_scaled((int64_t)(id + 10u), KITH_SIM_FIX_SHIFT), 0, 0u);
         if (kith_sim_publish_artifact(fx->sim, sk, &a, nullptr) != 0)
         {
             return -1;
@@ -1610,11 +1613,11 @@ static int test_view_membership_delta(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(900u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t a = make_actor(10u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a = make_actor(10u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a, nullptr) == 0);
-    kith_sim_actor_t b = make_actor(20u, 2LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t b = make_actor(20u, test_scaled(2, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &b, nullptr) == 0);
-    kith_sim_actor_t c = make_actor(30u, 3LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t c = make_actor(30u, test_scaled(3, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &c, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
 
@@ -1637,7 +1640,7 @@ static int test_view_membership_delta(void)
     for (uint64_t id = 40u; id <= 69u; ++id)
     {
         kith_sim_actor_t far_actor =
-            make_actor(id, (int64_t)(id * 10u) << KITH_SIM_FIX_SHIFT, 0, 0u);
+            make_actor(id, test_scaled((int64_t)(id * 10u), KITH_SIM_FIX_SHIFT), 0, 0u);
         CHECK(kith_sim_publish_artifact(fx.sim, &sk, &far_actor, nullptr) == 0);
     }
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
@@ -1954,7 +1957,7 @@ static int test_view_reconcile_captures_whole_cell(void)
     // Two members land on the sim behind the already-tracked cold node;
     // neither a fabric publish nor a refresh covers them.
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
-    kith_sim_actor_t other = make_actor(801u, 0, 1LL << KITH_SIM_FIX_SHIFT, 4u);
+    kith_sim_actor_t other = make_actor(801u, 0, test_scaled(1, KITH_SIM_FIX_SHIFT), 4u);
     kith_sim_actor_t self_a = make_actor(800u, 0, 0, 5u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &other, nullptr) == 0);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &self_a, nullptr) == 0);

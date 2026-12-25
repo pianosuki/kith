@@ -12,6 +12,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -202,7 +203,7 @@ static int test_fabric_publish_total_increments(void)
     CHECK(kith_fabric_publish_total(fx.fabric) == 1u);
 
     // A second publish (update of the existing cell) increments again.
-    kith_sim_actor_t a2 = make_actor(1u, 1LL << KITH_SIM_FIX_SHIFT, 0, 1u);
+    kith_sim_actor_t a2 = make_actor(1u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 1u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a2, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &k, 1u, nullptr) == 0);
     CHECK(kith_fabric_publish_total(fx.fabric) == 2u);

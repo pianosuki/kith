@@ -14,6 +14,7 @@
 #include "kith/sim/sim.h"
 #include "kith/types.h"
 #include "kith/version.h"
+#include "test_scaled.h"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -282,9 +283,9 @@ static int test_delivery_enqueues(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(100u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t a1 = make_actor(1u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a1 = make_actor(1u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a1, nullptr) == 0);
-    kith_sim_actor_t a2 = make_actor(2u, 2LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a2 = make_actor(2u, test_scaled(2, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &a2, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);
@@ -418,9 +419,9 @@ static int test_delivery_batch(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(400u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t a1 = make_actor(10u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a1 = make_actor(10u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a1, nullptr) == 0);
-    kith_sim_actor_t a2 = make_actor(20u, 2LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t a2 = make_actor(20u, test_scaled(2, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(sim, &sk, &a2, nullptr) == 0);
     CHECK(kith_fabric_publish(fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(gw, 100u) == 0);
@@ -666,7 +667,7 @@ static int test_delivery_membership_events(void)
     kith_sim_artifact_key_t sk = make_skey(&cell, 1u);
     kith_sim_actor_t sub = make_actor(100u, 0, 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &sub, nullptr) == 0);
-    kith_sim_actor_t neighbor = make_actor(200u, 1LL << KITH_SIM_FIX_SHIFT, 0, 0u);
+    kith_sim_actor_t neighbor = make_actor(200u, test_scaled(1, KITH_SIM_FIX_SHIFT), 0, 0u);
     CHECK(kith_sim_publish_artifact(fx.sim, &sk, &neighbor, nullptr) == 0);
     CHECK(kith_fabric_publish(fx.fabric, &cell, 1u, nullptr) == 0);
     CHECK(kith_gateway_cache_refresh(fx.gw, 100u) == 0);

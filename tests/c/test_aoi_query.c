@@ -5,6 +5,7 @@
 
 #include "kith/aoi/aoi.h"
 #include "kith/types.h"
+#include "test_scaled.h"
 
 static int check_cond(bool ok, int line)
 {
@@ -22,10 +23,10 @@ static kith_aoi_object_t make_obj(uint64_t id, int64_t x, int64_t y, int64_t z, 
 {
     kith_aoi_object_t o = {0};
     o.id = id;
-    o.pos_x = x << KITH_AOI_FIX_SHIFT;
-    o.pos_y = y << KITH_AOI_FIX_SHIFT;
-    o.pos_z = z << KITH_AOI_FIX_SHIFT;
-    o.radius = r << KITH_AOI_FIX_SHIFT;
+    o.pos_x = test_scaled(x, KITH_AOI_FIX_SHIFT);
+    o.pos_y = test_scaled(y, KITH_AOI_FIX_SHIFT);
+    o.pos_z = test_scaled(z, KITH_AOI_FIX_SHIFT);
+    o.radius = test_scaled(r, KITH_AOI_FIX_SHIFT);
     return o;
 }
 
@@ -75,10 +76,10 @@ static int test_query_sphere_in_and_out(void)
     CHECK(kith_aoi_insert(a, &far) == 0);
 
     kith_aoi_sphere_t s = {0};
-    s.cx = (int64_t)8 << KITH_AOI_FIX_SHIFT;
+    s.cx = test_scaled(8, KITH_AOI_FIX_SHIFT);
     s.cy = 0;
     s.cz = 0;
-    s.radius = (int64_t)2 << KITH_AOI_FIX_SHIFT;
+    s.radius = test_scaled(2, KITH_AOI_FIX_SHIFT);
 
     struct collector c = {0};
     CHECK(kith_aoi_query_sphere(a, &s, collect_visit, &c) == 0);
@@ -109,10 +110,10 @@ static int test_query_sphere_radius_leak(void)
     CHECK(kith_aoi_insert(a, &neighbour) == 0);
 
     kith_aoi_sphere_t s = {0};
-    s.cx = (int64_t)8 << KITH_AOI_FIX_SHIFT;
+    s.cx = test_scaled(8, KITH_AOI_FIX_SHIFT);
     s.cy = 0;
     s.cz = 0;
-    s.radius = (int64_t)2 << KITH_AOI_FIX_SHIFT;
+    s.radius = test_scaled(2, KITH_AOI_FIX_SHIFT);
 
     struct collector c = {0};
     CHECK(kith_aoi_query_sphere(a, &s, collect_visit, &c) == 0);
@@ -140,10 +141,10 @@ static int test_query_sphere_out_of_region(void)
     CHECK(kith_aoi_insert(a, &far) == 0);
 
     kith_aoi_sphere_t s = {0};
-    s.cx = (int64_t)8 << KITH_AOI_FIX_SHIFT;
+    s.cx = test_scaled(8, KITH_AOI_FIX_SHIFT);
     s.cy = 0;
     s.cz = 0;
-    s.radius = (int64_t)2 << KITH_AOI_FIX_SHIFT;
+    s.radius = test_scaled(2, KITH_AOI_FIX_SHIFT);
 
     struct collector c = {0};
     CHECK(kith_aoi_query_sphere(a, &s, collect_visit, &c) == 0);
@@ -171,8 +172,8 @@ static int test_query_box_in_out_and_leak(void)
     CHECK(kith_aoi_insert(a, &far) == 0);
 
     kith_aoi_box_t b = {0};
-    b.min_x = (int64_t)6 << KITH_AOI_FIX_SHIFT;
-    b.max_x = (int64_t)10 << KITH_AOI_FIX_SHIFT;
+    b.min_x = test_scaled(6, KITH_AOI_FIX_SHIFT);
+    b.max_x = test_scaled(10, KITH_AOI_FIX_SHIFT);
     b.min_y = 0;
     b.max_y = 0;
     b.min_z = 0;
@@ -206,10 +207,10 @@ static int test_query_early_stop(void)
     }
 
     kith_aoi_sphere_t s = {0};
-    s.cx = (int64_t)8 << KITH_AOI_FIX_SHIFT;
-    s.cy = (int64_t)8 << KITH_AOI_FIX_SHIFT;
-    s.cz = (int64_t)8 << KITH_AOI_FIX_SHIFT;
-    s.radius = (int64_t)2 << KITH_AOI_FIX_SHIFT;
+    s.cx = test_scaled(8, KITH_AOI_FIX_SHIFT);
+    s.cy = test_scaled(8, KITH_AOI_FIX_SHIFT);
+    s.cz = test_scaled(8, KITH_AOI_FIX_SHIFT);
+    s.radius = test_scaled(2, KITH_AOI_FIX_SHIFT);
 
     struct collector c = {0};
     c.stop_at = 1u;
@@ -220,12 +221,12 @@ static int test_query_early_stop(void)
     struct collector cb = {0};
     cb.stop_at = 1u;
     kith_aoi_box_t b = {0};
-    b.min_x = (int64_t)6 << KITH_AOI_FIX_SHIFT;
-    b.max_x = (int64_t)10 << KITH_AOI_FIX_SHIFT;
-    b.min_y = (int64_t)6 << KITH_AOI_FIX_SHIFT;
-    b.max_y = (int64_t)10 << KITH_AOI_FIX_SHIFT;
-    b.min_z = (int64_t)6 << KITH_AOI_FIX_SHIFT;
-    b.max_z = (int64_t)10 << KITH_AOI_FIX_SHIFT;
+    b.min_x = test_scaled(6, KITH_AOI_FIX_SHIFT);
+    b.max_x = test_scaled(10, KITH_AOI_FIX_SHIFT);
+    b.min_y = test_scaled(6, KITH_AOI_FIX_SHIFT);
+    b.max_y = test_scaled(10, KITH_AOI_FIX_SHIFT);
+    b.min_z = test_scaled(6, KITH_AOI_FIX_SHIFT);
+    b.max_z = test_scaled(10, KITH_AOI_FIX_SHIFT);
     CHECK(kith_aoi_query_box(a, &b, collect_visit, &cb) == 0);
     CHECK(cb.n == 1u);
 
