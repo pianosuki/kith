@@ -46,19 +46,20 @@ accepts `--name` / `--email` / `--signing-key` overrides. The DCO sign-off line
 is added by the `dco-signoff` commit-msg hook that the pre-commit step installs.
 An unsigned commit does not land.
 
-The CI compiler is LLVM 23.1.5; the source compiler floor remains LLVM 22. The
-qualified static analyzer and binding parser remain on LLVM 22. Compiler,
-analyzer, generator and formatter roles are selected independently; the pinned
-formatter is clang-format 23.1.5. Updating a compiler does not silently enable a
-different set of analysis or formatting rules.
+Setup runs `uv sync --locked`. If the lockfile is stale, review the change to
+`pyproject.toml` before regenerating it. The project accepts uv 0.12.0 or newer.
+CI and the devcontainer use 0.14.0.
+
+CI builds and runs clang-tidy with LLVM 23.1.8. The formatter hook uses
+clang-format 23.1.8. The binding generator still needs a Clang 22 driver and
+libclang 22 to match the Python bindings. On hosts with several LLVM
+installations, set `KITH_BINDINGS_CLANG` and `LIBCLANG_LIBRARY_FILE` to those
+two paths. Clang 22 remains the minimum for a source build.
 
 ## 3. Building, testing, and the verification gate
 
-`scripts/verify.sh` is the single gate: it runs exactly what CI runs and is the
-same script CI invokes. Shared commands reduce drift; the exact candidate still
-needs hosted verification because its environment and services can differ. The
-gate only verifies files; it never rewrites them. Run it before every commit and
-before every push:
+Run `scripts/verify.sh` before every commit and push. CI calls the same stages.
+The gate reports formatting violations and leaves the files alone.
 
 ```sh
 # Run every gate: lint (pre-commit verify + mypy), commits (conventional +
@@ -73,9 +74,21 @@ before every push:
 ./scripts/verify.sh free-threaded  # the Python suite under both supported free-threaded minors
 ```
 
-The compatibility matrix covers Python 3.14.10 and 3.15.2, each in standard and
-free-threaded mode. `KITH_PYTHON_VERSION=3.15.2` selects one free-threaded leg
+The compatibility matrix covers Python 3.14.11 and 3.15.3, each in standard and
+free-threaded mode. `KITH_PYTHON_VERSION=3.15.3` selects one free-threaded leg
 for a focused check; the complete matrix remains required before release.
+
+Run `uv run --offline --frozen python tools/check_dependency_pins.py` in a
+synced checkout to check dependencies without network access. The pre-commit
+hook and CMake's `check-all` target run the same check. The checker reads
+`uv.lock` for Python package versions and compares the standard and
+free-threaded test environments against `scripts/test-requirements.txt`. The
+[release guide](docs/guides/releases.md) covers changes to external pins.
+
+`scripts/ci-local.sh build-315` runs the Ubuntu 26.04 job with Python 3.15.3.
+Use `build-gcc` for the Ubuntu 24.04 and PostgreSQL 18.7 compatibility job. The
+emulator uses uv to install Python. Hosted jobs use setup-python for standard
+builds, so record hosted results separately.
 
 When a gate reports a formatting violation, fix it with the single format
 command, then re-run the gate:
@@ -125,14 +138,18 @@ buildable commits, it goes on a feature branch.
 
 ### Running the database integration tests
 
-`tests/integration/test_postgres_store.py` runs against a live Postgres shaped
-like the CI service container: role `kith`, password `kith`, database
-`kith_example`. Without a usable one the tests skip cleanly locally; in CI they
-never skip. Two supported ways to get the service:
+The live tests use database `kith_example` and role `kith` with password `kith`
+in the development containers. Each test creates and drops a private schema. On
+a separately managed test database, the role needs `CREATE` on the database
+itself. A grant on the `public` schema alone is insufficient. The database owner
+can grant it with `GRANT CREATE ON DATABASE kith_example TO kith;`.
+
+If the server is unreachable, local runs skip these tests and CI fails. Once
+connected, a schema permission error fails the test in both environments.
 
 - **Dev Containers / Codespaces:** reopen the repository in the dev container.
-  Its compose stack starts Postgres reachable as host `db` and sets the
-  `KITH_PG_*` variables automatically.
+  Its compose stack starts PostgreSQL 19 on host `db19` and sets the `KITH_PG_*`
+  variables automatically.
 - **Plain Docker:** run `./scripts/dev-postgres.sh`, then paste the `KITH_PG_*`
   exports it prints into the shell before invoking pytest. The exports are
   required: without them the client defaults to an empty password and

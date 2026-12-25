@@ -7,6 +7,19 @@ patch version. Public API additions or deprecations increment the minor version;
 a breaking public API or ABI change requires a major version. Dependency updates
 alone do not create a new public feature.
 
+## Reviewing dependency changes
+
+Check action tags against the full commit SHA and image tags against the
+registry digest before updating [the reviewed pins](../../tools/ci-pins.toml).
+For native archives, verify the downloaded bytes against the upstream release
+and update the checksum and version together. The offline checker compares the
+checkout with that record. It cannot establish what a registry serves today.
+
+Routine builds and sanitizers use Ubuntu 26.04. The GCC 14 job and release
+builds use Ubuntu 24.04 to exercise the compiler floor and keep the portable
+wheel within its glibc policy. Ubuntu 26.04 supplies the LLVM 22 parser
+directly. The 24.04 jobs use the LLVM repository for Noble.
+
 ## Native artifacts
 
 `uv build` produces an sdist and a host-platform wheel. The wheel contains the
@@ -22,31 +35,37 @@ toolchain or a dependency requires symbols newer than the policy permits.
 Changing the filename or checking only the framework's glibc symbol versions
 does not establish compatibility.
 
+Check the repaired file with
+`python tools/check_wheel_elf_paths.py --portable dist/*.whl` in a directory
+with one wheel. The release smoke job checks that the slim runtime has no system
+libpq, hiredis or liburing before installing the wheel. A host copy could hide a
+missing bundled library.
+
 Only the repaired wheel enters the release checksums, SBOM, attestations and
 registry upload. The artifact carries redistribution notices for the native
 dependency closure. The package maintainer owns security updates to these
 bundled libraries; upgrading a system package does not update a wheel's private
 copy. Source builds continue to use system libraries and their security updates.
 
-The portable wheel uses a release-only PostgreSQL client built from a
-SHA-256-pinned upstream archive in a private prefix. TLS through OpenSSL,
-password/SCRAM and certificate authentication remain available. LDAP lookup and
-GSSAPI authentication are excluded from this wheel configuration; source
-installs retain the host libpq's authentication capabilities. Applications
-requiring those optional mechanisms use a source build against their configured
-system library. This restriction concerns the packaged libpq configuration; the
-public KITH SQL and database parameter interfaces remain unchanged. The 1.0.0
-Ubuntu wheel linked the host's full libpq, whose optional LDAP/GSSAPI facilities
-could therefore be available. The portable candidate does not preserve those
-indirect authentication capabilities; source installation is the compatibility
-path for applications requiring them.
+The portable wheel uses libpq 19.0 built from a SHA-256-pinned upstream archive
+in a private prefix. TLS through OpenSSL, password/SCRAM and certificate
+authentication remain available. LDAP lookup and GSSAPI authentication are
+excluded from this wheel configuration; source installs retain the host libpq's
+authentication capabilities. Applications requiring those optional mechanisms
+use a source build against their configured system library. This restriction
+concerns the packaged libpq configuration; the public KITH SQL and database
+parameter interfaces remain unchanged. The 1.0.0 Ubuntu wheel linked the host's
+full libpq, whose optional LDAP/GSSAPI facilities could therefore be available.
+The portable candidate does not preserve those indirect authentication
+capabilities; source installation is the compatibility path for applications
+requiring them.
 
-The portable Redis client is hiredis 1.5.0, built from a SHA-256-pinned upstream
-archive. It includes the current parser overflow/depth and Linux nonblocking
-connection fixes. The upstream optional TLS peer-verification API change does
-not affect KITH, which uses the non-TLS hiredis async API. Native source builds
-continue to exercise the host libraries; the portable artifact owns its
-independently pinned native clients.
+The portable Redis client is hiredis 1.5.1, built from a SHA-256-pinned upstream
+archive. Its SONAME is `libhiredis.so.1.5.0`. It includes the current parser
+overflow/depth and Linux nonblocking connection fixes. The upstream optional TLS
+peer-verification API change does not affect KITH, which uses the non-TLS
+hiredis async API. Native source builds continue to exercise the host libraries;
+the portable artifact owns its independently pinned native clients.
 
 The notice collector permits only the reviewed libpq, OpenSSL, hiredis and
 liburing SONAMEs. An unexpected graft fails the build. Review both its license
